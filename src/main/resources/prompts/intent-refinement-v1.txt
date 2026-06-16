@@ -1,0 +1,24 @@
+Given the current playlist context and a refinement request, return ONLY valid JSON matching the schema.
+
+Current playlist context:
+{{context}}
+
+Refinement request: {{prompt}}
+
+Required JSON schema:
+{
+  "title": "string or null (new title if changing)",
+  "description": "string or null",
+  "genres": ["genres to add or emphasize"],
+  "moods": ["moods to add or emphasize"],
+  "artists": ["artists to add"],
+  "yearRange": { "start": integer, "end": integer } or null,
+  "durationMinutes": integer or null,
+  "maxTracks": integer or null,
+  "removeMoods": ["moods to filter out"],
+  "removeGenres": ["genres to filter out"]
+}
+
+Rules:
+- Only include fields that change based on the refinement
+- Do NOT include explanatory text — JSON only

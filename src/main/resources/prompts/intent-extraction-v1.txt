@@ -1,0 +1,20 @@
+Extract playlist intent from the following user request. Return ONLY valid JSON matching the schema below.
+
+User request: {{prompt}}
+
+Required JSON schema:
+{
+  "title": "string (playlist title, max 100 chars)",
+  "description": "string (optional, max 300 chars)",
+  "genres": ["string array of music genres"],
+  "moods": ["string array of mood descriptors"],
+  "artists": ["string array of artist names if mentioned"],
+  "yearRange": { "start": integer, "end": integer } or null,
+  "durationMinutes": integer or null,
+  "maxTracks": integer (default 50, max 200)
+}
+
+Rules:
+- Infer genres and moods from context (e.g. "late 80s rock" → genres: ["rock"], yearRange: {1987, 1989})
+- Convert duration expressions to minutes (e.g. "2-hour" → 120)
+- Do NOT include explanatory text — JSON only
