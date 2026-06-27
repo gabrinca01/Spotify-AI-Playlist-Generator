@@ -11,7 +11,15 @@ public class SpotifyIntegrationException extends BusinessException {
         super("SPOTIFY_INTEGRATION_ERROR", message);
     }
 
+    public SpotifyIntegrationException(String errorCode, String message) {
+        super(errorCode, message);
+    }
+
     public SpotifyIntegrationException(String message, Throwable cause) {
         super("SPOTIFY_INTEGRATION_ERROR", message, cause);
+    }
+
+    public SpotifyIntegrationException(String errorCode, String message, Throwable cause) {
+        super(errorCode, message, cause);
     }
 }

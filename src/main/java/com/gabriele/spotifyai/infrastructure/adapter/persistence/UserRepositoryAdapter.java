@@ -5,6 +5,7 @@ import com.gabriele.spotifyai.domain.user.User;
 import com.gabriele.spotifyai.domain.user.UserId;
 import com.gabriele.spotifyai.infrastructure.adapter.persistence.mapper.UserPersistenceMapper;
 import com.gabriele.spotifyai.infrastructure.adapter.persistence.repository.UserJpaRepository;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,7 @@ import java.util.UUID;
 /**
  * Persistence adapter implementing {@link UserRepositoryPort}.
  */
+@FullApplicationOnly
 @Component
 @RequiredArgsConstructor
 public class UserRepositoryAdapter implements UserRepositoryPort {

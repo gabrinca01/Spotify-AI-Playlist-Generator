@@ -7,6 +7,7 @@ import com.gabriele.spotifyai.application.port.out.GenerationHistoryRepositoryPo
 import com.gabriele.spotifyai.domain.generation.PlaylistGenerationHistory;
 import com.gabriele.spotifyai.domain.user.UserId;
 import com.gabriele.spotifyai.infrastructure.config.properties.FeatureFlagProperties;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.util.List;
  * Application service implementing {@link GetUserHistoryUseCase}.
  */
 @Slf4j
+@FullApplicationOnly
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

@@ -5,6 +5,7 @@ import com.gabriele.spotifyai.domain.playlist.PlaylistIntent;
 import com.gabriele.spotifyai.domain.shared.DurationConstraint;
 import com.gabriele.spotifyai.domain.shared.YearRange;
 import com.gabriele.spotifyai.shared.exception.AiServiceException;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
  * <p>Acts as an anti-corruption layer between AI response format
  * and domain model. Validates all fields before constructing intent.
  */
+@FullApplicationOnly
 @Component
 public class StructuredOutputMapper {
 

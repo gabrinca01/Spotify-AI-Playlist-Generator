@@ -7,6 +7,7 @@ import com.gabriele.spotifyai.infrastructure.monitoring.ApplicationMetrics;
 import com.gabriele.spotifyai.shared.exception.AiServiceException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Component;
  * Protected by circuit breaker and retry policies.
  */
 @Slf4j
+@FullApplicationOnly
 @Component
 @RequiredArgsConstructor
 public class OpenAiAdapter implements AiClientPort {

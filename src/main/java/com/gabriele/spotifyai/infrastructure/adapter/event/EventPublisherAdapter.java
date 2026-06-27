@@ -5,6 +5,7 @@ import com.gabriele.spotifyai.domain.audit.AuditEntry;
 import com.gabriele.spotifyai.domain.event.DomainEvent;
 import com.gabriele.spotifyai.infrastructure.adapter.persistence.entity.AuditLogEntity;
 import com.gabriele.spotifyai.infrastructure.adapter.persistence.repository.AuditLogJpaRepository;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Component;
  * for compliance requirements.
  */
 @Slf4j
+@FullApplicationOnly
 @Component
 @RequiredArgsConstructor
 public class EventPublisherAdapter implements EventPublisherPort {

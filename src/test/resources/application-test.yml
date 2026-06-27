@@ -1,15 +1,11 @@
 spring:
-  datasource:
-    url: jdbc:h2:mem:testdb
-    driver-class-name: org.h2.Driver
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-  flyway:
-    enabled: false
-  ai:
-    openai:
-      api-key: test-key
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+      - org.springframework.ai.autoconfigure.openai.OpenAiAutoConfiguration
+
   security:
     oauth2:
       client:
@@ -17,6 +13,9 @@ spring:
           spotify:
             client-id: test-client-id
             client-secret: test-client-secret
+            scope:
+              - playlist-modify-private
+              - playlist-modify-public
 
 app:
   feature-flags:

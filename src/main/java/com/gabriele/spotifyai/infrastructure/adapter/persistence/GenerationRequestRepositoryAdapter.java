@@ -5,6 +5,7 @@ import com.gabriele.spotifyai.domain.generation.GenerationRequestId;
 import com.gabriele.spotifyai.domain.generation.PlaylistGenerationRequest;
 import com.gabriele.spotifyai.domain.user.UserId;
 import com.gabriele.spotifyai.infrastructure.adapter.persistence.repository.GenerationRequestJpaRepository;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +15,7 @@ import java.util.UUID;
 /**
  * Persistence adapter implementing {@link GenerationRequestRepositoryPort}.
  */
+@FullApplicationOnly
 @Component
 @RequiredArgsConstructor
 public class GenerationRequestRepositoryAdapter implements GenerationRequestRepositoryPort {

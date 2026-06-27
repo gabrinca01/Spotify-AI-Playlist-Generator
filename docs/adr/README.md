@@ -159,3 +159,35 @@ Use Resilience4j circuit breakers and retry policies on Spotify and OpenAI adapt
 **Negative:**
 - Circuit breaker tuning requires production traffic data
 - Fallback methods must be carefully designed (fail, not degrade silently)
+
+---
+
+# ADR-007: Spotify Web API Compliance
+
+## Status
+
+Accepted
+
+## Context
+
+Spotify imposes strict requirements on OAuth flows, redirect URIs, scopes, endpoint usage, rate limits, and Developer Terms of Service.
+
+## Decision
+
+1. Use **Authorization Code + PKCE** (Spring Security default) with Client Secret on backend only
+2. Redirect URIs: `http://127.0.0.1` for local dev; HTTPS in production — never `localhost`
+3. Request **minimum scopes** for playlist create/read/modify only
+4. Use **non-deprecated** endpoints: `/playlists/{id}/items`, `POST /me/playlists`
+5. Handle **429** via `Retry-After` in `SpotifyRateLimitInterceptor` — not blind retry
+6. Parse **ErrorObject** (`error.status`, `error.message`) for user feedback
+7. Document compliance in `docs/SPOTIFY_API.md`; canonical paths in `SpotifyApiPaths`
+
+## Consequences
+
+**Positive:**
+- Aligns with Spotify platform policies and avoids deprecated APIs
+- Predictable error and rate-limit behavior
+
+**Negative:**
+- Search `limit` max is 10 per request — more pagination calls needed
+- Stricter redirect URI setup for local development

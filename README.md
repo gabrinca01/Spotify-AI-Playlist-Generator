@@ -119,7 +119,7 @@ See [docs/TESTING.md](docs/TESTING.md) for testing philosophy and conventions.
 | Document | Description |
 |----------|-------------|
 | [Architecture](docs/ARCHITECTURE.md) | Layer responsibilities, dependency direction |
-| [ADRs](docs/adr/) | Architecture Decision Records |
+| [Spotify API](docs/SPOTIFY_API.md) | OAuth, endpoints, rate limits, ToS compliance |
 | [Logging](docs/LOGGING.md) | Logging strategy and correlation IDs |
 | [Testing](docs/TESTING.md) | Testing strategy and conventions |
 | [Contributing](CONTRIBUTING.md) | Development guidelines |

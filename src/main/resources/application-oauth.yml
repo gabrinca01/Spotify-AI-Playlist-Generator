@@ -1,0 +1,26 @@
+# OAuth vertical slice — run without PostgreSQL, Flyway, or OpenAI
+# Usage (PowerShell): mvn spring-boot:run "-Dspring-boot.run.profiles=oauth"
+# Usage (bash):       mvn spring-boot:run -Dspring-boot.run.profiles=oauth
+# Or:                 $env:SPRING_PROFILES_ACTIVE="oauth"; mvn spring-boot:run
+
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+      - org.springframework.ai.autoconfigure.openai.OpenAiAutoConfiguration
+
+  security:
+    oauth2:
+      client:
+        registration:
+          spotify:
+            scope:
+              - playlist-modify-private
+              - playlist-modify-public
+
+logging:
+  level:
+    com.gabriele.spotifyai.infrastructure.security: DEBUG
+    org.springframework.security.oauth2: DEBUG

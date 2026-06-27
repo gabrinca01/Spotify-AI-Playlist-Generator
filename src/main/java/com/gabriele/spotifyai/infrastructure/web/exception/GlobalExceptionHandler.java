@@ -4,6 +4,7 @@ import com.gabriele.spotifyai.shared.exception.AiServiceException;
 import com.gabriele.spotifyai.shared.exception.BusinessException;
 import com.gabriele.spotifyai.shared.exception.ErrorResponse;
 import com.gabriele.spotifyai.shared.exception.ResourceNotFoundException;
+import com.gabriele.spotifyai.shared.exception.SpotifyApiException;
 import com.gabriele.spotifyai.shared.exception.SpotifyIntegrationException;
 import com.gabriele.spotifyai.shared.exception.UnauthorizedException;
 import com.gabriele.spotifyai.shared.exception.ValidationException;
@@ -14,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 import java.util.List;
@@ -70,10 +72,39 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.UNAUTHORIZED, ex);
     }
 
+    @ExceptionHandler(SpotifyApiException.class)
+    public ResponseEntity<ErrorResponse> handleSpotifyApi(SpotifyApiException ex) {
+        HttpStatus status = mapSpotifyStatus(ex.getHttpStatus());
+        if (ex.isReauthRequired()) {
+            log.warn("Spotify re-auth required: {}", ex.getSpotifyMessage());
+        } else {
+            log.error("Spotify API error [{}]: {}", ex.getHttpStatus(), ex.getSpotifyMessage());
+        }
+        return ResponseEntity.status(status).body(ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .status(status.value())
+                .error(status.getReasonPhrase())
+                .errorCode(ex.getErrorCode())
+                .message(ex.getSpotifyMessage())
+                .correlationId(CorrelationIdHolder.get())
+                .build());
+    }
+
     @ExceptionHandler(SpotifyIntegrationException.class)
     public ResponseEntity<ErrorResponse> handleSpotify(SpotifyIntegrationException ex) {
         log.error("Spotify integration error: {}", ex.getMessage(), ex);
         return buildResponse(HttpStatus.BAD_GATEWAY, ex);
+    }
+
+    private HttpStatus mapSpotifyStatus(int spotifyStatus) {
+        return switch (spotifyStatus) {
+            case 400 -> HttpStatus.BAD_REQUEST;
+            case 401 -> HttpStatus.UNAUTHORIZED;
+            case 403 -> HttpStatus.FORBIDDEN;
+            case 404 -> HttpStatus.NOT_FOUND;
+            case 429 -> HttpStatus.TOO_MANY_REQUESTS;
+            default -> spotifyStatus >= 500 ? HttpStatus.BAD_GATEWAY : HttpStatus.UNPROCESSABLE_ENTITY;
+        };
     }
 
     @ExceptionHandler(AiServiceException.class)
@@ -86,6 +117,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleBusiness(BusinessException ex) {
         log.warn("Business error [{}]: {}", ex.getErrorCode(), ex.getMessage());
         return buildResponse(HttpStatus.UNPROCESSABLE_ENTITY, ex);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Void> handleNoResourceFound(NoResourceFoundException ex) {
+        log.debug("Static resource not found: {}", ex.getResourcePath());
+        return ResponseEntity.notFound().build();
     }
 
     @ExceptionHandler(Exception.class)

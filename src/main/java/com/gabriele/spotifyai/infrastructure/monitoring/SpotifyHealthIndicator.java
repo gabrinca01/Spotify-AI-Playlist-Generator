@@ -1,5 +1,6 @@
 package com.gabriele.spotifyai.infrastructure.monitoring;
 
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import org.springframework.boot.actuate.health.Health;
 import org.springframework.boot.actuate.health.HealthIndicator;
 import org.springframework.stereotype.Component;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>Registered at /actuator/health/spotify for Kubernetes readiness probes.
  */
+@FullApplicationOnly
 @Component("spotify")
 public class SpotifyHealthIndicator implements HealthIndicator {
 

@@ -146,30 +146,45 @@ Free-form AI text is avoided because:
 
 ## Spotify Integration Design
 
-### OAuth Flow
+See **[docs/SPOTIFY_API.md](SPOTIFY_API.md)** for the full compliance guide. Summary:
 
-1. User → `/oauth2/authorization/spotify`
-2. Spotify authorization page
-3. Callback → Spring Security token exchange
-4. Tokens persisted (encrypted) via UserRepositoryPort
+### Authorization
+
+- **Authorization Code + PKCE** (Spring Security default) on secure backend
+- Redirect URI: `http://127.0.0.1:{port}/login/oauth2/code/spotify` locally; HTTPS in production
+- **Minimum scopes:** `playlist-modify-private`, `playlist-modify-public`, `playlist-read-private`
+
+### Endpoints (OpenAPI)
+
+| Operation | Path |
+|-----------|------|
+| Create playlist | `POST /me/playlists` |
+| Add items | `POST /playlists/{id}/items` |
+| Replace items | `PUT /playlists/{id}/items` |
+| Search | `GET /search?q=...&type=track` |
+
+Deprecated `/tracks` and `/users/{id}/playlists` paths are **not used**.
 
 ### Token Refresh
 
 1. Check `OAuthToken.isExpired()` before API calls
-2. If expired → `SpotifyClientPort.refreshToken()`
-3. Update user atomically
-4. Retry original request
+2. `SpotifyTokenRefreshService.refresh()` via token endpoint
+3. On invalid refresh token → `401 REAUTH_REQUIRED` → `/oauth2/authorization/spotify`
 
 ### Retry & Rate Limiting
 
 | Scenario | Strategy |
 |----------|----------|
-| 5xx / network | Exponential backoff, max 3 retries |
-| 429 rate limit | Respect `Retry-After` header + buffer |
-| 401 auth | Token refresh + single retry |
-| 4xx client | Fail immediately |
+| 429 | `SpotifyRateLimitInterceptor` — wait for `Retry-After` + buffer |
+| 5xx | Circuit breaker + exponential backoff |
+| 401 | Token refresh once, then re-auth |
+| 4xx (except 429) | Fail with `error.message` from Spotify |
 
-Circuit breaker opens after sustained failures (Resilience4j).
+### Developer Terms
+
+- No prolonged caching of Spotify catalog data
+- Attribute content to Spotify in UI
+- Do not use Spotify data to train ML models
 
 ## Database Design
 

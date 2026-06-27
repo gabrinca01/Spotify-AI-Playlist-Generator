@@ -3,6 +3,7 @@ package com.gabriele.spotifyai.infrastructure.adapter.ai;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.gabriele.spotifyai.domain.playlist.PlaylistIntent;
 import com.gabriele.spotifyai.shared.exception.AiServiceException;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Component;
  * </ul>
  */
 @Slf4j
+@FullApplicationOnly
 @Component
 @RequiredArgsConstructor
 public class AiIntentExtractor {

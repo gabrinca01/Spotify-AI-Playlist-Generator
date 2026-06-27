@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify AI Playlist Generator</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 520px; margin: 4rem auto; padding: 0 1rem; text-align: center; }
+        a.button {
+            display: inline-block; margin-top: 1.5rem; padding: 0.75rem 1.5rem;
+            background: #1db954; color: #fff; text-decoration: none; border-radius: 999px; font-weight: 600;
+        }
+        a.button:hover { background: #1ed760; }
+        .error { color: #c00; margin-top: 1rem; }
+        .success { color: #1db954; margin-top: 1rem; }
+        .profile {
+            margin-top: 1.5rem; padding: 1rem; border: 1px solid #ddd; border-radius: 8px; text-align: left;
+        }
+        .profile img { width: 64px; height: 64px; border-radius: 50%; vertical-align: middle; margin-right: 1rem; }
+        .profile h2 { display: inline-block; margin: 0; vertical-align: middle; font-size: 1.1rem; }
+        .profile p { margin: 0.5rem 0 0; color: #555; font-size: 0.9rem; }
+        #login-section[hidden], #profile-section[hidden] { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Spotify AI Playlist Generator</h1>
+
+    <div id="login-section">
+        <p>Sign in with your Spotify account to continue.</p>
+        <p id="host-hint" class="error" hidden>
+            Use <strong>http://127.0.0.1:8080</strong> (not localhost) — required for Spotify OAuth.
+        </p>
+        <a class="button" href="/oauth2/authorization/spotify">Login with Spotify</a>
+        <p id="error" class="error" hidden>Login failed. Open this page at http://127.0.0.1:8080 and try again.</p>
+    </div>
+
+    <div id="profile-section" hidden>
+        <p class="success">Login successful.</p>
+        <div id="profile" class="profile">
+            <p>Loading your Spotify profile…</p>
+        </div>
+    </div>
+
+    <script>
+        if (location.hostname === 'localhost') {
+            location.replace(location.href.replace('localhost', '127.0.0.1'));
+        } else if (location.hostname !== '127.0.0.1') {
+            document.getElementById('host-hint').hidden = false;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('error')) {
+            document.getElementById('error').hidden = false;
+        }
+
+        if (params.has('logged_in')) {
+            history.replaceState(null, '', '/');
+            showProfile();
+        } else {
+            fetchProfileIfAuthenticated();
+        }
+
+        function showProfile() {
+            document.getElementById('login-section').hidden = true;
+            document.getElementById('profile-section').hidden = false;
+            loadProfile();
+        }
+
+        function fetchProfileIfAuthenticated() {
+            fetch('/api/v1/users/me', { credentials: 'same-origin' })
+                .then(response => {
+                    if (response.ok) {
+                        showProfile();
+                    }
+                })
+                .catch(() => { /* not logged in */ });
+        }
+
+        function loadProfile() {
+            fetch('/api/v1/users/me', { credentials: 'same-origin' })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Profile request failed: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(user => {
+                    const image = user.profileImageUrl
+                        ? '<img src="' + user.profileImageUrl + '" alt="">'
+                        : '';
+                    document.getElementById('profile').innerHTML =
+                        image +
+                        '<h2>' + escapeHtml(user.displayName || user.spotifyUserId) + '</h2>' +
+                        '<p>Spotify ID: ' + escapeHtml(user.spotifyUserId) + '</p>' +
+                        (user.email ? '<p>Email: ' + escapeHtml(user.email) + '</p>' : '');
+                })
+                .catch(() => {
+                    document.getElementById('profile').innerHTML =
+                        '<p class="error">Could not load profile. Try logging in again.</p>' +
+                        '<a class="button" href="/oauth2/authorization/spotify">Login with Spotify</a>';
+                });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
