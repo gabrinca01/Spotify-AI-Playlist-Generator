@@ -1,7 +1,10 @@
 package com.gabriele.spotifyai.infrastructure.security;
 
-import com.gabriele.spotifyai.application.port.out.SpotifyProfilePort;
+import com.gabriele.spotifyai.application.port.in.GetCurrentUserUseCase;
+import com.gabriele.spotifyai.domain.user.AuthenticatedUser;
+import com.gabriele.spotifyai.domain.user.OAuthToken;
 import com.gabriele.spotifyai.domain.user.SpotifyProfile;
+import com.gabriele.spotifyai.domain.user.User;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +31,7 @@ class OAuthSecurityIntegrationTest {
     private MockMvc mockMvc;
 
     @MockBean
-    private SpotifyProfilePort spotifyProfilePort;
+    private GetCurrentUserUseCase getCurrentUserUseCase;
 
     @Test
     @DisplayName("shouldReturn401WhenUserIsUnauthenticated")
@@ -49,12 +52,18 @@ class OAuthSecurityIntegrationTest {
     @Test
     @DisplayName("shouldReturnAuthenticatedUserProfile")
     void shouldReturnAuthenticatedUserProfile() throws Exception {
-        when(spotifyProfilePort.fetchCurrentUserProfile()).thenReturn(
+        User user = User.createNew(
                 SpotifyProfile.builder()
                         .spotifyUserId("spotify-user-1")
                         .displayName("Integration User")
                         .profileImageUrl("https://i.scdn.co/image/integration")
-                        .build());
+                        .build(),
+                new OAuthToken(
+                        "access",
+                        "refresh",
+                        java.time.Instant.now().plusSeconds(3600),
+                        "Bearer"));
+        when(getCurrentUserUseCase.getCurrentUser()).thenReturn(AuthenticatedUser.from(user));
 
         mockMvc.perform(get("/api/v1/users/me").with(oauth2Login()))
                 .andExpect(status().isOk())

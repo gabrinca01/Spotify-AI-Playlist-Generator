@@ -6,6 +6,9 @@ import com.gabriele.spotifyai.shared.exception.ErrorResponse;
 import com.gabriele.spotifyai.shared.exception.ResourceNotFoundException;
 import com.gabriele.spotifyai.shared.exception.SpotifyApiException;
 import com.gabriele.spotifyai.shared.exception.SpotifyIntegrationException;
+import com.gabriele.spotifyai.shared.exception.AuthenticationFailedException;
+import com.gabriele.spotifyai.shared.exception.CredentialPersistenceException;
+import com.gabriele.spotifyai.shared.exception.DuplicateSpotifyUserException;
 import com.gabriele.spotifyai.shared.exception.UnauthorizedException;
 import com.gabriele.spotifyai.shared.exception.ValidationException;
 import com.gabriele.spotifyai.shared.logging.CorrelationIdHolder;
@@ -64,6 +67,24 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
         log.warn("Resource not found: {}", ex.getMessage());
         return buildResponse(HttpStatus.NOT_FOUND, ex);
+    }
+
+    @ExceptionHandler(AuthenticationFailedException.class)
+    public ResponseEntity<ErrorResponse> handleAuthenticationFailed(AuthenticationFailedException ex) {
+        log.warn("Authentication failed: {}", ex.getMessage());
+        return buildResponse(HttpStatus.UNAUTHORIZED, ex);
+    }
+
+    @ExceptionHandler(CredentialPersistenceException.class)
+    public ResponseEntity<ErrorResponse> handleCredentialPersistence(CredentialPersistenceException ex) {
+        log.error("Credential persistence failed: {}", ex.getMessage());
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, ex);
+    }
+
+    @ExceptionHandler(DuplicateSpotifyUserException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateSpotifyUser(DuplicateSpotifyUserException ex) {
+        log.warn("Duplicate Spotify user: {}", ex.getMessage());
+        return buildResponse(HttpStatus.CONFLICT, ex);
     }
 
     @ExceptionHandler(UnauthorizedException.class)

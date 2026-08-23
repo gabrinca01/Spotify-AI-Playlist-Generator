@@ -18,11 +18,54 @@ public class User {
 
     private final UserId id;
     private final String spotifyUserId;
-    private final String displayName;
-    private final String email;
+    private String displayName;
+    private String email;
+    private String country;
+    private String profileImageUrl;
     private OAuthToken oauthToken;
     private final Instant createdAt;
     private Instant updatedAt;
+
+    /**
+     * Creates a new local user from a Spotify profile and OAuth credentials.
+     *
+     * @param profile Spotify profile data
+     * @param token   OAuth credentials from the authorization server
+     * @return a new {@link User} aggregate
+     */
+    public static User createNew(SpotifyProfile profile, OAuthToken token) {
+        Objects.requireNonNull(profile, "Profile must not be null");
+        Objects.requireNonNull(token, "Token must not be null");
+        Instant now = Instant.now();
+        return User.builder()
+                .id(UserId.generate())
+                .spotifyUserId(profile.spotifyUserId())
+                .displayName(profile.displayName())
+                .email(profile.email())
+                .country(profile.country())
+                .profileImageUrl(profile.profileImageUrl())
+                .oauthToken(token)
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
+    }
+
+    /**
+     * Synchronizes profile fields from the latest Spotify {@code /me} response.
+     *
+     * @param profile the current Spotify profile
+     */
+    public void syncFromSpotifyProfile(SpotifyProfile profile) {
+        Objects.requireNonNull(profile, "Profile must not be null");
+        if (!spotifyUserId.equals(profile.spotifyUserId())) {
+            throw new IllegalArgumentException("Spotify profile user ID mismatch");
+        }
+        this.displayName = profile.displayName();
+        this.email = profile.email();
+        this.country = profile.country();
+        this.profileImageUrl = profile.profileImageUrl();
+        this.updatedAt = Instant.now();
+    }
 
     /**
      * Updates the OAuth token after refresh or re-authentication.
@@ -31,7 +74,6 @@ public class User {
      */
     public void updateToken(OAuthToken newToken) {
         Objects.requireNonNull(newToken, "Token must not be null");
-        // TODO: validate token belongs to same Spotify user
         this.oauthToken = newToken;
         this.updatedAt = Instant.now();
     }
@@ -52,5 +94,20 @@ public class User {
             throw new IllegalStateException("OAuth token expired and cannot be refreshed");
         }
         return oauthToken;
+    }
+
+    /**
+     * Maps this aggregate to a {@link SpotifyProfile} value object.
+     *
+     * @return the profile snapshot
+     */
+    public SpotifyProfile toSpotifyProfile() {
+        return SpotifyProfile.builder()
+                .spotifyUserId(spotifyUserId)
+                .displayName(displayName)
+                .email(email)
+                .country(country)
+                .profileImageUrl(profileImageUrl)
+                .build();
     }
 }

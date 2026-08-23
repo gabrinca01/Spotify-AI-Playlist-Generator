@@ -92,6 +92,7 @@
                         image +
                         '<h2>' + escapeHtml(user.displayName || user.spotifyUserId) + '</h2>' +
                         '<p>Spotify ID: ' + escapeHtml(user.spotifyUserId) + '</p>' +
+                        (user.id ? '<p>App user ID: ' + escapeHtml(user.id) + '</p>' : '') +
                         (user.email ? '<p>Email: ' + escapeHtml(user.email) + '</p>' : '');
                 })
                 .catch(() => {

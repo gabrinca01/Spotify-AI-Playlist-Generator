@@ -7,6 +7,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
 /**
  * Spring Security configuration for Spotify OAuth2 login (vertical slice).
@@ -20,14 +21,10 @@ import org.springframework.security.web.SecurityFilterChain;
  *
  * <h2>Session decision</h2>
  * <p>Sessions are {@link SessionCreationPolicy#IF_REQUIRED} — OAuth2 authorization code
- * exchange requires a session to store the authorized client. This is not a fully stateless
- * API for the auth slice; token storage in DB is intentionally omitted.
+ * exchange requires a session. OAuth credentials are persisted in PostgreSQL on login;
+ * the session retains the Spring Security principal with the internal user ID.
  *
- * <h2>CORS</h2>
- * <p>Configured in {@link com.gabriele.spotifyai.infrastructure.config.WebConfig} for SPA clients.
- *
- * <p>TODO: persist authorized clients when database layer is introduced.
- * TODO: add refresh-token rotation when token storage is implemented.
+ * <p>TODO: add refresh-token rotation when token refresh is implemented.
  */
 @Configuration
 @EnableWebSecurity
@@ -49,7 +46,7 @@ public class SecurityConfig {
     };
 
     private final ApiAuthenticationEntryPoint apiAuthenticationEntryPoint;
-    private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
+    private final AuthenticationSuccessHandler authenticationSuccessHandler;
     private final OAuth2LoginFailureHandler oAuth2LoginFailureHandler;
 
     /**
@@ -80,7 +77,7 @@ public class SecurityConfig {
                 .oauth2Login(oauth2 -> oauth2
                         .authorizationEndpoint(authorization -> authorization
                                 .authorizationRequestRepository(oAuth2AuthorizationRequestRepository))
-                        .successHandler(oAuth2LoginSuccessHandler)
+                        .successHandler(authenticationSuccessHandler)
                         .failureHandler(oAuth2LoginFailureHandler))
                 .oauth2Client(org.springframework.security.config.Customizer.withDefaults());
         return http.build();

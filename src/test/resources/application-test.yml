@@ -18,6 +18,11 @@ spring:
               - playlist-modify-public
 
 app:
+  cors:
+    allowed-origins:
+      - http://127.0.0.1:3000
   feature-flags:
     ai-refinement-enabled: true
     conversational-history-enabled: true
+  security:
+    token-encryption-key: MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=

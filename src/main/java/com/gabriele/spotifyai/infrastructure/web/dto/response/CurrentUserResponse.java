@@ -9,6 +9,7 @@ import lombok.Builder;
 @Builder
 @Schema(description = "Authenticated Spotify user profile")
 public record CurrentUserResponse(
+        @Schema(description = "Internal application user ID") String id,
         @Schema(description = "Spotify user ID") String spotifyUserId,
         @Schema(description = "Display name on Spotify") String displayName,
         @Schema(description = "Email address (requires user-read-email scope)") String email,

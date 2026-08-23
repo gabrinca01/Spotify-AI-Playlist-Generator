@@ -19,6 +19,8 @@ public interface UserPersistenceMapper {
     @Mapping(target = "refreshToken", source = "oauthToken.refreshToken")
     @Mapping(target = "tokenExpiresAt", source = "oauthToken.expiresAt")
     @Mapping(target = "tokenType", source = "oauthToken.tokenType")
+    @Mapping(target = "country", source = "country")
+    @Mapping(target = "profileImageUrl", source = "profileImageUrl")
     UserEntity toEntity(User user);
 
     @Mapping(target = "id", source = "id", qualifiedByName = "uuidToUserId")

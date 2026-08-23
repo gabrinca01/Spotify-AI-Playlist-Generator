@@ -20,6 +20,7 @@ public class UserWebMapper {
     public CurrentUserResponse toResponse(AuthenticatedUser user) {
         SpotifyProfile profile = user.profile();
         return CurrentUserResponse.builder()
+                .id(user.userId() != null ? user.userId().value().value().toString() : null)
                 .spotifyUserId(profile.spotifyUserId())
                 .displayName(profile.displayName())
                 .email(profile.email())

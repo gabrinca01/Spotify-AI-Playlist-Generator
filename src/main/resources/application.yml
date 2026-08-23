@@ -3,7 +3,7 @@ spring:
     name: spotify-ai-playlist-generator
 
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/spotify_ai}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/spotify_ai}
     username: ${DATABASE_USERNAME:spotify_ai}
     password: ${DATABASE_PASSWORD:spotify_ai}
     hikari:
@@ -41,6 +41,8 @@ spring:
             scope:
               - playlist-modify-private
               - playlist-modify-public
+              - user-read-email
+              - user-read-private
         provider:
           spotify:
             authorization-uri: https://accounts.spotify.com/authorize
@@ -89,6 +91,8 @@ logging:
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://127.0.0.1:3000}
+  security:
+    token-encryption-key: ${TOKEN_ENCRYPTION_KEY}
   feature-flags:
     ai-refinement-enabled: ${FEATURE_AI_REFINEMENT:true}
     conversational-history-enabled: ${FEATURE_CONVERSATIONAL_HISTORY:true}
