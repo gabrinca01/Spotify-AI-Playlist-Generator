@@ -11,7 +11,8 @@ import com.gabriele.spotifyai.application.port.out.UserRepositoryPort;
 import com.gabriele.spotifyai.domain.service.PlaylistCompositionService;
 import com.gabriele.spotifyai.infrastructure.config.properties.AiProperties;
 import com.gabriele.spotifyai.infrastructure.config.properties.FeatureFlagProperties;
-import com.gabriele.spotifyai.shared.exception.BusinessException;
+import com.gabriele.spotifyai.shared.exception.ValidationException;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
  * from follow-up prompts and updating the Spotify playlist.
  */
 @Slf4j
+@FullApplicationOnly
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -41,7 +43,7 @@ public class RefinePlaylistService implements RefinePlaylistUseCase {
     @Override
     public PlaylistGenerationResult refine(RefinePlaylistCommand command) {
         if (!featureFlagProperties.isAiRefinementEnabled()) {
-            throw new BusinessException("FEATURE_DISABLED", "AI refinement is currently disabled");
+            throw new ValidationException("AI refinement is currently disabled");
         }
         log.info("Refining playlist={} for user={}, correlationId={}",
                 command.playlistId(), command.userId(), command.correlationId());

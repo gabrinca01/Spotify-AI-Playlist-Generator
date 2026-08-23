@@ -1,6 +1,7 @@
 package com.gabriele.spotifyai.infrastructure.config;
 
 import com.gabriele.spotifyai.domain.service.PlaylistCompositionService;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -11,6 +12,7 @@ import org.springframework.context.annotation.Configuration;
  * free of Spring annotations while still being injectable.
  */
 @Configuration
+@FullApplicationOnly
 public class DomainServiceConfig {
 
     @Bean

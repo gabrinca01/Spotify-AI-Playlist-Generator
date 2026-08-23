@@ -1,48 +1,53 @@
 package com.gabriele.spotifyai.infrastructure.security;
 
+import com.gabriele.spotifyai.application.port.out.UserRepositoryPort;
 import com.gabriele.spotifyai.domain.user.OAuthToken;
 import com.gabriele.spotifyai.domain.user.User;
+import com.gabriele.spotifyai.shared.exception.UnauthorizedException;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * Manages Spotify OAuth2 token lifecycle.
+ * Manages Spotify OAuth2 token lifecycle for authenticated users.
  *
- * <p>OAuth flow:
- * <ol>
- *   <li>User clicks "Login with Spotify" → redirected to Spotify authorization</li>
- *   <li>Spotify redirects back with authorization code</li>
- *   <li>Spring Security exchanges code for access + refresh tokens</li>
- *   <li>Tokens persisted encrypted via UserRepositoryPort</li>
- * </ol>
+ * <p>Authorization: Authorization Code with PKCE (Spring Security default) on a secure backend.
+ * Client Secret never leaves the server.
  *
- * <p>Token refresh flow:
- * <ol>
- *   <li>Before Spotify API call, check token expiry via {@link OAuthToken#isExpired()}</li>
- *   <li>If expired, call Spotify token endpoint with refresh_token grant</li>
- *   <li>Update stored tokens atomically</li>
- *   <li>Retry original API call with new access token</li>
- * </ol>
+ * <p>When refresh token expires, throws {@link UnauthorizedException} so the client
+ * can redirect to {@code /oauth2/authorization/spotify}.
  *
- * <p>Never log access or refresh token values.
+ * @see <a href="https://developer.spotify.com/documentation/web-api/tutorials/code-pkce-flow">PKCE flow</a>
+ * @see <a href="https://developer.spotify.com/documentation/web-api/tutorials/refreshing-tokens">Refreshing tokens</a>
  */
 @Slf4j
+@FullApplicationOnly
 @Service
 @RequiredArgsConstructor
 public class SpotifyOAuthService {
+
+    private final SpotifyTokenRefreshService tokenRefreshService;
+    private final UserRepositoryPort userRepositoryPort;
 
     /**
      * Ensures the user has a valid access token, refreshing if necessary.
      *
      * @param user the user whose token to validate
      * @return a valid OAuth token
+     * @throws UnauthorizedException if refresh token is invalid — user must re-authorize
      */
     public OAuthToken ensureValidToken(User user) {
         OAuthToken token = user.requireValidToken();
         if (token.isExpired() && token.canRefresh()) {
-            log.info("Refreshing expired token for user={}", user.getId());
-            // TODO: call SpotifyClientPort.refreshToken(), update user
+            log.info("Refreshing expired Spotify token for user={}", user.getId());
+            OAuthToken refreshed = tokenRefreshService.refresh(token.refreshToken());
+            user.updateToken(refreshed);
+            userRepositoryPort.save(user);
+            return refreshed;
+        }
+        if (token.isExpired()) {
+            throw new UnauthorizedException("Spotify session expired — please log in again");
         }
         return token;
     }

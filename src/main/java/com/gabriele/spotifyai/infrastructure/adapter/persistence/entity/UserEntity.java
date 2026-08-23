@@ -42,6 +42,12 @@ public class UserEntity {
     @Column(name = "email")
     private String email;
 
+    @Column(name = "country")
+    private String country;
+
+    @Column(name = "profile_image_url")
+    private String profileImageUrl;
+
     @Column(name = "access_token", nullable = false)
     private String accessToken;
 

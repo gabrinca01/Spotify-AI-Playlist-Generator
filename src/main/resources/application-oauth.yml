@@ -1,0 +1,21 @@
+# Production authentication profile — requires PostgreSQL and TOKEN_ENCRYPTION_KEY.
+# Usage (PowerShell): mvn spring-boot:run "-Dspring-boot.run.profiles=oauth"
+# OpenAI autoconfig is excluded via @FullApplicationOnly on AI beans.
+
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          spotify:
+            scope:
+              - playlist-modify-private
+              - playlist-modify-public
+              - user-read-email
+              - user-read-private
+
+logging:
+  level:
+    com.gabriele.spotifyai.infrastructure.security: DEBUG
+    com.gabriele.spotifyai.application.service: INFO
+    org.springframework.security.oauth2: DEBUG

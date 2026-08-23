@@ -8,6 +8,7 @@ import com.gabriele.spotifyai.infrastructure.adapter.persistence.repository.Audi
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Component;
  * for compliance requirements.
  */
 @Slf4j
+@Profile("!test")
 @Component
 @RequiredArgsConstructor
 public class EventPublisherAdapter implements EventPublisherPort {
@@ -27,10 +29,9 @@ public class EventPublisherAdapter implements EventPublisherPort {
 
     @Override
     public void publish(DomainEvent event) {
-        log.info("Publishing domain event: type={}, aggregateId={}, correlationId={}",
+        log.info("Publishing domain event: type={}, aggregateId={}, eventId={}",
                 event.getClass().getSimpleName(), event.aggregateId(), event.eventId());
-        // TODO: wrap in ApplicationEvent and publish
-        // applicationEventPublisher.publishEvent(new DomainEventWrapper(event));
+        applicationEventPublisher.publishEvent(event);
     }
 
     @Override

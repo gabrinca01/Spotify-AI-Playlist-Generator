@@ -1,5 +1,6 @@
 package com.gabriele.spotifyai.infrastructure.adapter.ai;
 
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import org.springframework.stereotype.Component;
 
 /**
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Component;
  *   <li>Integration tests (optional) run against real API with recorded responses</li>
  * </ul>
  */
+@FullApplicationOnly
 @Component
 public class PromptTemplateProvider {
 

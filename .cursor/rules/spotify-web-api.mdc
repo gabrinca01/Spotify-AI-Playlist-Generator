@@ -1,0 +1,29 @@
+---
+description: Spotify Web API integration rules for this project
+globs:
+  - "**/spotify/**"
+  - "**/security/Spotify*.java"
+  - "**/application.yml"
+---
+
+# Spotify Web API Rules
+
+When working on Spotify integration, follow `docs/SPOTIFY_API.md` and these rules:
+
+1. **OpenAPI spec** — Use https://developer.spotify.com/reference/web-api/open-api-schema.yaml for paths, params, and schemas. Reference `SpotifyApiPaths` constants; do not guess.
+
+2. **Authorization** — Authorization Code + PKCE (or Authorization Code on this secure backend). Never Implicit Grant. Client Credentials only for non-user public data.
+
+3. **Redirect URIs** — `http://127.0.0.1` for local dev only; HTTPS in production. Never `localhost` or wildcards.
+
+4. **Scopes** — Minimum for this slice: `playlist-modify-private`, `playlist-modify-public` only. Email/country on `GET /me` require `user-read-email` / `user-read-private` and are returned as null until those scopes are added.
+
+5. **Tokens** — Client Secret server-side only. Encrypt tokens at rest. Implement refresh; re-auth on expired refresh token.
+
+6. **Rate limits** — On 429, honor `Retry-After` via `SpotifyRateLimitInterceptor`. Exponential backoff; no tight retry loops.
+
+7. **Deprecated endpoints** — Use `/playlists/{id}/items`, not `/tracks`. Use `POST /me/playlists`, not `/users/{id}/playlists`.
+
+8. **Errors** — Parse `ErrorObject` (`error.message`). Map HTTP status to appropriate API responses.
+
+9. **Developer Terms** — No prolonged caching of Spotify content. Attribute to Spotify. Do not train ML on Spotify data.

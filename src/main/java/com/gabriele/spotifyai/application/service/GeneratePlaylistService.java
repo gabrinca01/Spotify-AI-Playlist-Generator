@@ -12,6 +12,7 @@ import com.gabriele.spotifyai.application.port.out.UserRepositoryPort;
 import com.gabriele.spotifyai.domain.service.PlaylistCompositionService;
 import com.gabriele.spotifyai.infrastructure.config.properties.AiProperties;
 import com.gabriele.spotifyai.infrastructure.config.properties.FeatureFlagProperties;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  * </ol>
  */
 @Slf4j
+@FullApplicationOnly
 @Service
 @RequiredArgsConstructor
 @Transactional

@@ -16,7 +16,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * JPA mappings, Flyway migrations, and query correctness.
  */
 @DataJpaTest
-@Testcontainers
+@Testcontainers(disabledWithoutDocker = true)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @DisplayName("Persistence Integration")
 abstract class AbstractPersistenceIntegrationTest {
