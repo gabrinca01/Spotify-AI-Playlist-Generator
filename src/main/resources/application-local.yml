@@ -1,17 +1,27 @@
-# Local development profile — serves the login page at http://127.0.0.1:8080.
-# Activating "local" also activates "oauth" (see spring.profiles.group in application.yml),
-# so only the authentication slice runs: no OpenAI key required.
+# Local development profile — full app at http://127.0.0.1:8080 (login + playlists + AI).
 #
 # Prerequisites:
-#   1. docker compose up -d postgres   (PostgreSQL on localhost:5433)
-#   2. .env with SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, TOKEN_ENCRYPTION_KEY
-#   3. http://127.0.0.1:8080/login/oauth2/code/spotify registered in the Spotify Dashboard
+#   1. docker compose up -d postgres
+#   2. Copy .env.example to .env and set:
+#        SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, TOKEN_ENCRYPTION_KEY
+#        OPENAI_API_KEY   ← paste your Groq key (gsk_...) from https://console.groq.com/keys
+#        OPENAI_MODEL     ← e.g. openai/gpt-oss-20b
+#   3. Register http://127.0.0.1:8080/login/oauth2/code/spotify in the Spotify Dashboard
 #
 # Usage (PowerShell): mvn spring-boot:run "-Dspring-boot.run.profiles=local"
+
+spring:
+  ai:
+    openai:
+      base-url: ${OPENAI_BASE_URL:https://api.groq.com/openai}
+      chat:
+        options:
+          model: ${OPENAI_MODEL:openai/gpt-oss-20b}
 
 logging:
   level:
     com.gabriele.spotifyai: DEBUG
+    org.springframework.ai: INFO
 
 management:
   tracing:

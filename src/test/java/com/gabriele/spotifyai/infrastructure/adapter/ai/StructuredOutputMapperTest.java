@@ -1,43 +1,57 @@
 package com.gabriele.spotifyai.infrastructure.adapter.ai;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.DisplayName;
+import com.gabriele.spotifyai.shared.exception.AiServiceException;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Contract tests for AI structured output mapping.
- *
- * <p>Uses golden-file JSON fixtures to verify schema compliance
- * without calling the real OpenAI API.
- */
-@DisplayName("StructuredOutputMapper Contract")
 class StructuredOutputMapperTest {
 
     private final StructuredOutputMapper mapper = new StructuredOutputMapper();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
-    @DisplayName("shouldMapValidIntentJsonToDomainModel")
-    void shouldMapValidIntentJsonToDomainModel() throws Exception {
-        // TODO: load fixture from test/resources/fixtures/ai/intent-rock-80s.json
-        String json = """
+    void mapsArtistsAndTrackCount() throws Exception {
+        var json = objectMapper.readTree("""
                 {
-                  "title": "Late 80s Rock",
-                  "genres": ["rock"],
-                  "yearRange": { "start": 1987, "end": 1989 },
-                  "durationMinutes": 120,
-                  "maxTracks": 50
+                  "title": "MJ Mix",
+                  "artists": ["Michael Jackson", "Queen"],
+                  "maxTracks": 8
                 }
-                """;
-        var intent = mapper.mapToIntent(objectMapper.readTree(json));
-        assertThat(intent.getTitle()).isEqualTo("Late 80s Rock");
+                """);
+
+        var intent = mapper.mapToIntent(json);
+
+        assertThat(intent.getTitle()).isEqualTo("MJ Mix");
+        assertThat(intent.getArtists()).containsExactly("Michael Jackson", "Queen");
+        assertThat(intent.getMaxTracks()).isEqualTo(8);
     }
 
     @Test
-    @DisplayName("shouldFailWhenRequiredFieldsAreMissing")
-    void shouldFailWhenRequiredFieldsAreMissing() {
-        // TODO: verify AiServiceException for malformed JSON
+    void rejectsMissingArtists() throws Exception {
+        var json = objectMapper.readTree("""
+                { "title": "Empty Mix", "artists": [], "maxTracks": 5 }
+                """);
+
+        assertThatThrownBy(() -> mapper.mapToIntent(json))
+                .isInstanceOf(AiServiceException.class)
+                .hasMessageContaining("artist");
+    }
+
+    @Test
+    void clampsMaxTracksAboveCap() throws Exception {
+        var json = objectMapper.readTree("""
+                {
+                  "title": "Huge Mix",
+                  "artists": ["Queen"],
+                  "maxTracks": 99
+                }
+                """);
+
+        var intent = mapper.mapToIntent(json);
+
+        assertThat(intent.getMaxTracks()).isEqualTo(30);
     }
 }

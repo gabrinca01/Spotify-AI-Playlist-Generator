@@ -28,5 +28,8 @@ public record PlaylistGenerationResult(
         GenerationStatus status,
         List<TrackSummary> tracks,
         List<TrackSearchDiagnostic> searchDiagnostics,
+        String extractedTitle,
+        List<String> extractedArtists,
+        Integer requestedTrackCount,
         Instant completedAt) {
 }

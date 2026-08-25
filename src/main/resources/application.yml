@@ -2,12 +2,9 @@ spring:
   application:
     name: spotify-ai-playlist-generator
 
-  profiles:
-    group:
-      # "local" runs the OAuth login slice on a developer machine:
-      # it activates "oauth" so @FullApplicationOnly beans (AI, playlists) stay off
-      # and no OpenAI key is needed. See application-local.yml.
-      local: oauth
+  # Profile notes:
+  # - local  → full app (login + playlists + OpenAI). See application-local.yml.
+  # - oauth  → auth-only slice (no OpenAI / @FullApplicationOnly beans).
 
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/spotify_ai}
@@ -60,10 +57,12 @@ spring:
 
   ai:
     openai:
+      # Groq is OpenAI-compatible. Spring AI M4 appends /v1/... to this base URL.
       api-key: ${OPENAI_API_KEY}
+      base-url: ${OPENAI_BASE_URL:https://api.groq.com/openai}
       chat:
         options:
-          model: ${OPENAI_MODEL:gpt-4o-mini}
+          model: ${OPENAI_MODEL:openai/gpt-oss-20b}
           temperature: 0.2
 
 server:

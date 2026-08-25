@@ -21,5 +21,8 @@ public record PlaylistResponse(
         @Schema(description = "Generation status") GenerationStatus status,
         @Schema(description = "Track summaries") List<TrackResponse> tracks,
         @Schema(description = "Search diagnostics for each query") List<SearchDiagnosticResponse> searchDiagnostics,
+        @Schema(description = "Title extracted by the AI") String extractedTitle,
+        @Schema(description = "Artists extracted by the AI") List<String> extractedArtists,
+        @Schema(description = "Requested track count extracted by the AI") Integer requestedTrackCount,
         @Schema(description = "Completion timestamp") Instant completedAt) {
 }

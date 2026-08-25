@@ -50,6 +50,12 @@
             border: 1px solid var(--border); border-radius: 8px;
             background: var(--panel-2); color: var(--text);
         }
+        textarea {
+            width: 100%; margin-top: 0.3rem; padding: 0.55rem 0.65rem;
+            border: 1px solid var(--border); border-radius: 8px;
+            background: var(--panel-2); color: var(--text);
+            min-height: 90px; resize: vertical; font: inherit;
+        }
         select {
             width: 100%; margin-top: 0.3rem; padding: 0.55rem 0.65rem;
             border: 1px solid var(--border); border-radius: 8px;
@@ -151,6 +157,15 @@
             <p id="action-result" hidden></p>
         </div>
 
+        <div class="panel">
+            <h3 style="margin: 0;">AI generate (artists + track count)</h3>
+            <p class="hint">First intent-extraction slice. Example: <code>Create a playlist of 20 tracks by Michael Jackson and Queen</code> (up to 30 tracks).</p>
+            <label for="ai-prompt">Natural language request</label>
+            <textarea id="ai-prompt">Create a playlist of 20 tracks by Michael Jackson and Queen</textarea>
+            <button id="ai-generate-btn" class="button" type="button">Generate with AI</button>
+            <p id="ai-result" hidden></p>
+        </div>
+
         <div class="activity-log">
             <h3>
                 <span>Activity log</span>
@@ -194,6 +209,7 @@
                 radio.addEventListener('change', syncMode);
             });
             document.getElementById('run-btn').addEventListener('click', runAction);
+            document.getElementById('ai-generate-btn').addEventListener('click', generateWithAi);
             document.getElementById('load-playlists-btn').addEventListener('click', () => loadPlaylists(true));
             document.getElementById('playlist-select').addEventListener('change', onPlaylistSelected);
             document.getElementById('clear-log-btn').addEventListener('click', () => {
@@ -481,6 +497,80 @@
                 .finally(() => {
                     button.disabled = false;
                     syncMode();
+                });
+        }
+
+        function generateWithAi() {
+            const button = document.getElementById('ai-generate-btn');
+            const result = document.getElementById('ai-result');
+            const prompt = document.getElementById('ai-prompt').value.trim();
+
+            result.hidden = true;
+            result.className = '';
+            if (prompt.length < 10) {
+                appendLog('err', 'AI prompt must be at least 10 characters.');
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = 'Generating…';
+            appendLog('info', 'AI generate prompt=<code>' + escapeHtml(prompt) + '</code>');
+
+            fetch('/api/v1/playlists/generate', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt: prompt })
+            })
+                .then(async response => {
+                    const body = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        throw new Error(body.message || ('Request failed: ' + response.status));
+                    }
+                    return body;
+                })
+                .then(playlist => {
+                    if (playlist.extractedTitle || playlist.extractedArtists) {
+                        appendLog('ok', 'Extracted intent: title=<strong>'
+                            + escapeHtml(playlist.extractedTitle || '') + '</strong> · artists=<code>'
+                            + escapeHtml((playlist.extractedArtists || []).join(', ')) + '</code> · tracks='
+                            + escapeHtml(String(playlist.requestedTrackCount || '')));
+                    }
+                    renderDiagnostics(playlist.searchDiagnostics);
+                    if (playlist.tracks && playlist.tracks.length) {
+                        playlist.tracks.forEach((t, i) => {
+                            appendLog('ok', 'Added #' + (i + 1) + ': <strong>' + escapeHtml(t.name)
+                                + '</strong> — ' + escapeHtml(t.artist));
+                        });
+                    }
+                    const openLink = playlist.playlistUrl
+                        ? ' <a href="' + escapeHtml(playlist.playlistUrl) + '" target="_blank" rel="noopener">Open in Spotify</a>'
+                        : '';
+                    let msg = 'Created <strong>' + escapeHtml(playlist.playlistName || 'playlist')
+                        + '</strong> with ' + playlist.trackCount + ' track(s).' + openLink;
+                    if (playlist.requestedTrackCount && playlist.trackCount < playlist.requestedTrackCount) {
+                        msg += ' <em>(requested ' + playlist.requestedTrackCount + '; fewer Spotify matches were available)</em>';
+                        appendLog('warn', 'Requested ' + playlist.requestedTrackCount
+                            + ' tracks but only found ' + playlist.trackCount + '.');
+                    }
+                    appendLog('ok', msg);
+                    result.hidden = false;
+                    result.className = 'success';
+                    result.innerHTML = msg;
+                    if (playlist.playlistId) {
+                        localStorage.setItem('spotifyPlaylistId', playlist.playlistId);
+                        loadPlaylists(false);
+                    }
+                })
+                .catch(error => {
+                    appendLog('err', escapeHtml(error.message || 'AI generate failed'));
+                    result.hidden = false;
+                    result.className = 'error';
+                    result.textContent = error.message || 'Could not generate playlist.';
+                })
+                .finally(() => {
+                    button.disabled = false;
+                    button.textContent = 'Generate with AI';
                 });
         }
     </script>

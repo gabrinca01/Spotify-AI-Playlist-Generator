@@ -35,9 +35,14 @@ public class PlaylistIntent {
      * @throws IllegalArgumentException if intent is insufficient
      */
     public void validate() {
-        // TODO: enforce at least one search criterion (genre, artist, mood, or year)
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("Playlist title is required");
+        }
+        if (getArtists().isEmpty() && getGenres().isEmpty() && getMoods().isEmpty() && yearRange == null) {
+            throw new IllegalArgumentException("At least one search criterion is required (artist, genre, mood, or year)");
+        }
+        if (maxTracks <= 0) {
+            throw new IllegalArgumentException("maxTracks must be greater than zero");
         }
     }
 
@@ -48,6 +53,20 @@ public class PlaylistIntent {
      */
     public List<String> getGenres() {
         return genres == null ? List.of() : Collections.unmodifiableList(genres);
+    }
+
+    /**
+     * Returns an unmodifiable view of requested artists.
+     */
+    public List<String> getArtists() {
+        return artists == null ? List.of() : Collections.unmodifiableList(artists);
+    }
+
+    /**
+     * Returns an unmodifiable view of moods.
+     */
+    public List<String> getMoods() {
+        return moods == null ? List.of() : Collections.unmodifiableList(moods);
     }
 
     /**

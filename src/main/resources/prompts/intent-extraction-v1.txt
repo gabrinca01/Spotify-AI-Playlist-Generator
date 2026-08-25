@@ -1,20 +1,20 @@
-Extract playlist intent from the following user request. Return ONLY valid JSON matching the schema below.
+Extract playlist intent from the following user request. Return ONLY valid JSON matching the schema.
+
+This first version is simple: the user asks for a playlist with a number of tracks and a list of artists.
 
 User request: {{prompt}}
 
 Required JSON schema:
 {
-  "title": "string (playlist title, max 100 chars)",
-  "description": "string (optional, max 300 chars)",
-  "genres": ["string array of music genres"],
-  "moods": ["string array of mood descriptors"],
-  "artists": ["string array of artist names if mentioned"],
-  "yearRange": { "start": integer, "end": integer } or null,
-  "durationMinutes": integer or null,
-  "maxTracks": integer (default 50, max 200)
+  "title": "string (short playlist title, max 100 chars)",
+  "description": "string or null",
+  "artists": ["string array of artist names mentioned by the user"],
+  "maxTracks": integer
 }
 
 Rules:
-- Infer genres and moods from context (e.g. "late 80s rock" → genres: ["rock"], yearRange: {1987, 1989})
-- Convert duration expressions to minutes (e.g. "2-hour" → 120)
-- Do NOT include explanatory text — JSON only
+- Extract every artist name the user mentioned. Keep original spelling when possible.
+- maxTracks is the number of songs they asked for. If they give no number, use 10. Clamp to 1–30.
+- title should be a short name derived from the artists (e.g. "Michael Jackson & Queen Mix").
+- genres, moods, yearRange, durationMinutes may be omitted.
+- Do NOT include markdown, comments, or any text outside the JSON object.

@@ -18,7 +18,7 @@ public record SpotifyTrackObject(
         SpotifyAlbumObject album) {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record SpotifyArtistObject(String name) {}
+    public record SpotifyArtistObject(String id, String name) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record SpotifyAlbumObject(String name, @JsonProperty("release_date") String releaseDate) {}

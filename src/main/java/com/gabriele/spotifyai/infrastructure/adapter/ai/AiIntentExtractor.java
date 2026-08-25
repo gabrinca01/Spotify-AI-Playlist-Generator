@@ -36,8 +36,7 @@ public class AiIntentExtractor {
      * @throws AiServiceException if parsing or validation fails
      */
     public PlaylistIntent extract(JsonNode aiResponseJson) {
-        // TODO: validate JSON schema, delegate to structuredOutputMapper
-        log.debug("Extracting intent from AI response");
+        log.info("Extracting intent from AI JSON: {}", aiResponseJson);
         return structuredOutputMapper.mapToIntent(aiResponseJson);
     }
 }
