@@ -6,7 +6,6 @@ import com.gabriele.spotifyai.infrastructure.adapter.spotify.SpotifyApiPaths;
 import com.gabriele.spotifyai.infrastructure.config.properties.SpotifyProperties;
 import com.gabriele.spotifyai.shared.exception.SpotifyApiException;
 import com.gabriele.spotifyai.shared.exception.UnauthorizedException;
-import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,7 +34,6 @@ import java.util.Map;
  * never retry refresh in a loop.
  */
 @Slf4j
-@FullApplicationOnly
 @Service
 @RequiredArgsConstructor
 public class SpotifyTokenRefreshService {

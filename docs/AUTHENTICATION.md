@@ -102,8 +102,14 @@ SPOTIFY_CLIENT_SECRET=...
 Run with PostgreSQL:
 
 ```powershell
+# Local development (activates the oauth slice via profile group, DEBUG logging)
+mvn spring-boot:run "-Dspring-boot.run.profiles=local"
+
+# Auth slice only, production-like logging
 mvn spring-boot:run "-Dspring-boot.run.profiles=oauth"
 ```
+
+Then open http://127.0.0.1:8080 — the landing page shows the Spotify login button.
 
 ## Security Notes
 

@@ -20,5 +20,6 @@ public record PlaylistResponse(
         @Schema(description = "Number of tracks") int trackCount,
         @Schema(description = "Generation status") GenerationStatus status,
         @Schema(description = "Track summaries") List<TrackResponse> tracks,
+        @Schema(description = "Search diagnostics for each query") List<SearchDiagnosticResponse> searchDiagnostics,
         @Schema(description = "Completion timestamp") Instant completedAt) {
 }

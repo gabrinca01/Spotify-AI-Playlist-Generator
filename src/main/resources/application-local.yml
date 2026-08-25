@@ -1,0 +1,19 @@
+# Local development profile — serves the login page at http://127.0.0.1:8080.
+# Activating "local" also activates "oauth" (see spring.profiles.group in application.yml),
+# so only the authentication slice runs: no OpenAI key required.
+#
+# Prerequisites:
+#   1. docker compose up -d postgres   (PostgreSQL on localhost:5433)
+#   2. .env with SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, TOKEN_ENCRYPTION_KEY
+#   3. http://127.0.0.1:8080/login/oauth2/code/spotify registered in the Spotify Dashboard
+#
+# Usage (PowerShell): mvn spring-boot:run "-Dspring-boot.run.profiles=local"
+
+logging:
+  level:
+    com.gabriele.spotifyai: DEBUG
+
+management:
+  tracing:
+    sampling:
+      probability: 0.0

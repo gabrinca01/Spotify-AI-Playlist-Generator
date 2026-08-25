@@ -27,5 +27,6 @@ public record PlaylistGenerationResult(
         int trackCount,
         GenerationStatus status,
         List<TrackSummary> tracks,
+        List<TrackSearchDiagnostic> searchDiagnostics,
         Instant completedAt) {
 }

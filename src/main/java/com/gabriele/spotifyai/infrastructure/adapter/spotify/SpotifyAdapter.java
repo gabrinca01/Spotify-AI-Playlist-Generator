@@ -1,7 +1,6 @@
 package com.gabriele.spotifyai.infrastructure.adapter.spotify;
 
 import com.gabriele.spotifyai.application.port.out.SpotifyClientPort;
-import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import com.gabriele.spotifyai.domain.playlist.Playlist;
 import com.gabriele.spotifyai.domain.playlist.PlaylistIntent;
 import com.gabriele.spotifyai.domain.playlist.Track;
@@ -37,7 +36,6 @@ import java.util.List;
  */
 @Slf4j
 @Component
-@FullApplicationOnly
 @RequiredArgsConstructor
 public class SpotifyAdapter implements SpotifyClientPort {
 

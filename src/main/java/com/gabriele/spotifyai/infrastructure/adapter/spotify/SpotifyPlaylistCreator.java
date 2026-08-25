@@ -1,64 +1,76 @@
 package com.gabriele.spotifyai.infrastructure.adapter.spotify;
 
 import com.gabriele.spotifyai.domain.playlist.Playlist;
-import com.gabriele.spotifyai.domain.playlist.Track;
+import com.gabriele.spotifyai.domain.playlist.PlaylistId;
 import com.gabriele.spotifyai.domain.user.OAuthToken;
+import com.gabriele.spotifyai.infrastructure.adapter.spotify.dto.SpotifyPlaylistObject;
 import com.gabriele.spotifyai.shared.exception.SpotifyIntegrationException;
-import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
-import java.util.List;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Map;
 
 /**
  * Creates playlists via OpenAPI endpoints.
- *
- * <ol>
- *   <li>{@code POST /me/playlists} — body: {@code name} (required), {@code description}, {@code public}</li>
- *   <li>{@code POST /playlists/{playlist_id}/items} — body: {@code uris[]} (max 100 per request)</li>
- * </ol>
- *
- * <p>Does not use deprecated {@code POST /users/{id}/playlists} or {@code /tracks} paths.
  */
 @Slf4j
-@FullApplicationOnly
 @Component
 @RequiredArgsConstructor
 public class SpotifyPlaylistCreator {
 
-    private static final int MAX_URIS_PER_REQUEST = 100;
-
     private final RestClient spotifyRestClient;
+    private final SpotifyApiErrorHandler spotifyApiErrorHandler;
+    private final SpotifyPlaylistItemService playlistItemService;
 
     /**
      * Creates a playlist on Spotify and populates it with tracks.
-     *
-     * @param playlist the domain playlist
-     * @param token    valid OAuth token
-     * @return playlist with Spotify ID and external URL populated
      */
     public Playlist create(Playlist playlist, OAuthToken token) {
-        // TODO: POST SpotifyApiPaths.CREATE_PLAYLIST with Authorization Bearer
-        // Body: { "name": "...", "description": "...", "public": false }
-        // Response: PlaylistObject — extract id, external_urls.spotify
+        try {
+            CreatePlaylistRequest request = new CreatePlaylistRequest(
+                    playlist.getName(),
+                    playlist.getDescription(),
+                    false);
 
-        // TODO: batch POST SpotifyApiPaths.playlistItems(playlistId)
-        // Body: { "uris": ["spotify:track:...", ...] } — max 100 per request
+            SpotifyPlaylistObject response = spotifyRestClient.post()
+                    .uri(SpotifyApiPaths.CREATE_PLAYLIST)
+                    .headers(headers -> headers.setBearerAuth(token.accessToken()))
+                    .body(request.toBody())
+                    .retrieve()
+                    .body(SpotifyPlaylistObject.class);
 
-        throw new SpotifyIntegrationException("Playlist creation not yet implemented");
+            if (response == null || response.id() == null) {
+                throw new SpotifyIntegrationException("Spotify playlist creation returned empty response");
+            }
+
+            playlistItemService.addItems(response.id(), playlist.getTracks(), token);
+
+            String spotifyUrl = response.externalUrls() != null
+                    ? response.externalUrls().get("spotify")
+                    : null;
+
+            log.info("Created Spotify playlist id={} name={}", response.id(), response.name());
+
+            return Playlist.builder()
+                    .id(PlaylistId.fromSpotifyId(response.id()))
+                    .ownerId(playlist.getOwnerId())
+                    .name(response.name())
+                    .description(playlist.getDescription())
+                    .spotifyUrl(spotifyUrl)
+                    .tracks(new ArrayList<>(playlist.getTracks()))
+                    .createdAt(playlist.getCreatedAt() != null ? playlist.getCreatedAt() : Instant.now())
+                    .updatedAt(Instant.now())
+                    .build();
+        } catch (RestClientResponseException ex) {
+            throw spotifyApiErrorHandler.handle(ex);
+        }
     }
 
-    private void addItemsInBatches(String playlistId, List<Track> tracks, OAuthToken token) {
-        // TODO: partition tracks into batches of MAX_URIS_PER_REQUEST
-        // POST /playlists/{playlist_id}/items for each batch
-    }
-
-    /**
-     * Request body for {@code POST /me/playlists} per OpenAPI schema.
-     */
     private record CreatePlaylistRequest(String name, String description, boolean isPublic) {
         Map<String, Object> toBody() {
             return Map.of(

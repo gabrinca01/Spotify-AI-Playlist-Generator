@@ -5,21 +5,100 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spotify AI Playlist Generator</title>
     <style>
-        body { font-family: system-ui, sans-serif; max-width: 520px; margin: 4rem auto; padding: 0 1rem; text-align: center; }
-        a.button {
-            display: inline-block; margin-top: 1.5rem; padding: 0.75rem 1.5rem;
-            background: #1db954; color: #fff; text-decoration: none; border-radius: 999px; font-weight: 600;
+        :root {
+            --bg: #0f1419;
+            --panel: #1a222c;
+            --panel-2: #121820;
+            --border: #2a3542;
+            --text: #e8eef4;
+            --muted: #9aa8b6;
+            --accent: #1db954;
+            --accent-dim: #178f41;
+            --warn: #e6a817;
+            --err: #e35d6a;
+            --info: #5b9fd4;
+            --selected: #2d5a3d;
         }
-        a.button:hover { background: #1ed760; }
-        .error { color: #c00; margin-top: 1rem; }
-        .success { color: #1db954; margin-top: 1rem; }
-        .profile {
-            margin-top: 1.5rem; padding: 1rem; border: 1px solid #ddd; border-radius: 8px; text-align: left;
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", system-ui, sans-serif;
+            max-width: 720px; margin: 2rem auto; padding: 0 1rem;
+            background: radial-gradient(1200px 600px at 50% -10%, #1a2a22 0%, var(--bg) 55%);
+            color: var(--text); text-align: center;
+        }
+        h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+        a { color: var(--accent); }
+        a.button, button.button {
+            display: inline-block; margin-top: 1rem; padding: 0.75rem 1.5rem;
+            background: var(--accent); color: #fff; text-decoration: none; border: none;
+            border-radius: 999px; font-weight: 600; cursor: pointer; font-size: 0.95rem;
+        }
+        a.button:hover, button.button:hover { background: var(--accent-dim); }
+        button.button:disabled { opacity: 0.55; cursor: not-allowed; }
+        .error { color: var(--err); margin-top: 1rem; }
+        .success { color: var(--accent); margin-top: 1rem; }
+        .panel {
+            margin-top: 1.25rem; padding: 1rem 1.1rem; border: 1px solid var(--border);
+            border-radius: 12px; text-align: left; background: var(--panel);
         }
         .profile img { width: 64px; height: 64px; border-radius: 50%; vertical-align: middle; margin-right: 1rem; }
         .profile h2 { display: inline-block; margin: 0; vertical-align: middle; font-size: 1.1rem; }
-        .profile p { margin: 0.5rem 0 0; color: #555; font-size: 0.9rem; }
-        #login-section[hidden], #profile-section[hidden] { display: none; }
+        .profile p { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+        label { display: block; margin-top: 0.85rem; font-weight: 600; font-size: 0.88rem; }
+        input[type="text"] {
+            width: 100%; margin-top: 0.3rem; padding: 0.55rem 0.65rem;
+            border: 1px solid var(--border); border-radius: 8px;
+            background: var(--panel-2); color: var(--text);
+        }
+        select {
+            width: 100%; margin-top: 0.3rem; padding: 0.55rem 0.65rem;
+            border: 1px solid var(--border); border-radius: 8px;
+            background: var(--panel-2); color: var(--text);
+        }
+        .row-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+        .row-actions button.button { margin-top: 0; }
+        .mode-row {
+            display: flex; gap: 1rem; margin-top: 0.75rem; flex-wrap: wrap;
+        }
+        .mode-row label {
+            display: flex; align-items: center; gap: 0.4rem; margin: 0;
+            font-weight: 500; cursor: pointer;
+        }
+        .hint { color: var(--muted); font-size: 0.82rem; margin: 0.35rem 0 0; }
+        #login-section[hidden], #profile-section[hidden], #name-field[hidden] { display: none; }
+
+        .activity-log {
+            margin-top: 1.25rem; padding: 0; border: 1px solid var(--border);
+            border-radius: 12px; background: #0b1015; text-align: left; overflow: hidden;
+        }
+        .activity-log h3 {
+            margin: 0; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border);
+            background: var(--panel); font-size: 0.95rem; display: flex;
+            justify-content: space-between; align-items: center;
+        }
+        .activity-log h3 button {
+            background: transparent; border: 1px solid var(--border); color: var(--muted);
+            border-radius: 6px; padding: 0.2rem 0.55rem; cursor: pointer; font-size: 0.75rem;
+        }
+        .log-body {
+            max-height: 420px; overflow-y: auto; padding: 0.75rem 1rem 1rem;
+            font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.78rem;
+            line-height: 1.45;
+        }
+        .log-entry { margin: 0.35rem 0; padding: 0.35rem 0.5rem; border-radius: 6px; border-left: 3px solid transparent; }
+        .log-entry.info { border-left-color: var(--info); background: rgba(91,159,212,0.08); }
+        .log-entry.ok { border-left-color: var(--accent); background: rgba(29,185,84,0.1); }
+        .log-entry.warn { border-left-color: var(--warn); background: rgba(230,168,23,0.1); }
+        .log-entry.err { border-left-color: var(--err); background: rgba(227,93,106,0.12); }
+        .log-entry .ts { color: var(--muted); margin-right: 0.5rem; }
+        .candidate {
+            margin: 0.2rem 0 0.2rem 1rem; padding: 0.25rem 0.45rem; border-radius: 4px;
+            background: rgba(255,255,255,0.03); color: var(--muted);
+        }
+        .candidate.selected {
+            background: var(--selected); color: var(--text); font-weight: 600;
+        }
+        .candidate .rank { color: var(--info); margin-right: 0.35rem; }
     </style>
 </head>
 <body>
@@ -36,8 +115,50 @@
 
     <div id="profile-section" hidden>
         <p class="success">Login successful.</p>
-        <div id="profile" class="profile">
+        <div id="profile" class="panel profile">
             <p>Loading your Spotify profile…</p>
+        </div>
+
+        <div class="panel">
+            <h3 style="margin: 0;">Manual playlist test</h3>
+            <div class="mode-row">
+                <label><input type="radio" name="mode" value="create"> Create new playlist</label>
+                <label><input type="radio" name="mode" value="add" checked> Add to existing playlist</label>
+            </div>
+
+            <div id="name-field" hidden>
+                <label for="playlist-name">New playlist name</label>
+                <input id="playlist-name" type="text" value="First" maxlength="100">
+            </div>
+
+            <label for="playlist-select">Target playlist</label>
+            <select id="playlist-select">
+                <option value="">Load your playlists first…</option>
+            </select>
+            <input id="playlist-id" type="text" maxlength="100" hidden>
+            <div class="row-actions">
+                <button id="load-playlists-btn" class="button" type="button">Load my playlists</button>
+            </div>
+            <p class="hint">Pick the correct <strong>First</strong> from Spotify — IDs change if you delete and recreate playlists.</p>
+            <p id="playlist-info" class="hint"></p>
+
+            <label for="track-query">Track search</label>
+            <input id="track-query" type="text" value="Billie Jean Michael Jackson" maxlength="200"
+                   title="Use 'Track Artist' or Spotify syntax: track:Bad artist:Michael Jackson">
+            <p class="hint">Examples: Billie Jean Michael Jackson · Hello Adele · track:Stay artist:The Kid LAROI</p>
+
+            <button id="run-btn" class="button" type="button">Add track to playlist</button>
+            <p id="action-result" hidden></p>
+        </div>
+
+        <div class="activity-log">
+            <h3>
+                <span>Activity log</span>
+                <button type="button" id="clear-log-btn">Clear</button>
+            </h3>
+            <div id="log-body" class="log-body">
+                <div class="log-entry info"><span class="ts">—</span>Ready. Search results and Spotify calls will appear here.</div>
+            </div>
         </div>
     </div>
 
@@ -64,6 +185,125 @@
             document.getElementById('login-section').hidden = true;
             document.getElementById('profile-section').hidden = false;
             loadProfile();
+            wireUi();
+            loadPlaylists(false);
+        }
+
+        function wireUi() {
+            document.querySelectorAll('input[name="mode"]').forEach(radio => {
+                radio.addEventListener('change', syncMode);
+            });
+            document.getElementById('run-btn').addEventListener('click', runAction);
+            document.getElementById('load-playlists-btn').addEventListener('click', () => loadPlaylists(true));
+            document.getElementById('playlist-select').addEventListener('change', onPlaylistSelected);
+            document.getElementById('clear-log-btn').addEventListener('click', () => {
+                document.getElementById('log-body').innerHTML = '';
+                appendLog('info', 'Log cleared.');
+            });
+            syncMode();
+        }
+
+        function syncMode() {
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            const nameField = document.getElementById('name-field');
+            const playlistSelect = document.getElementById('playlist-select');
+            const loadBtn = document.getElementById('load-playlists-btn');
+            const btn = document.getElementById('run-btn');
+            if (mode === 'create') {
+                nameField.hidden = false;
+                playlistSelect.disabled = true;
+                loadBtn.disabled = true;
+                btn.textContent = 'Create playlist on Spotify';
+            } else {
+                nameField.hidden = true;
+                playlistSelect.disabled = false;
+                loadBtn.disabled = false;
+                btn.textContent = 'Add track to playlist';
+            }
+            onPlaylistSelected();
+        }
+
+        function onPlaylistSelected() {
+            const select = document.getElementById('playlist-select');
+            const info = document.getElementById('playlist-info');
+            const hiddenId = document.getElementById('playlist-id');
+            const option = select.options[select.selectedIndex];
+            hiddenId.value = select.value || '';
+            if (!select.value || !option) {
+                info.textContent = '';
+                return;
+            }
+            const trackCount = option.dataset.trackCount || '?';
+            info.innerHTML = 'Selected: <strong>' + escapeHtml(option.textContent) + '</strong> · '
+                + trackCount + ' track(s) · ID <code>' + escapeHtml(select.value) + '</code>';
+            localStorage.setItem('spotifyPlaylistId', select.value);
+        }
+
+        function loadPlaylists(manual) {
+            const btn = document.getElementById('load-playlists-btn');
+            btn.disabled = true;
+            btn.textContent = 'Loading…';
+            if (manual) {
+                appendLog('info', 'Loading your Spotify playlists…');
+            }
+
+            fetch('/api/v1/playlists', { credentials: 'same-origin' })
+                .then(async response => {
+                    const body = await response.json().catch(() => ([]));
+                    if (!response.ok) {
+                        const message = body.message || ('Failed to load playlists: ' + response.status);
+                        throw new Error(message);
+                    }
+                    return body;
+                })
+                .then(playlists => {
+                    const select = document.getElementById('playlist-select');
+                    select.innerHTML = '';
+                    if (!playlists.length) {
+                        select.innerHTML = '<option value="">No playlists found</option>';
+                        appendLog('warn', 'No playlists returned from Spotify.');
+                        return;
+                    }
+
+                    playlists.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p.id;
+                        opt.textContent = p.name + ' (' + p.trackCount + ' tracks)';
+                        opt.dataset.trackCount = p.trackCount;
+                        opt.dataset.url = p.spotifyUrl || '';
+                        select.appendChild(opt);
+                    });
+
+                    const savedId = localStorage.getItem('spotifyPlaylistId');
+                    const firstMatch = playlists.find(p => p.name === 'First');
+                    const targetId = (savedId && playlists.some(p => p.id === savedId))
+                        ? savedId
+                        : (firstMatch ? firstMatch.id : playlists[0].id);
+                    select.value = targetId;
+                    onPlaylistSelected();
+
+                    appendLog('ok', 'Loaded <strong>' + playlists.length + '</strong> playlist(s) from Spotify.');
+                    playlists.forEach(p => {
+                        appendLog('info', 'Playlist: <strong>' + escapeHtml(p.name) + '</strong> · '
+                            + p.trackCount + ' tracks · <code>' + escapeHtml(p.id) + '</code>');
+                    });
+                    if (firstMatch) {
+                        appendLog('ok', 'Auto-selected playlist named <strong>First</strong>.');
+                    } else {
+                        appendLog('warn', 'No playlist named "First" found — pick the correct one from the dropdown.');
+                    }
+                })
+                .catch(error => {
+                    appendLog('err', escapeHtml(error.message || 'Could not load playlists.'));
+                    if (error.message && error.message.toLowerCase().includes('403')) {
+                        appendLog('warn', 'Try logging out and back in — playlist read scope may be missing.');
+                    }
+                })
+                .finally(() => {
+                    btn.disabled = false;
+                    btn.textContent = 'Load my playlists';
+                    syncMode();
+                });
         }
 
         function fetchProfileIfAuthenticated() {
@@ -104,8 +344,144 @@
 
         function escapeHtml(text) {
             const div = document.createElement('div');
-            div.textContent = text;
+            div.textContent = text == null ? '' : String(text);
             return div.innerHTML;
+        }
+
+        function nowTs() {
+            return new Date().toLocaleTimeString();
+        }
+
+        function appendLog(level, html) {
+            const body = document.getElementById('log-body');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry ' + level;
+            entry.innerHTML = '<span class="ts">' + nowTs() + '</span>' + html;
+            body.appendChild(entry);
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function renderDiagnostics(diagnostics) {
+            if (!diagnostics || !diagnostics.length) {
+                appendLog('warn', 'No search diagnostics returned.');
+                return;
+            }
+            diagnostics.forEach((diag, index) => {
+                appendLog('info',
+                    '<strong>Search #' + (index + 1) + '</strong> input=<code>' + escapeHtml(diag.inputQuery) +
+                    '</code> → Spotify q=<code>' + escapeHtml(diag.spotifyQuery) + '</code>');
+
+                const candidates = diag.candidates || [];
+                if (!candidates.length) {
+                    appendLog('warn', 'No candidates returned by Spotify.');
+                    return;
+                }
+
+                candidates.forEach((c, i) => {
+                    const selected = diag.selected && c.id === diag.selected.id;
+                    const cls = selected ? 'candidate selected' : 'candidate';
+                    const mark = selected ? ' ← SELECTED' : '';
+                    appendLog(selected ? 'ok' : 'info',
+                        '<div class="' + cls + '"><span class="rank">#' + (i + 1) + '</span>' +
+                        escapeHtml(c.name) + ' — ' + escapeHtml(c.artist) +
+                        (c.album ? ' <span style="opacity:0.7">(' + escapeHtml(c.album) + ')</span>' : '') +
+                        mark + '<br><span style="opacity:0.65">' + escapeHtml(c.id) + '</span></div>');
+                });
+
+                if (diag.selected) {
+                    appendLog('ok', 'Chose <strong>' + escapeHtml(diag.selected.name) + '</strong> by '
+                        + escapeHtml(diag.selected.artist));
+                }
+            });
+        }
+
+        function runAction() {
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            const button = document.getElementById('run-btn');
+            const result = document.getElementById('action-result');
+            const trackQuery = document.getElementById('track-query').value.trim();
+            const playlistId = document.getElementById('playlist-id').value.trim();
+            const name = document.getElementById('playlist-name').value.trim();
+
+            result.hidden = true;
+            result.className = '';
+            button.disabled = true;
+
+            if (!trackQuery) {
+                appendLog('err', 'Track search is empty.');
+                button.disabled = false;
+                return;
+            }
+
+            let url;
+            let methodBody;
+            if (mode === 'create') {
+                button.textContent = 'Creating…';
+                appendLog('info', 'Creating playlist <strong>' + escapeHtml(name) + '</strong> with query <code>'
+                    + escapeHtml(trackQuery) + '</code>');
+                url = '/api/v1/playlists';
+                methodBody = { name: name, trackQueries: [trackQuery] };
+            } else {
+                if (!playlistId) {
+                    appendLog('err', 'Playlist ID is required for add mode.');
+                    button.disabled = false;
+                    syncMode();
+                    return;
+                }
+                button.textContent = 'Adding…';
+                const selectedLabel = document.getElementById('playlist-select').selectedOptions[0]?.textContent || playlistId;
+                appendLog('info', 'Adding to playlist <strong>' + escapeHtml(selectedLabel) + '</strong> '
+                    + '(<code>' + escapeHtml(playlistId) + '</code>) query=<code>'
+                    + escapeHtml(trackQuery) + '</code>');
+                url = '/api/v1/playlists/' + encodeURIComponent(playlistId) + '/tracks';
+                methodBody = { trackQueries: [trackQuery] };
+            }
+
+            fetch(url, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(methodBody)
+            })
+                .then(async response => {
+                    const body = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        throw new Error(body.message || ('Request failed: ' + response.status));
+                    }
+                    return body;
+                })
+                .then(playlist => {
+                    renderDiagnostics(playlist.searchDiagnostics);
+                    const openLink = playlist.playlistUrl
+                        ? ' <a href="' + escapeHtml(playlist.playlistUrl) + '" target="_blank" rel="noopener">Open in Spotify</a>'
+                        : '';
+                    const msg = mode === 'create'
+                        ? 'Created <strong>' + escapeHtml(playlist.playlistName || 'playlist') + '</strong> ('
+                            + playlist.trackCount + ' track(s)).' + openLink
+                        : 'Added <strong>' + playlist.trackCount + '</strong> track(s) to <strong>'
+                            + escapeHtml(playlist.playlistName || 'playlist') + '</strong> '
+                            + '(<code>' + escapeHtml(playlist.playlistId) + '</code>).' + openLink;
+                    appendLog('ok', msg);
+                    result.hidden = false;
+                    result.className = 'success';
+                    result.innerHTML = msg;
+                    if (mode === 'create' && playlist.playlistId) {
+                        localStorage.setItem('spotifyPlaylistId', playlist.playlistId);
+                        loadPlaylists(false);
+                    } else if (mode === 'add') {
+                        loadPlaylists(false);
+                    }
+                })
+                .catch(error => {
+                    appendLog('err', escapeHtml(error.message || 'Request failed'));
+                    result.hidden = false;
+                    result.className = 'error';
+                    result.textContent = error.message || 'Could not complete action.';
+                })
+                .finally(() => {
+                    button.disabled = false;
+                    syncMode();
+                });
         }
     </script>
 </body>

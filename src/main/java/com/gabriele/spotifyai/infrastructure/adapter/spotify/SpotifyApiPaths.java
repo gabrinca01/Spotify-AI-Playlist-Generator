@@ -28,6 +28,9 @@ public final class SpotifyApiPaths {
     /** {@code POST} — Create Playlist for the current user. */
     public static final String CREATE_PLAYLIST = "/me/playlists";
 
+    /** {@code GET} — Get Current User's Playlists. */
+    public static final String CURRENT_USER_PLAYLISTS = "/me/playlists";
+
     /**
      * {@code GET/POST/PUT/DELETE} — Playlist items (preferred over deprecated {@code /tracks}).
      *

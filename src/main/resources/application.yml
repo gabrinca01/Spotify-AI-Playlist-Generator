@@ -2,6 +2,13 @@ spring:
   application:
     name: spotify-ai-playlist-generator
 
+  profiles:
+    group:
+      # "local" runs the OAuth login slice on a developer machine:
+      # it activates "oauth" so @FullApplicationOnly beans (AI, playlists) stay off
+      # and no OpenAI key is needed. See application-local.yml.
+      local: oauth
+
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/spotify_ai}
     username: ${DATABASE_USERNAME:spotify_ai}
@@ -41,6 +48,7 @@ spring:
             scope:
               - playlist-modify-private
               - playlist-modify-public
+              - playlist-read-private
               - user-read-email
               - user-read-private
         provider:
