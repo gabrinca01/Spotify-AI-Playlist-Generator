@@ -141,6 +141,17 @@
             <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>mockwebserver</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>1.3.0</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <dependencyManagement>
@@ -201,8 +212,40 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- Live AI evaluations are never part of the default test suite. -->
+                    <excludedGroups>live-eval</excludedGroups>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
+
+    <!--
+      Live intent evaluation (paid AI calls, no Spotify).
+      Usage: mvn -Plive-eval exec:java
+      Requires OPENAI_API_KEY. Reports under target/eval-reports/.
+    -->
+    <profiles>
+        <profile>
+            <id>live-eval</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <configuration>
+                            <mainClass>com.gabriele.spotifyai.infrastructure.evaluation.LiveIntentEvalCli</mainClass>
+                            <classpathScope>compile</classpathScope>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
     <repositories>
         <repository>
