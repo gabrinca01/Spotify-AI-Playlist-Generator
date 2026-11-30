@@ -1,5 +1,7 @@
 package com.gabriele.spotifyai.infrastructure.monitoring;
 
+import com.gabriele.spotifyai.application.port.out.AiSelectionObservabilityPort;
+import com.gabriele.spotifyai.infrastructure.monitoring.ApplicationMetrics;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
@@ -24,7 +26,7 @@ import org.springframework.stereotype.Component;
  * Distributed tracing ready via Micrometer Tracing (Brave bridge).
  */
 @Component
-public class ApplicationMetrics {
+public class ApplicationMetrics implements AiSelectionObservabilityPort {
 
     private final Counter playlistGenerationSuccess;
     private final Counter playlistGenerationFailure;
@@ -32,8 +34,10 @@ public class ApplicationMetrics {
     private final Counter spotifyRateLimitHits;
     private final Counter aiExtractionErrors;
     private final Timer aiExtractionDuration;
+    private final MeterRegistry registry;
 
     public ApplicationMetrics(MeterRegistry registry) {
+        this.registry = registry;
         this.playlistGenerationSuccess = Counter.builder("playlist.generation.total")
                 .tag("status", "success")
                 .description("Successful playlist generations")
@@ -80,5 +84,102 @@ public class ApplicationMetrics {
     /** Records an AI extraction error. */
     public void recordAiExtractionError() {
         aiExtractionErrors.increment();
+    }
+
+    public void recordToolCall(String toolName, boolean success) {
+        Counter.builder("ai.tool.calls")
+                .description("AI tool executions")
+                .tag("tool", toolName == null ? "unknown" : toolName)
+                .tag("status", success ? "success" : "failure")
+                .register(registry)
+                .increment();
+    }
+
+    public void recordToolDuration(String toolName, long nanos) {
+        Timer.builder("ai.tool.duration")
+                .description("AI tool execution duration")
+                .tag("tool", toolName == null ? "unknown" : toolName)
+                .register(registry)
+                .record(nanos, java.util.concurrent.TimeUnit.NANOSECONDS);
+    }
+
+    public void recordAiOrchestrationCompleted() {
+        Counter.builder("ai.orchestration.completed")
+                .description("AI tool-calling orchestrations that finished")
+                .register(registry)
+                .increment();
+    }
+
+    public void recordAiOrchestrationIterations(int iterations) {
+        Counter.builder("ai.orchestration.iterations")
+                .description("AI tool-calling iterations used per orchestration")
+                .register(registry)
+                .increment(Math.max(0, iterations));
+    }
+
+    public void recordCandidateSelectionPresented(int count) {
+        Counter.builder("ai.selection.candidates.presented")
+                .description("Candidates presented to AI selection")
+                .register(registry)
+                .increment(Math.max(0, count));
+    }
+
+    public void recordCandidateSelectionAccepted(int count) {
+        recordAccepted(count);
+    }
+
+    @Override
+    public void recordAccepted(int count) {
+        Counter.builder("ai.selection.candidates.accepted")
+                .description("Candidates accepted after Java validation")
+                .register(registry)
+                .increment(Math.max(0, count));
+    }
+
+    public void recordCandidateSelectionRejected(int count) {
+        recordRejected(count);
+    }
+
+    @Override
+    public void recordRejected(int count) {
+        Counter.builder("ai.selection.candidates.rejected")
+                .description("AI-proposed IDs rejected by Java validation")
+                .register(registry)
+                .increment(Math.max(0, count));
+    }
+
+    public void recordCandidateSelectionSuccess() {
+        Counter.builder("ai.selection.total")
+                .tag("status", "success")
+                .description("AI candidate selection outcomes")
+                .register(registry)
+                .increment();
+    }
+
+    public void recordCandidateSelectionFailure() {
+        Counter.builder("ai.selection.total")
+                .tag("status", "failure")
+                .description("AI candidate selection outcomes")
+                .register(registry)
+                .increment();
+    }
+
+    public void recordCandidateSelectionFallback() {
+        recordFallback();
+    }
+
+    @Override
+    public void recordFallback() {
+        Counter.builder("ai.selection.fallback")
+                .description("Deterministic Java selection used after AI selection failed or was empty")
+                .register(registry)
+                .increment();
+    }
+
+    public void recordCandidateSelectionDuration(long nanos) {
+        Timer.builder("ai.selection.duration")
+                .description("AI candidate selection duration")
+                .register(registry)
+                .record(nanos, java.util.concurrent.TimeUnit.NANOSECONDS);
     }
 }

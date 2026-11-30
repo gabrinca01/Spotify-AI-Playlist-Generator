@@ -1,0 +1,25 @@
+You are selecting Spotify tracks for a playlist.
+
+User request:
+{{prompt}}
+
+High-level intent (not executable; not a Spotify URL):
+{{intent}}
+
+Requested track count: {{requestedTrackCount}}
+
+Candidates (JSON array). Each object has: id, name, artist, album, durationMs, releaseYear.
+Choose ONLY from these ids. Copy each id exactly.
+{{candidates}}
+
+Return ONLY valid JSON matching:
+{
+  "selectedTrackIds": ["string"]
+}
+
+Rules:
+- selectedTrackIds must contain only ids from the candidates list.
+- Prefer tracks that best match the user request (artists, genre, era, mood, diversity).
+- Aim for approximately {{requestedTrackCount}} tracks. Prefer fewer relevant tracks over padding with weak matches.
+- Do not invent ids. Do not return URLs, user ids, tokens, or playlist ids.
+- Do not include markdown or text outside the JSON object.

@@ -1,7 +1,9 @@
 package com.gabriele.spotifyai.infrastructure.adapter.spotify;
 
+import com.gabriele.spotifyai.application.dto.result.TrackSearchOutcome;
 import com.gabriele.spotifyai.domain.playlist.PlaylistIntent;
 import com.gabriele.spotifyai.domain.playlist.Track;
+import com.gabriele.spotifyai.domain.playlist.TrackSearchCriteria;
 import com.gabriele.spotifyai.domain.user.OAuthToken;
 import com.gabriele.spotifyai.infrastructure.adapter.spotify.dto.SpotifySearchResponse;
 import com.gabriele.spotifyai.infrastructure.adapter.spotify.dto.SpotifyTrackObject;
@@ -55,6 +57,123 @@ public class SpotifyTrackSearcher {
             return List.of();
         }
         return searchByQuery(query, token, SEARCH_LIMIT_MAX);
+    }
+
+    /**
+     * Translates semantic {@link TrackSearchCriteria} into Spotify field filters and executes search.
+     *
+     * <p>Artist searches resolve the catalog artist id first. Year/title/album filters are applied
+     * in-process because Spotify field filters are relevance-based, not hard constraints.
+     */
+    public List<Track> search(TrackSearchCriteria criteria, OAuthToken token) {
+        int keep = criteria.limit();
+        List<Track> tracks;
+        if (criteria.hasArtist()) {
+            tracks = searchByArtist(criteria.artist(), token, keep);
+        } else {
+            String query = toSpotifyQuery(criteria);
+            tracks = collectByQuery(query, token, keep);
+        }
+        tracks = applySemanticFilters(tracks, criteria);
+        if (tracks.size() > keep) {
+            tracks = tracks.subList(0, keep);
+        }
+        log.info(
+                "Semantic catalog search artist='{}' genre='{}' year={} rawMatched={}",
+                criteria.artist(), criteria.genre(), criteria.yearRange(), tracks.size());
+        return List.copyOf(tracks);
+    }
+
+    /**
+     * Builds Spotify {@code q} from semantic fields. Never accepts a caller-supplied URL.
+     */
+    String toSpotifyQuery(TrackSearchCriteria criteria) {
+        var builder = new StringBuilder();
+        appendQuoted(builder, "track", criteria.track());
+        appendQuoted(builder, "artist", criteria.artist());
+        appendQuoted(builder, "album", criteria.album());
+        if (criteria.genre() != null) {
+            if (!builder.isEmpty()) {
+                builder.append(' ');
+            }
+            builder.append("genre:").append(criteria.genre());
+        }
+        if (criteria.yearRange() != null) {
+            if (!builder.isEmpty()) {
+                builder.append(' ');
+            }
+            builder.append("year:").append(criteria.yearRange().startYear())
+                    .append('-').append(criteria.yearRange().endYear());
+        }
+        return builder.toString().trim();
+    }
+
+    private static void appendQuoted(StringBuilder builder, String field, String value) {
+        if (value == null || value.isBlank()) {
+            return;
+        }
+        if (!builder.isEmpty()) {
+            builder.append(' ');
+        }
+        builder.append(field).append(":\"").append(value).append('"');
+    }
+
+    private List<Track> collectByQuery(String query, OAuthToken token, int keep) {
+        if (query.isBlank()) {
+            return List.of();
+        }
+        List<Track> collected = new ArrayList<>();
+        int offset = 0;
+        int maxPages = pagesNeededFor(keep);
+        for (int page = 0; page < maxPages && collected.size() < keep; page++) {
+            List<SpotifyTrackObject> items = fetchTrackItems(query, token, SEARCH_LIMIT_MAX, offset);
+            if (items.isEmpty()) {
+                break;
+            }
+            for (SpotifyTrackObject item : items) {
+                collected.add(spotifyTrackMapper.toDomain(item));
+                if (collected.size() >= keep) {
+                    break;
+                }
+            }
+            if (items.size() < SEARCH_LIMIT_MAX) {
+                break;
+            }
+            offset += SEARCH_LIMIT_MAX;
+        }
+        return collected;
+    }
+
+    private List<Track> applySemanticFilters(List<Track> tracks, TrackSearchCriteria criteria) {
+        List<Track> filtered = tracks;
+        if (criteria.track() != null) {
+            filtered = filtered.stream()
+                    .filter(t -> containsIgnoreCase(t.getName(), criteria.track()))
+                    .toList();
+        }
+        if (criteria.album() != null) {
+            filtered = filtered.stream()
+                    .filter(t -> t.getAlbum() != null && containsIgnoreCase(t.getAlbum(), criteria.album()))
+                    .toList();
+        }
+        if (criteria.yearRange() != null) {
+            List<Track> inRange = filtered.stream()
+                    .filter(t -> t.matchesYearRange(criteria.yearRange()))
+                    .toList();
+            if (!inRange.isEmpty()) {
+                filtered = inRange;
+            } else {
+                log.info(
+                        "Year filter {} matched 0 tracks with known release years; keeping unfiltered hits",
+                        criteria.yearRange());
+            }
+        }
+        return filtered;
+    }
+
+    private static boolean containsIgnoreCase(String value, String needle) {
+        return value != null && needle != null
+                && value.toLowerCase(Locale.ROOT).contains(needle.toLowerCase(Locale.ROOT));
     }
 
     /**

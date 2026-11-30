@@ -6,14 +6,15 @@ import com.gabriele.spotifyai.shared.exception.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
  * Resolves the current application user from the Spring Security context.
+ *
+ * <p>Active in all profiles including {@code test} so Spring context and security
+ * integration tests exercise the real identity boundary without a separate stub.
  */
 @Component
-@Profile("!test")
 @RequiredArgsConstructor
 public class SecurityContextCurrentUserAdapter implements CurrentUserPort {
 

@@ -1,6 +1,7 @@
 package com.gabriele.spotifyai.infrastructure.security;
 
 import com.gabriele.spotifyai.application.port.out.CurrentUserPort;
+import com.gabriele.spotifyai.application.port.out.SpotifyCredentialsPort;
 import com.gabriele.spotifyai.application.port.out.UserRepositoryPort;
 import com.gabriele.spotifyai.domain.user.OAuthToken;
 import com.gabriele.spotifyai.domain.user.User;
@@ -15,7 +16,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class SpotifyOAuthService {
+public class SpotifyOAuthService implements SpotifyCredentialsPort {
 
     private final SpotifyTokenRefreshService tokenRefreshService;
     private final UserRepositoryPort userRepositoryPort;
@@ -24,6 +25,7 @@ public class SpotifyOAuthService {
     /**
      * Ensures the user has a valid access token, refreshing if necessary.
      */
+    @Override
     public OAuthToken ensureValidToken(User user) {
         OAuthToken token = user.requireValidToken();
         if (token.isExpired() && token.canRefresh()) {

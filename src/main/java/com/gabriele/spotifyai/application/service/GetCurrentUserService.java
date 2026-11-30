@@ -6,17 +6,15 @@ import com.gabriele.spotifyai.application.port.out.UserRepositoryPort;
 import com.gabriele.spotifyai.domain.user.AuthenticatedUser;
 import com.gabriele.spotifyai.shared.exception.UnauthorizedException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Application service implementing {@link GetCurrentUserUseCase}.
  *
  * <p>Loads the authenticated user from local persistence using the security principal.
+ * No DB transaction is required for this single read.
  */
 @Service
-@Profile("!test")
 @RequiredArgsConstructor
 public class GetCurrentUserService implements GetCurrentUserUseCase {
 
@@ -24,7 +22,6 @@ public class GetCurrentUserService implements GetCurrentUserUseCase {
     private final UserRepositoryPort userRepositoryPort;
 
     @Override
-    @Transactional(readOnly = true)
     public AuthenticatedUser getCurrentUser() {
         var userId = currentUserPort.getCurrentUserId();
         return userRepositoryPort.findById(userId)

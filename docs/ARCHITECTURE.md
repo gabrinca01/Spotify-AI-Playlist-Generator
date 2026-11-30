@@ -1,5 +1,9 @@
 # Architecture
 
+> **Learning path:** If terms like *domain*, *port*, *adapter*, or *ArchUnit* are unfamiliar, read [concepts/README.md](concepts/README.md) and [concepts/00-GLOSSARY.md](concepts/00-GLOSSARY.md) first. This document assumes that vocabulary.
+>
+> **AI evaluation (intent extraction):** see [evaluation/README.md](evaluation/README.md).
+
 ## Overview
 
 Spotify AI Playlist Generator follows **Hexagonal Architecture** (Ports & Adapters) combined with **Domain-Driven Design**. The codebase is organized into four top-level packages under `com.gabriele.spotifyai`:
@@ -43,6 +47,7 @@ Orchestrates use cases by coordinating domain objects and outbound ports. Contai
 | `application.port.in` | Inbound port interfaces (use case contracts) |
 | `application.port.out` | Outbound port interfaces (external system contracts) |
 | `application.service` | Use case implementations |
+| `application.tool` | Allow-listed AI tools and dispatcher (no Spotify HTTP) |
 | `application.dto` | Command, query, and result DTOs |
 
 **Rules:**
@@ -56,7 +61,7 @@ Implements outbound ports and exposes inbound ports via HTTP adapters. All frame
 
 | Package | Responsibility |
 |---------|---------------|
-| `infrastructure.adapter.ai` | OpenAI integration (PromptTemplateProvider, AiIntentExtractor) |
+| `infrastructure.adapter.ai` | OpenAI integration (PromptTemplateProvider, AiIntentExtractor, SpringAiPlannerAdapter) |
 | `infrastructure.adapter.spotify` | Spotify Web API (search, create, OAuth refresh) |
 | `infrastructure.adapter.persistence` | JPA entities, repositories, mappers |
 | `infrastructure.adapter.event` | Domain event publishing, audit persistence |
@@ -94,6 +99,37 @@ Infrastructure → Application → Domain
 - Infrastructure layer implements those interfaces (how it's done)
 - Domain layer knows nothing about either
 
+Application services must not import infrastructure adapter or security classes. `GeneratePlaylistService` talks to `SpotifyClientPort` and `SpotifyCredentialsPort` only.
+
+```mermaid
+flowchart BT
+    domain[domain]
+    application[application]
+    infrastructure[infrastructure]
+
+    application --> domain
+    infrastructure --> application
+    infrastructure --> domain
+```
+
+```mermaid
+flowchart LR
+    GPS[GeneratePlaylistService]
+    Cred[SpotifyCredentialsPort]
+    Client[SpotifyClientPort]
+    OAuth[SpotifyOAuthService]
+    Adapter[SpotifyAdapter]
+    Creator[SpotifyPlaylistCreator]
+
+    GPS --> Cred
+    GPS --> Client
+    OAuth -.->|implements| Cred
+    Adapter -.->|implements| Client
+    Adapter --> Creator
+```
+
+Playlist **creation** is already `SpotifyClientPort.createPlaylist` — no separate `SpotifyPlaylistPort`. Token refresh/persistence is `SpotifyCredentialsPort` because that is user-session work, not catalog HTTP.
+
 ## Request Flow: Generate Playlist
 
 ```
@@ -106,17 +142,201 @@ PlaylistController (infrastructure/web)
 GeneratePlaylistService (application/service)
         │
         ├── UserRepositoryPort.findById()
-        ├── AiClientPort.extractIntent()
+        ├── SpotifyCredentialsPort.ensureValidToken()
+        ├── AiClientPort.extractIntent()           // PlaylistIntent (high-level request)
         ├── PlaylistCompositionService.validateIntentFeasibility()
-        ├── SpotifyClientPort.searchTracks()
-        ├── PlaylistCompositionService.selectTracksForDuration()
-        ├── SpotifyClientPort.createPlaylist()
-        ├── GenerationRequestRepositoryPort.save()
-        └── EventPublisherPort.publish(PlaylistCreatedEvent)
+        ├── AiPlannerPort.planPlaylist()  // search → create → add (bounded loop)
+        │         └── AiToolDispatcher → search / create / add tools → SpotifyClientPort
+        ├── (if tools created+added) return that playlist
+        └── (else) PlaylistCompositionService.selectRoundRobin()
+                    + SpotifyClientPort.createPlaylist()  // Java fallback
         │
         ▼
 PlaylistResponse ← mapped from PlaylistGenerationResult
 ```
+
+## AI Tool Calling Architecture
+
+Tool calling was introduced so the LLM can choose **which catalog capability** to use, while Java remains in charge of **whether** the call is allowed and **how** it is performed against Spotify.
+
+### PlaylistIntent decision
+
+`PlaylistIntent` stays as **(A) the initial high-level representation of the user's request** (title, artists, genres, years, maxTracks).
+
+It is **not** replaced by tool arguments. A separate `TrackSearchCriteria` describes **one** catalog lookup. That avoids duplicating `AiPlaylistIntent` / `SearchIntent` / `ToolIntent`.
+
+| Type | Responsibility |
+|------|----------------|
+| `PlaylistIntent` | What the user asked for as a playlist |
+| `TrackSearchToolRequest` | Untrusted LLM arguments for one search |
+| `TrackSearchCriteria` | Validated semantic search (domain) |
+| `AiTool` / `AiToolDispatcher` | Allow-list + validation + execution |
+| `CreatePlaylistToolRequest` | Untrusted LLM arguments for playlist create |
+| `AddTracksToolRequest` | Untrusted LLM arguments for adding tracks |
+
+Java still validates, authenticates, dispatches, and calls Spotify. The model is advisory.
+
+### Why the LLM does not construct raw Spotify URLs
+
+Spotify `GET /search` uses a query string (`q=artist:"…" year:1990-1999`). If the model built that URL (or any `https://api.spotify.com/v1/...` path), it could:
+
+* hit unsupported endpoints
+* skip pagination / `limit` caps (max 10 per request)
+* ignore artist-id matching and rate-limit handling
+
+Semantic fields (`artist`, `genre`, `yearFrom`, `yearTo`, `limit`) are translated **only** in `SpotifyTrackSearcher`.
+
+### Why the backend remains in control
+
+```
+LLM chooses WHAT   →  search / create / add (named tools only)
+Application WHETHER →  unknown tools rejected; args validated; token from security context
+Adapter HOW         →  Spotify field filters, pagination, playlist HTTP
+```
+
+The LLM cannot pass `userId`, tokens, HTTP methods, or URLs. `AiToolExecutionContext` carries the authenticated `OAuthToken` and `UserId` from `GeneratePlaylistService`.
+
+Configurable limits (`app.ai.max-tool-iterations`, `app.ai.tool-timeout-seconds`) bound the loop. Circuit-breaker fallback still searches via `PlaylistIntentSearchMapper` + the same search tool (no second HTTP path), then Java creates the playlist.
+
+### Tool lifecycle (`search_spotify_tracks`)
+
+| | |
+|--|--|
+| **When to use** | User wants tracks by artist, title, album, genre, and/or era |
+| **When not to use** | Creating playlists, adding items, accessing another user, raw HTTP |
+| **Required** | At least one of artist, track, album, genre, yearFrom/yearTo |
+| **Optional** | Remaining filters; `limit` (default 10, max 30) |
+| **Errors** | Validation (bad years, URLs, empty criteria); unknown tool; Spotify 4xx/5xx/429; empty results (structured empty list, not a crash); max iterations; planner timeout |
+
+### Security boundaries
+
+* Tool name must be on the dispatcher allow-list
+* Arguments treated as untrusted (`TrackSearchCriteria` rejects URLs / API paths)
+* Current Spotify user always from the application security context
+* Intent extraction `ChatClient` has **no** tools registered (planning registers the three callbacks per call)
+* Logs: prompt length, tool name, iteration count, correlation id; no access/refresh tokens
+
+## Spotify Playlist Mutation Tools
+
+The LLM may request playlist create and track add **only** through named application tools. It never calls Spotify HTTP and never constructs URLs.
+
+### `create_spotify_playlist`
+
+| | |
+|--|--|
+| **Purpose** | Create an empty playlist for the currently authenticated user |
+| **Input** | `{ name, description? }` — no user id, token, or URL |
+| **Output** | `{ playlistId, playlistUrl, name }` |
+| **When to use** | Enough candidates exist and no playlist has been created yet |
+| **Rejected** | Empty name, name &gt; 100 chars, description &gt; 300 chars, URLs, second create in the same request |
+| **Auth** | Owner and OAuth token come from `AiToolExecutionContext` |
+
+### `add_tracks_to_playlist`
+
+| | |
+|--|--|
+| **Purpose** | Append selected track IDs to the playlist created in this request |
+| **Input** | `{ playlistId, trackIds[] }` |
+| **Output** | `{ playlistId, addedTrackCount, skippedDuplicateCount }` |
+| **When to use** | After create succeeded; track IDs taken from search candidates |
+| **Rejected** | Missing playlist id, empty track list, invalid Spotify track IDs, IDs not returned by search in this session, more than 30 IDs, URLs, playlist not created in this session |
+| **Auth** | Session playlist id must match; Spotify GET confirms the token can access it |
+
+### Candidate track trust boundary
+
+Spotify returns candidate tracks via `search_spotify_tracks`; those URIs are stored on `AiToolExecutionContext`.  
+`add_tracks_to_playlist` accepts only IDs that appear in that candidate set. Syntactically valid but unseen IDs are rejected — the LLM cannot invent track IDs.
+
+### Playlist ID lifecycle
+
+The create tool stores the returned playlist on **request-scoped** `AiToolExecutionContext` (constructed once per `planPlaylist` call). `add_tracks_to_playlist` accepts the LLM-supplied id only if it equals that session id, then confirms accessibility with `SpotifyClientPort.getPlaylist`. This avoids relying on conversation text and does not use global mutable state.
+
+### Idempotency / duplicates
+
+Track URIs added in the current request are recorded on the same context. A second `add_tracks_to_playlist` with the same IDs skips those URIs and does not call Spotify for them (`skippedDuplicateCount`). We do not yet de-dupe against the remote playlist snapshot; a process restart could still append duplicates.
+
+### Authorization boundary
+
+* The model never supplies the Spotify user or OAuth token.
+* The model cannot target an arbitrary playlist: only the one created in this workflow.
+* Spotify 403/404 on playlist lookup is mapped to an application unauthorized error.
+* Expired tokens (401) and missing scopes (403 on mutation) stay as `SpotifyApiException` / adapter handling — never raw Spotify payloads in the API response.
+
+### Tool orchestration
+
+The bounded Spring AI loop can run sequences such as:
+
+1. `search_spotify_tracks` (one or more times)
+2. `create_spotify_playlist`
+3. `add_tracks_to_playlist`
+
+There is no hard-coded search count. If the model creates and adds, `GeneratePlaylistService` returns that playlist. If it only searches (or the OpenAI circuit breaker opens), Java still round-robin-selects tracks and calls `createPlaylist`. Creating without adding is a validation failure, not a silent Java fill-in.
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant AI as Spring AI ChatClient
+    participant Dispatcher as AiToolDispatcher
+    participant Spotify as Spotify adapter
+
+    User->>AI: prompt
+    AI->>Dispatcher: search_spotify_tracks(...)
+    Dispatcher->>Spotify: semantic search
+    Spotify-->>AI: candidate tracks
+    AI->>Dispatcher: create_spotify_playlist(name, description)
+    Dispatcher->>Spotify: POST /me/playlists
+    Spotify-->>AI: playlistId
+    AI->>Dispatcher: add_tracks_to_playlist(playlistId, trackIds)
+    Dispatcher->>Spotify: POST /playlists/{id}/items
+    Spotify-->>AI: addedTrackCount
+    AI-->>User: PlaylistGenerationResult
+```
+
+### A. Search-only fallback (Java still creates)
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Generate as GeneratePlaylistService
+    participant LLM as Spring AI ChatClient
+    participant Dispatcher as AiToolDispatcher
+    participant Tool as SearchSpotifyTracksTool
+    participant Spotify as SpotifyTrackSearcher
+
+    User->>Generate: prompt
+    Generate->>Generate: extract PlaylistIntent
+    Generate->>LLM: plan with search, create, add
+    LLM->>Dispatcher: search_spotify_tracks(artist, yearFrom, yearTo, limit)
+    Dispatcher->>Tool: execute(request, context with OAuth token)
+    Tool->>Spotify: TrackSearchCriteria (no URL)
+    Spotify-->>Tool: tracks
+    Tool-->>LLM: TrackSearchToolResult
+    LLM-->>Generate: done without create
+    Generate->>Generate: compose + create playlist via SpotifyClientPort
+```
+
+### B. Multi-step search then mutate
+
+```mermaid
+sequenceDiagram
+    participant LLM as Spring AI ChatClient
+    participant Dispatcher as AiToolDispatcher
+    participant Spotify as Spotify adapter
+
+    LLM->>Dispatcher: search_spotify_tracks(artist=Arctic Monkeys)
+    Dispatcher->>Spotify: semantic search
+    Spotify-->>LLM: tracks
+    LLM->>Dispatcher: search_spotify_tracks(genre=indie rock, yearFrom=2000, yearTo=2009)
+    Dispatcher->>Spotify: semantic search
+    Spotify-->>LLM: tracks
+    LLM->>Dispatcher: create_spotify_playlist(name)
+    Dispatcher->>Spotify: create empty playlist
+    Spotify-->>LLM: playlistId
+    LLM->>Dispatcher: add_tracks_to_playlist(playlistId, trackIds)
+    Dispatcher->>Spotify: add items
+    Note over LLM,Dispatcher: Stop when complete or max-tool-iterations
+```
+
 
 ## AI Integration Design
 
@@ -223,6 +443,158 @@ See Flyway migration `V1__initial_schema.sql` for full DDL.
 Configured via `app.feature-flags.*`:
 - `ai-refinement-enabled` — kill switch for refinement
 - `conversational-history-enabled` — toggle history endpoint
+
+## AI Candidate Selection
+
+After Spotify search returns candidates, the preferred non-tool path is:
+
+```mermaid
+flowchart LR
+  User --> Intent
+  Intent --> Search
+  Search --> Candidates
+  Candidates --> AISelect[AI Candidate Selection]
+  AISelect --> Validate[Java Validation]
+  Validate --> Create[create playlist]
+  Create --> Result
+```
+
+### Architectural decision
+
+Candidate ranking is an **internal AI planning step** (`AiCandidateSelectionPort`), not a Spotify tool.
+
+| Concern | Owner |
+|---------|--------|
+| Retrieve catalog matches | `search_spotify_tracks` / Spotify |
+| Rank / choose among candidates | LLM via `AiCandidateSelectionPort` |
+| Enforce trust + limits | Java (`CandidateSelectionValidator`) |
+| Mutate playlist | Spotify via ports |
+
+Selection is reasoning over already-fetched data — it has no side effects and must not introduce new Spotify IDs.
+
+### Compact candidate DTO
+
+`CandidateTrackView` fields: `id`, `name`, `artist`, `album`, `durationMs`, `releaseYear`.  
+At most 40 unique candidates are presented (deduped by URI) to control context size.
+
+### Track-count policy (Java)
+
+| AI proposes | Application |
+|-------------|-------------|
+| Unknown / URL ids | Discarded (`rejectedUnknown`) |
+| Duplicates | First kept |
+| More than requested | Truncated to `maxTracks` |
+| Fewer than requested | Accepted when candidates are scarce |
+| Empty after validation | Deterministic round-robin fallback |
+
+### Paths
+
+1. **Tools finished create+add** — return that playlist (add tool already enforces session candidates).
+2. **Search-only / circuit-breaker candidates** — AI selection → validate → `createPlaylist`.
+3. **AI selection failure or empty** — `PlaylistCompositionService.selectRoundRobin` fallback.
+
+Prompt: `prompts/candidate-selection-v1.txt` (guidance only; Java validation is authority).
+
+## Hexagonal dependency direction
+
+```mermaid
+flowchart TB
+  subgraph infra [Infrastructure]
+    Web[REST / Security]
+    Spotify[Spotify adapters]
+    AI[Spring AI adapters]
+    JPA[JPA / Flyway]
+  end
+  subgraph app [Application]
+    UC[Use cases / tools]
+    Ports[Outbound ports]
+  end
+  subgraph dom [Domain]
+    Model[Aggregates / VOs / rules]
+  end
+  Web --> UC
+  UC --> Ports
+  Ports -.->|implemented by| Spotify
+  Ports -.->|implemented by| AI
+  Ports -.->|implemented by| JPA
+  UC --> Model
+```
+
+Rules enforced by ArchUnit (`HexagonalArchitectureTest`):
+
+* `domain` → must not depend on `infrastructure` or Spring
+* `application` → must not depend on `infrastructure` or Spring AI
+* Application may use Spring stereotypes (`@Service`) and ports only
+
+**Feature flags:** use cases depend on `FeatureFlagsPort`; `FeatureFlagsAdapter` binds `FeatureFlagProperties`.  
+**Decision:** `AiProperties` stays infrastructure-only (consumed by AI adapters). Application services do not inject it.
+
+## Authentication boundary
+
+```mermaid
+sequenceDiagram
+  participant Browser
+  participant Security as Spring Security OAuth2
+  participant Principal as ApplicationUserPrincipal
+  participant CurrentUser as CurrentUserPort
+  participant Creds as SpotifyCredentialsPort
+  participant Tools as AiToolExecutionContext
+
+  Browser->>Security: Spotify OAuth login
+  Security->>Principal: local UserId (no tokens in principal)
+  Note over CurrentUser: SecurityContextCurrentUserAdapter
+  CurrentUser->>Principal: resolve UserId
+  Creds->>Creds: load/refresh token from User aggregate
+  Creds->>Tools: OAuthToken + UserId (never from LLM args)
+```
+
+Identity flow:
+
+1. Spotify OAuth establishes a session.
+2. `ApplicationUserPrincipal` holds only `UserId` / profile display fields — **never** access/refresh tokens.
+3. `CurrentUserPort` reads the principal from the security context.
+4. `SpotifyCredentialsPort.ensureValidToken(User)` loads/refreshes tokens from persistence.
+5. `GeneratePlaylistService` puts `UserId` + `OAuthToken` on `AiToolExecutionContext`.
+6. Tool arguments cannot override user identity or credentials.
+
+## Transaction boundaries
+
+Database transactions cover **local persistence only**.
+
+AI calls and Spotify HTTP are **not** wrapped in `@Transactional` on generate/create/add/list playlist services. Holding a DB connection open across external I/O increases lock time and couples Spotify latency to the connection pool.
+
+## Test environment architecture
+
+```mermaid
+flowchart LR
+  subgraph unit [Unit tests]
+    Mockito[Mockito ports]
+  end
+  subgraph http [Spotify HTTP tests]
+    MWS[MockWebServer]
+  end
+  subgraph ctx [Spring context / OAuth]
+    TestYml[application-test.yml]
+    InMem[InMemoryUserRepository]
+  end
+  subgraph db [Persistence IT]
+    TC[Testcontainers Postgres]
+  end
+  unit --> Mockito
+  http --> MWS
+  ctx --> TestYml
+  ctx --> InMem
+  db --> TC
+```
+
+| Suite | Needs Docker? | Real Spotify/AI? |
+|-------|---------------|------------------|
+| Domain / application / tool unit tests | No | No |
+| MockWebServer Spotify HTTP tests | No | No |
+| `contextLoads` + OAuth security IT | No | No |
+| JPA / Flyway IT (`AbstractPersistenceIntegrationTest`) | Yes (skipped without Docker) | No |
+
+Automated `mvn test` must not require developer credentials or a local Postgres instance.
 
 ## Package Tree
 

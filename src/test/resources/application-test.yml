@@ -26,3 +26,9 @@ app:
     conversational-history-enabled: true
   security:
     token-encryption-key: MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=
+  spotify:
+    api-base-url: http://127.0.0.1:9
+  ai:
+    prompt-version: v1
+    max-tool-iterations: 6
+    tool-timeout-seconds: 5

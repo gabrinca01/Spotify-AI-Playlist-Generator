@@ -62,6 +62,16 @@ Built to demonstrate **Hexagonal Architecture**, **Domain-Driven Design**, and *
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full documentation.
 
+**New to the architecture vocabulary?** Start with the beginner learning path:
+
+- [docs/concepts/README.md](docs/concepts/README.md) — glossary + one article per design decision (ports, adapters, ArchUnit, tool calling, validation, …)
+
+**AI evaluation (intent extraction):**
+
+- Offline (CI-safe): included in `./mvnw test`
+- Live (explicit, paid LLM, no Spotify): `./mvnw -Plive-eval exec:java`
+- Docs: [docs/evaluation/README.md](docs/evaluation/README.md)
+
 ## Quick Start
 
 ### Prerequisites
@@ -105,14 +115,15 @@ src/main/java/com/gabriele/spotifyai/
 ## Testing
 
 ```bash
-# Unit tests
+# Standard suite — no real Spotify/OpenAI credentials; no local Postgres required
 mvn test
-
-# Integration tests (requires Docker for Testcontainers)
-mvn verify
 ```
 
-See [docs/TESTING.md](docs/TESTING.md) for testing philosophy and conventions.
+- Unit and MockWebServer tests run without Docker.
+- PostgreSQL Testcontainers ITs run when Docker is available; they are skipped otherwise.
+- OpenAI/Groq and Spotify live APIs are never called by the automated suite.
+
+See [docs/TESTING.md](docs/TESTING.md) for the full strategy.
 
 ## Documentation
 

@@ -30,14 +30,35 @@ class StructuredOutputMapperTest {
     }
 
     @Test
-    void rejectsMissingArtists() throws Exception {
+    void rejectsMissingSearchCriteria() throws Exception {
         var json = objectMapper.readTree("""
                 { "title": "Empty Mix", "artists": [], "maxTracks": 5 }
                 """);
 
         assertThatThrownBy(() -> mapper.mapToIntent(json))
                 .isInstanceOf(AiServiceException.class)
-                .hasMessageContaining("artist");
+                .hasMessageContaining("search criterion");
+    }
+
+    @Test
+    void mapsGenreAndYearWithoutArtists() throws Exception {
+        var json = objectMapper.readTree("""
+                {
+                  "title": "80s Rock",
+                  "artists": [],
+                  "genres": ["rock"],
+                  "yearRange": { "start": 1980, "end": 1989 },
+                  "maxTracks": 20
+                }
+                """);
+
+        var intent = mapper.mapToIntent(json);
+
+        assertThat(intent.getTitle()).isEqualTo("80s Rock");
+        assertThat(intent.getGenres()).containsExactly("rock");
+        assertThat(intent.getYearRange().startYear()).isEqualTo(1980);
+        assertThat(intent.getYearRange().endYear()).isEqualTo(1989);
+        assertThat(intent.getMaxTracks()).isEqualTo(20);
     }
 
     @Test

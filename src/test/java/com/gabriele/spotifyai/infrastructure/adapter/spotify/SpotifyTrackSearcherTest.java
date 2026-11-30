@@ -92,4 +92,17 @@ class SpotifyTrackSearcherTest {
         assertThat(SpotifyTrackSearcher.pagesNeededFor(24)).isEqualTo(5);
         assertThat(SpotifyTrackSearcher.pagesNeededFor(30)).isEqualTo(6);
     }
+
+    @Test
+    void toSpotifyQuery_usesSemanticFieldFiltersNotUrls() {
+        var criteria = new com.gabriele.spotifyai.domain.playlist.TrackSearchCriteria(
+                "Radiohead",
+                null,
+                null,
+                "rock",
+                new com.gabriele.spotifyai.domain.shared.YearRange(1990, 1999),
+                15);
+        assertThat(searcher.toSpotifyQuery(criteria))
+                .isEqualTo("artist:\"Radiohead\" genre:rock year:1990-1999");
+    }
 }

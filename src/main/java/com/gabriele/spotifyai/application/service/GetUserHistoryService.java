@@ -3,10 +3,10 @@ package com.gabriele.spotifyai.application.service;
 import com.gabriele.spotifyai.application.dto.query.GetUserHistoryQuery;
 import com.gabriele.spotifyai.application.dto.result.GenerationHistoryResult;
 import com.gabriele.spotifyai.application.port.in.GetUserHistoryUseCase;
+import com.gabriele.spotifyai.application.port.out.FeatureFlagsPort;
 import com.gabriele.spotifyai.application.port.out.GenerationHistoryRepositoryPort;
 import com.gabriele.spotifyai.domain.generation.PlaylistGenerationHistory;
 import com.gabriele.spotifyai.domain.user.UserId;
-import com.gabriele.spotifyai.infrastructure.config.properties.FeatureFlagProperties;
 import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,11 +26,11 @@ import java.util.List;
 public class GetUserHistoryService implements GetUserHistoryUseCase {
 
     private final GenerationHistoryRepositoryPort generationHistoryRepositoryPort;
-    private final FeatureFlagProperties featureFlagProperties;
+    private final FeatureFlagsPort featureFlagsPort;
 
     @Override
     public List<GenerationHistoryResult> getHistory(GetUserHistoryQuery query) {
-        if (!featureFlagProperties.isConversationalHistoryEnabled()) {
+        if (!featureFlagsPort.isConversationalHistoryEnabled()) {
             return List.of();
         }
         // TODO: load history, map to result DTOs

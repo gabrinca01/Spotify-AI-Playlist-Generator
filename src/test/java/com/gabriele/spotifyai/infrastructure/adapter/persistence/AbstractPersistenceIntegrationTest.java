@@ -14,12 +14,15 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  *
  * <p>Extend this class for repository integration tests that verify
  * JPA mappings, Flyway migrations, and query correctness.
+ *
+ * <p><strong>Requires Docker.</strong> Tests are skipped when Docker is unavailable
+ * ({@code disabledWithoutDocker = true}).
  */
 @DataJpaTest
 @Testcontainers(disabledWithoutDocker = true)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @DisplayName("Persistence Integration")
-abstract class AbstractPersistenceIntegrationTest {
+public abstract class AbstractPersistenceIntegrationTest {
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
