@@ -1,9 +1,12 @@
 package com.gabriele.spotifyai.infrastructure.adapter.spotify;
 
+import com.gabriele.spotifyai.application.dto.result.TrackSearchOutcome;
+import com.gabriele.spotifyai.application.dto.result.UserPlaylistSummary;
 import com.gabriele.spotifyai.application.port.out.SpotifyClientPort;
 import com.gabriele.spotifyai.domain.playlist.Playlist;
 import com.gabriele.spotifyai.domain.playlist.PlaylistIntent;
 import com.gabriele.spotifyai.domain.playlist.Track;
+import com.gabriele.spotifyai.domain.playlist.TrackSearchCriteria;
 import com.gabriele.spotifyai.domain.user.OAuthToken;
 import com.gabriele.spotifyai.infrastructure.monitoring.ApplicationMetrics;
 import com.gabriele.spotifyai.infrastructure.security.SpotifyTokenRefreshService;
@@ -42,6 +45,7 @@ public class SpotifyAdapter implements SpotifyClientPort {
     private final SpotifyTrackSearcher trackSearcher;
     private final SpotifyPlaylistCreator playlistCreator;
     private final SpotifyPlaylistItemService playlistItemService;
+    private final SpotifyUserPlaylistService userPlaylistService;
     private final SpotifyTokenRefreshService tokenRefreshService;
     private final ApplicationMetrics applicationMetrics;
 
@@ -55,9 +59,42 @@ public class SpotifyAdapter implements SpotifyClientPort {
 
     @Override
     @CircuitBreaker(name = "spotify")
+    public List<Track> searchTracks(TrackSearchCriteria criteria, OAuthToken token) {
+        log.info("Spotify catalog search: artist='{}' genre='{}' year={} limit={}",
+                criteria.artist(), criteria.genre(), criteria.yearRange(), criteria.limit());
+        return trackSearcher.search(criteria, token);
+    }
+
+    @Override
+    @CircuitBreaker(name = "spotify")
+    public TrackSearchOutcome searchTracksWithDiagnostics(String query, OAuthToken token) {
+        return trackSearcher.searchWithDiagnostics(query, token);
+    }
+
+    @Override
+    @CircuitBreaker(name = "spotify")
+    public List<UserPlaylistSummary> listCurrentUserPlaylists(OAuthToken token) {
+        return userPlaylistService.listCurrentUserPlaylists(token);
+    }
+
+    @Override
+    @CircuitBreaker(name = "spotify")
     public Playlist createPlaylist(Playlist playlist, OAuthToken token) {
         log.info("Creating Spotify playlist: {}", playlist.getName());
         return playlistCreator.create(playlist, token);
+    }
+
+    @Override
+    @CircuitBreaker(name = "spotify")
+    public void addTracks(String playlistId, List<Track> tracks, OAuthToken token) {
+        log.info("Adding {} track(s) to Spotify playlist id={}", tracks == null ? 0 : tracks.size(), playlistId);
+        playlistItemService.addItems(playlistId, tracks, token);
+    }
+
+    @Override
+    @CircuitBreaker(name = "spotify")
+    public UserPlaylistSummary getPlaylist(String playlistId, OAuthToken token) {
+        return userPlaylistService.getPlaylist(playlistId, token);
     }
 
     @Override

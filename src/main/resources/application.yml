@@ -111,6 +111,8 @@ app:
   ai:
     prompt-version: v1
     max-tokens: 2048
+    max-tool-iterations: 6
+    tool-timeout-seconds: 45
 
 springdoc:
   api-docs:

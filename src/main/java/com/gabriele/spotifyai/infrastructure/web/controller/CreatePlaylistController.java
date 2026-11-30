@@ -10,6 +10,7 @@ import com.gabriele.spotifyai.infrastructure.web.dto.request.CreatePlaylistReque
 import com.gabriele.spotifyai.infrastructure.web.dto.response.PlaylistResponse;
 import com.gabriele.spotifyai.infrastructure.web.dto.response.UserPlaylistResponse;
 import com.gabriele.spotifyai.infrastructure.web.mapper.WebDtoMapper;
+import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -31,6 +32,7 @@ import java.util.List;
  * REST controller for manual playlist creation and track addition.
  */
 @Tag(name = "Playlists", description = "Spotify playlist creation")
+@FullApplicationOnly
 @RestController
 @RequestMapping("/api/v1/playlists")
 @RequiredArgsConstructor

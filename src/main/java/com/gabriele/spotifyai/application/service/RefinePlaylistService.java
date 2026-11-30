@@ -5,18 +5,16 @@ import com.gabriele.spotifyai.application.dto.result.PlaylistGenerationResult;
 import com.gabriele.spotifyai.application.port.in.RefinePlaylistUseCase;
 import com.gabriele.spotifyai.application.port.out.AiClientPort;
 import com.gabriele.spotifyai.application.port.out.EventPublisherPort;
+import com.gabriele.spotifyai.application.port.out.FeatureFlagsPort;
 import com.gabriele.spotifyai.application.port.out.GenerationRequestRepositoryPort;
 import com.gabriele.spotifyai.application.port.out.SpotifyClientPort;
 import com.gabriele.spotifyai.application.port.out.UserRepositoryPort;
 import com.gabriele.spotifyai.domain.service.PlaylistCompositionService;
-import com.gabriele.spotifyai.infrastructure.config.properties.AiProperties;
-import com.gabriele.spotifyai.infrastructure.config.properties.FeatureFlagProperties;
-import com.gabriele.spotifyai.shared.exception.ValidationException;
 import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
+import com.gabriele.spotifyai.shared.exception.ValidationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Application service implementing {@link RefinePlaylistUseCase}.
@@ -28,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 @FullApplicationOnly
 @Service
 @RequiredArgsConstructor
-@Transactional
 public class RefinePlaylistService implements RefinePlaylistUseCase {
 
     private final AiClientPort aiClientPort;
@@ -37,12 +34,11 @@ public class RefinePlaylistService implements RefinePlaylistUseCase {
     private final GenerationRequestRepositoryPort generationRequestRepositoryPort;
     private final EventPublisherPort eventPublisherPort;
     private final PlaylistCompositionService playlistCompositionService;
-    private final AiProperties aiProperties;
-    private final FeatureFlagProperties featureFlagProperties;
+    private final FeatureFlagsPort featureFlagsPort;
 
     @Override
     public PlaylistGenerationResult refine(RefinePlaylistCommand command) {
-        if (!featureFlagProperties.isAiRefinementEnabled()) {
+        if (!featureFlagsPort.isAiRefinementEnabled()) {
             throw new ValidationException("AI refinement is currently disabled");
         }
         log.info("Refining playlist={} for user={}, correlationId={}",

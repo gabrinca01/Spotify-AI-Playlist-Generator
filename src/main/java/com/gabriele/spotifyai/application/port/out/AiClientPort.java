@@ -20,6 +20,16 @@ public interface AiClientPort {
     PlaylistIntent extractIntent(String prompt, String promptVersion);
 
     /**
+     * Extracts intent using the configured prompt version.
+     *
+     * @param prompt the user's natural language request
+     * @return structured playlist intent
+     */
+    default PlaylistIntent extractIntent(String prompt) {
+        return extractIntent(prompt, null);
+    }
+
+    /**
      * Extracts refinement intent from a conversational follow-up.
      *
      * @param existingContext summary of current playlist state

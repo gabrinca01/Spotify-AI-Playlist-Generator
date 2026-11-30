@@ -41,8 +41,12 @@ public class StructuredOutputMapper {
                     .durationConstraint(mapDuration(json))
                     .maxTracks(maxTracks)
                     .build();
-            if (intent.getArtists().isEmpty()) {
-                throw new AiServiceException("AI response must include at least one artist");
+            if (intent.getArtists().isEmpty()
+                    && intent.getGenres().isEmpty()
+                    && intent.getMoods().isEmpty()
+                    && intent.getYearRange() == null) {
+                throw new AiServiceException(
+                        "AI response must include at least one search criterion (artist, genre, mood, or year)");
             }
             intent.validate();
             return intent;
