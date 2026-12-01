@@ -17,7 +17,17 @@ spring:
               - playlist-modify-private
               - playlist-modify-public
 
+  ai:
+    openai:
+      embedding:
+        enabled: false
+
 app:
+  preferences:
+    embedding:
+      enabled: false
+    indexing:
+      enabled: false
   cors:
     allowed-origins:
       - http://127.0.0.1:3000

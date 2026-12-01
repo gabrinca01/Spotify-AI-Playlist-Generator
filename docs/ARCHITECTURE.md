@@ -422,10 +422,106 @@ See Flyway migration `V1__initial_schema.sql` for full DDL.
 | Decision | Rationale |
 |----------|-----------|
 | Spotify OAuth2 only | No custom auth — delegate to Spotify |
-| CSRF disabled for `/api/**` | Stateless API with session auth for OAuth flow |
+| CSRF enforced on every state-changing request, including `/api/**` | The API is authenticated by a session cookie the browser sends automatically |
 | Tokens encrypted at rest | OAuth tokens are sensitive credentials |
 | Secrets via env vars | Never committed — `.env.example` documents required vars |
-| CORS configured per environment | SPA frontend on separate origin |
+| CORS configured per environment | SPA frontend on separate origin; explicit origins only |
+
+### CSRF protection (cookie-to-header)
+
+**Threat.** Cross-site request forgery (CSRF): a malicious page makes the victim's browser send a request to this API. The browser attaches the `JSESSIONID` session cookie automatically, so without a second check the server can't tell the forged request from a real one.
+
+**Why CORS is not enough.** CORS controls whether a script on another origin may *read* a response. It doesn't stop a request from being *sent*:
+- An HTML form POST is a "simple" request that never triggers a CORS preflight.
+- A misconfigured origin list, or a future endpoint that accepts form content types, would reopen the hole.
+
+CSRF tokens are the actual defence; CORS is defence in depth.
+
+**Mechanism** (Spring Security 6.3, `SecurityConfig`):
+
+| Piece | Role |
+|-------|------|
+| `CookieCsrfTokenRepository.withHttpOnlyFalse()` | Stores the token in the `XSRF-TOKEN` cookie (`Path=/`, `SameSite=Lax`, `Secure` when the request is HTTPS, readable by JavaScript) |
+| `SpaCsrfTokenRequestHandler` | Accepts the raw cookie value or a masked token in the `X-XSRF-TOKEN` header; form parameter `_csrf` must be masked |
+| `CsrfCookieFilter` | Resolves the deferred token on every request, so the cookie is re-issued as soon as it is missing |
+| `GET /api/v1/csrf` | Public. Returns `{headerName, parameterName, token}` (masked token) and sets the cookie. Contains no session or OAuth data and creates no session |
+
+`CsrfFilter` compares the decoded header value with the cookie value. An attacker's page can make the browser *send* the cookie but cannot *read* it (same-origin policy), so it can't produce the matching header. POST, PUT, PATCH and DELETE require the token, and so does `POST /logout`. GET, HEAD, OPTIONS and TRACE do not. OAuth2's own `state` parameter and PKCE checks are unchanged.
+
+Spring Security 6.3 has no `csrf().spa()` shortcut (that arrived in 7.x). The handler and filter above are the 6.x equivalent.
+
+**Authentication cookie vs CSRF cookie**
+
+| | `JSESSIONID` (authentication) | `XSRF-TOKEN` (CSRF) |
+|---|---|---|
+| Proves | Who the user is | That the request came from our frontend |
+| Readable by JavaScript | No (`HttpOnly`) | Yes, by design |
+| `SameSite` | `Lax` (still sent on the redirect back from Spotify) | `Lax` |
+| `Secure` | `SESSION_COOKIE_SECURE` (must be `true` on HTTPS) | Follows request scheme |
+| Useful to an attacker alone | Yes (session hijack) | No: needs the matching cookie in the victim's browser |
+
+**Frontend contract.**
+- **Same-site frontend** (the bundled `index.html`, or a dev server on another port of `127.0.0.1`): read `XSRF-TOKEN` from `document.cookie` and send it as `X-XSRF-TOKEN` on every POST, PUT, PATCH and DELETE.
+- **Frontend that can't read the API's cookies** (different domain): call `GET /api/v1/csrf` with `credentials: 'include'` and send the returned `token` in `headerName`.
+
+**Token lifecycle.**
+- **Anonymous visit:** the first response sets `XSRF-TOKEN`, without creating a session.
+- **Spotify login:** Spring Security's `CsrfAuthenticationStrategy` clears the pre-login token, which prevents token fixation. The next request (the redirect to `/?logged_in=true`) receives a new cookie via `CsrfCookieFilter`.
+- **Logout:** `CsrfLogoutHandler` clears the token. The next request receives a new one.
+- **SPAs:** keep no in-memory token across login or logout. Re-read the cookie, or call `GET /api/v1/csrf`, before the next write. A `403` on a write usually means a stale token: refresh it once and retry.
+
+**Configuring frontend origins.** Set `CORS_ALLOWED_ORIGINS` (maps to `app.cors.allowed-origins`) to a comma-separated list of exact origins, e.g. `https://app.example.com`.
+- Wildcards are rejected at startup, because credentials are enabled.
+- CORS covers `/api/**` with methods `GET, POST, PUT, DELETE, OPTIONS`, request headers `Content-Type, X-XSRF-TOKEN, X-Correlation-Id`, and credentials enabled.
+- Spring Security applies this mapping via `cors()`, so preflight requests are answered before authentication.
+
+## Preference feedback
+
+Satisfaction feedback and a saved preference are separate. `POST /api/v1/users/me/preferences/feedback` counts `satisfied` and discards `comment`. Only `rememberThis` is stored, as a `PENDING` `PreferenceMemory` created by `PreferenceMemory.suggestedFromFeedback`. The user confirms or rejects it:
+
+| Method | Path | Result |
+|--------|------|--------|
+| `POST` | `/api/v1/users/me/preferences/feedback` | `200`. `suggestion` is set when a pending preference was created or already existed |
+| `GET` | `/api/v1/users/me/preferences/suggestions` | Pending suggestions of the authenticated user |
+| `POST` | `/api/v1/users/me/preferences/suggestions/{id}/confirm` | `200` confirmed memory. No embedding is generated |
+| `POST` | `/api/v1/users/me/preferences/suggestions/{id}/reject` | `204` |
+
+`PENDING → CONFIRMED` and `PENDING → REJECTED` are the only transitions. Repeating the same decision is idempotent. The opposite direction returns `409`. Another user's id returns `404`, because lookup and update both include `user_id` from `CurrentUserPort`. The body cannot name a user.
+
+The comment never leaves the HTTP DTO. The application command has `satisfied` and `rememberThis` only, so it cannot be written to PostgreSQL, logs, metrics, or a later embedding request.
+
+These POSTs use the same CSRF rule as every other state-changing `/api/**` call. There is no exclusion.
+
+Confirmed rows are the canonical text. Phase 4 can add embeddings beside them. A failed embedding must not remove or hide the confirmed memory; this phase does not call an embedding provider, so the row is already durable on confirm.
+
+Aggregate counters (no user, comment, or preference-text labels): `preference.feedback.submissions`, `preference.feedback.satisfied`, `preference.feedback.unsatisfied`, `preference.suggestions.created`, `preference.suggestions.confirmed`, `preference.suggestions.rejected`. Prometheus appends `_total`.
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant C as Feedback Controller
+  participant F as Feedback Service
+  participant CU as CurrentUserPort
+  participant M as PreferenceMemoryRepositoryPort
+  U->>C: POST /feedback
+  C->>F: satisfied + rememberThis
+  F->>CU: getCurrentUserId()
+  F->>M: insert PENDING suggestion
+```
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant C as Confirm endpoint
+  participant F as Suggestion Service
+  participant M as User-scoped repository
+  U->>C: POST /suggestions/{id}/confirm
+  C->>F: confirm(id)
+  F->>M: findByIdAndUserId
+  F->>F: domain confirm()
+  F->>M: updateFromPending
+  M-->>F: CONFIRMED memory
+```
 
 ## Observability
 
@@ -436,6 +532,7 @@ See Flyway migration `V1__initial_schema.sql` for full DDL.
 | Spotify connectivity | `/actuator/health/spotify` |
 | OpenAI connectivity | `/actuator/health/openai` |
 | Prometheus metrics | `/actuator/prometheus` |
+| Preference feedback | `preference_feedback_*_total`, `preference_suggestions_*_total` (no labels) |
 | Correlation ID | `X-Correlation-Id` header + MDC |
 
 ## Feature Flags
@@ -562,6 +659,8 @@ Identity flow:
 Database transactions cover **local persistence only**.
 
 AI calls and Spotify HTTP are **not** wrapped in `@Transactional` on generate/create/add/list playlist services. Holding a DB connection open across external I/O increases lock time and couples Spotify latency to the connection pool.
+
+Preference feedback uses `@Transactional` only around the memory insert and the status update. The satisfaction counters are incremented after that repository call. Confirming a suggestion does not call an embedding provider.
 
 ## Test environment architecture
 

@@ -64,9 +64,27 @@ spring:
         options:
           model: ${OPENAI_MODEL:openai/gpt-oss-20b}
           temperature: 0.2
+      # Embeddings are a separate provider. enabled=false keeps this bean from
+      # inheriting the Groq key above. Turn both flags on only with an OpenAI key.
+      embedding:
+        enabled: ${PREFERENCE_INDEXING_ENABLED:false}
+        base-url: https://api.openai.com
+        api-key: ${OPENAI_EMBEDDING_API_KEY:}
+        options:
+          model: text-embedding-3-small
+          dimensions: 1536
 
 server:
   port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        # Authentication session cookie (JSESSIONID): never readable by JavaScript.
+        # Lax still sends it on the top-level redirect back from Spotify's login page.
+        http-only: true
+        same-site: lax
+        # Must be true in any HTTPS deployment; false only for local http://127.0.0.1.
+        secure: ${SESSION_COOKIE_SECURE:false}
   error:
     include-message: never
     include-binding-errors: never
@@ -108,6 +126,18 @@ app:
     max-retries: 3
     retry-backoff-ms: 1000
     rate-limit-buffer-ms: 500
+  preferences:
+    embedding:
+      enabled: ${PREFERENCE_INDEXING_ENABLED:false}
+      model: text-embedding-3-small
+      dimensions: 1536
+    indexing:
+      enabled: ${PREFERENCE_INDEXING_ENABLED:false}
+      schedule-delay: 30s
+      max-attempts: 5
+      batch-size: 10
+      processing-lease: 2m
+      retry-backoff: 1m
   ai:
     prompt-version: v1
     max-tokens: 2048

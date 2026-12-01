@@ -25,7 +25,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 public abstract class AbstractPersistenceIntegrationTest {
 
     @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("pgvector/pgvector:0.8.7-pg16-bookworm")
             .withDatabaseName("spotify_ai_test")
             .withUsername("test")
             .withPassword("test");

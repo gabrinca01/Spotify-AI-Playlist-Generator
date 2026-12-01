@@ -1,6 +1,7 @@
 package com.gabriele.spotifyai.infrastructure.monitoring;
 
 import com.gabriele.spotifyai.application.port.out.AiSelectionObservabilityPort;
+import com.gabriele.spotifyai.application.port.out.PreferenceFeedbackMetricsPort;
 import com.gabriele.spotifyai.infrastructure.monitoring.ApplicationMetrics;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -20,13 +21,18 @@ import org.springframework.stereotype.Component;
  *   <li>{@code ai.intent.extraction.duration} — timer for AI calls</li>
  *   <li>{@code ai.intent.extraction.errors} — counter for AI failures</li>
  *   <li>{@code oauth.token.refresh.total} — counter for token refreshes</li>
+ *   <li>{@code preference.feedback.submissions} — accepted feedback submissions</li>
+ *   <li>{@code preference.feedback.satisfied} / {@code preference.feedback.unsatisfied}</li>
+ *   <li>{@code preference.suggestions.created} / {@code confirmed} / {@code rejected}</li>
  * </ul>
+ *
+ * <p>Preference counters have no tags. Prometheus appends {@code _total} to counter names.
  *
  * <p>Exposed via Actuator /actuator/prometheus for Grafana dashboards.
  * Distributed tracing ready via Micrometer Tracing (Brave bridge).
  */
 @Component
-public class ApplicationMetrics implements AiSelectionObservabilityPort {
+public class ApplicationMetrics implements AiSelectionObservabilityPort, PreferenceFeedbackMetricsPort {
 
     private final Counter playlistGenerationSuccess;
     private final Counter playlistGenerationFailure;
@@ -172,6 +178,38 @@ public class ApplicationMetrics implements AiSelectionObservabilityPort {
     public void recordFallback() {
         Counter.builder("ai.selection.fallback")
                 .description("Deterministic Java selection used after AI selection failed or was empty")
+                .register(registry)
+                .increment();
+    }
+
+    @Override
+    public void recordSubmission(boolean satisfied) {
+        increment("preference.feedback.submissions", "Accepted preference feedback submissions");
+        if (satisfied) {
+            increment("preference.feedback.satisfied", "Preference feedback submitted as satisfied");
+        } else {
+            increment("preference.feedback.unsatisfied", "Preference feedback submitted as unsatisfied");
+        }
+    }
+
+    @Override
+    public void recordSuggestionCreated() {
+        increment("preference.suggestions.created", "Pending preference suggestions created");
+    }
+
+    @Override
+    public void recordSuggestionConfirmed() {
+        increment("preference.suggestions.confirmed", "Preference suggestions confirmed by the user");
+    }
+
+    @Override
+    public void recordSuggestionRejected() {
+        increment("preference.suggestions.rejected", "Preference suggestions rejected by the user");
+    }
+
+    private void increment(String name, String description) {
+        Counter.builder(name)
+                .description(description)
                 .register(registry)
                 .increment();
     }
