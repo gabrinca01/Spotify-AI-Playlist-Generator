@@ -3,6 +3,7 @@ package com.gabriele.spotifyai.application.service;
 import com.gabriele.spotifyai.application.dto.command.GeneratePlaylistCommand;
 import com.gabriele.spotifyai.application.dto.result.AiTrackSelectionProposal;
 import com.gabriele.spotifyai.application.dto.result.CandidateSelectionResult;
+import com.gabriele.spotifyai.application.dto.result.ExtractedIntentSummaryMapper;
 import com.gabriele.spotifyai.application.dto.result.PlaylistGenerationResult;
 import com.gabriele.spotifyai.application.dto.result.TrackSummary;
 import com.gabriele.spotifyai.application.dto.tool.CandidateTrackView;
@@ -218,6 +219,7 @@ public class GeneratePlaylistService implements GeneratePlaylistUseCase {
                 .extractedTitle(intent.getTitle())
                 .extractedArtists(intent.getArtists())
                 .requestedTrackCount(intent.getMaxTracks())
+                .extractedIntent(ExtractedIntentSummaryMapper.from(intent))
                 .completedAt(Instant.now())
                 .build();
     }

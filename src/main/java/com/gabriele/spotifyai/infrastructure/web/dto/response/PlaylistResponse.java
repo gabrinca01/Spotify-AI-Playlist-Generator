@@ -24,5 +24,6 @@ public record PlaylistResponse(
         @Schema(description = "Title extracted by the AI") String extractedTitle,
         @Schema(description = "Artists extracted by the AI") List<String> extractedArtists,
         @Schema(description = "Requested track count extracted by the AI") Integer requestedTrackCount,
+        @Schema(description = "Structured intent extracted for this request") ExtractedIntentSummaryResponse extractedIntent,
         @Schema(description = "Completion timestamp") Instant completedAt) {
 }
