@@ -21,7 +21,9 @@
         <java.version>21</java.version>
         <mapstruct.version>1.6.2</mapstruct.version>
         <springdoc.version>2.6.0</springdoc.version>
-        <testcontainers.version>1.20.3</testcontainers.version>
+        <!-- Overrides Spring Boot's managed version; also feeds the testcontainers-bom import below.
+             1.21.4+ is required for Docker Engine 29 (minimum Docker API 1.44). -->
+        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencies>
@@ -240,6 +242,50 @@
                         <configuration>
                             <mainClass>com.gabriele.spotifyai.infrastructure.evaluation.LiveIntentEvalCli</mainClass>
                             <classpathScope>compile</classpathScope>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <!--
+          Semantic retrieval quality evaluation (paid embedding calls, isolated database).
+          Usage: mvn -Pretrieval-eval test-compile exec:java
+          Requires PREFERENCE_RETRIEVAL_EVAL_ENABLED=true and OPENAI_EMBEDDING_API_KEY.
+          Not part of mvn test. Reports under target/eval-reports/.
+        -->
+        <profile>
+            <id>retrieval-eval</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <configuration>
+                            <mainClass>com.gabriele.spotifyai.infrastructure.evaluation.LivePreferenceRetrievalEvalCli</mainClass>
+                            <classpathScope>test</classpathScope>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <!--
+          Live retrieval latency benchmark (local Ollama / optional llama.cpp).
+          Usage: mvn -Pretrieval-benchmark test-compile exec:java
+          Requires PREFERENCE_RETRIEVAL_BENCHMARK_ENABLED=true.
+          Not part of mvn test. Reports under target/eval-reports/.
+        -->
+        <profile>
+            <id>retrieval-benchmark</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <configuration>
+                            <mainClass>com.gabriele.spotifyai.infrastructure.evaluation.LivePreferenceRetrievalBenchmarkCli</mainClass>
+                            <classpathScope>test</classpathScope>
                         </configuration>
                     </plugin>
                 </plugins>

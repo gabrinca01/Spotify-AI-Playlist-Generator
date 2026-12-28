@@ -1,5 +1,8 @@
 package com.gabriele.spotifyai.infrastructure.web.exception;
 
+import com.gabriele.spotifyai.shared.exception.ConflictException;
+import com.gabriele.spotifyai.shared.exception.IndexingUnavailableException;
+import com.gabriele.spotifyai.shared.exception.RetrievalUnavailableException;
 import com.gabriele.spotifyai.shared.exception.AiServiceException;
 import com.gabriele.spotifyai.shared.exception.BusinessException;
 import com.gabriele.spotifyai.shared.exception.ErrorResponse;
@@ -15,6 +18,7 @@ import com.gabriele.spotifyai.shared.logging.CorrelationIdHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -63,10 +67,41 @@ public class GlobalExceptionHandler {
                 .build());
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        log.warn("Unreadable request body");
+        return ResponseEntity.badRequest().body(ErrorResponse.builder()
+                .timestamp(Instant.now())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
+                .errorCode("MALFORMED_REQUEST")
+                .message("Request body is malformed or contains unsupported values")
+                .correlationId(CorrelationIdHolder.get())
+                .build());
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
         log.warn("Resource not found: {}", ex.getMessage());
         return buildResponse(HttpStatus.NOT_FOUND, ex);
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(ConflictException ex) {
+        log.warn("Conflict: {}", ex.getMessage());
+        return buildResponse(HttpStatus.CONFLICT, ex);
+    }
+
+    @ExceptionHandler(IndexingUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleIndexingUnavailable(IndexingUnavailableException ex) {
+        log.warn("Preference indexing unavailable");
+        return buildResponse(HttpStatus.SERVICE_UNAVAILABLE, ex);
+    }
+
+    @ExceptionHandler(RetrievalUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleRetrievalUnavailable(RetrievalUnavailableException ex) {
+        log.warn("Preference retrieval unavailable");
+        return buildResponse(HttpStatus.SERVICE_UNAVAILABLE, ex);
     }
 
     @ExceptionHandler(AuthenticationFailedException.class)

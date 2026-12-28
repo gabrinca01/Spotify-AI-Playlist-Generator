@@ -68,8 +68,8 @@ Example recipe: `GeneratePlaylistService.generate(...)`
 1. Who is the current user? → `CurrentUserPort` / user repository port  
 2. Is their Spotify token valid? → `SpotifyCredentialsPort`  
 3. What did they mean? → `AiClientPort.extractIntent`  
-4. Plan searches / maybe create playlist → `AiPlannerPort`  
-5. Maybe AI-select tracks → `AiCandidateSelectionPort`  
+4. Plan and execute searches → `PlaylistIntentSearchMapper` / `MandatorySearchService`  
+5. AI-select tracks → `AiCandidateSelectionPort`  
 6. Create playlist on Spotify → `SpotifyClientPort`  
 7. Return `PlaylistGenerationResult`
 

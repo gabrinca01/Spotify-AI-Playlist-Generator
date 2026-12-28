@@ -76,7 +76,8 @@ class SpotifyTrackSearcherTest {
                 List.of(
                         new SpotifyTrackObject.SpotifyArtistObject("queen-id", "Queen"),
                         new SpotifyTrackObject.SpotifyArtistObject("bowie-id", "David Bowie")),
-                null);
+                null,
+                false);
 
         assertThat(searcher.trackCreditsMatchArtist("Queen", underPressure)).isTrue();
         assertThat(searcher.trackCreditsMatchArtist("David Bowie", underPressure)).isTrue();
@@ -100,6 +101,7 @@ class SpotifyTrackSearcherTest {
                 null,
                 null,
                 "rock",
+                null,
                 new com.gabriele.spotifyai.domain.shared.YearRange(1990, 1999),
                 15);
         assertThat(searcher.toSpotifyQuery(criteria))

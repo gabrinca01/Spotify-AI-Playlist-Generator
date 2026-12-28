@@ -16,6 +16,7 @@ public record TrackSearchCriteria(
         String track,
         String album,
         String genre,
+        String keywords,
         YearRange yearRange,
         int limit) {
 
@@ -28,13 +29,15 @@ public record TrackSearchCriteria(
         track = blankToNull(track);
         album = blankToNull(album);
         genre = blankToNull(genre);
+        keywords = blankToNull(keywords);
         rejectUrl(artist, "artist");
         rejectUrl(track, "track");
         rejectUrl(album, "album");
         rejectUrl(genre, "genre");
-        if (artist == null && track == null && album == null && genre == null && yearRange == null) {
+        rejectUrl(keywords, "keywords");
+        if (artist == null && track == null && album == null && genre == null && keywords == null && yearRange == null) {
             throw new IllegalArgumentException(
-                    "At least one search criterion is required (artist, track, album, genre, or year)");
+                    "At least one search criterion is required (artist, track, album, genre, keywords, or year)");
         }
         if (limit <= 0) {
             limit = DEFAULT_LIMIT;
@@ -45,7 +48,7 @@ public record TrackSearchCriteria(
     }
 
     public static TrackSearchCriteria ofArtist(String artist, int limit) {
-        return new TrackSearchCriteria(artist, null, null, null, null, limit);
+        return new TrackSearchCriteria(artist, null, null, null, null, null, limit);
     }
 
     private static String blankToNull(String value) {
@@ -90,11 +93,12 @@ public record TrackSearchCriteria(
                 && Objects.equals(track, that.track)
                 && Objects.equals(album, that.album)
                 && Objects.equals(genre, that.genre)
+                && Objects.equals(keywords, that.keywords)
                 && Objects.equals(yearRange, that.yearRange);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(artist, track, album, genre, yearRange, limit);
+        return Objects.hash(artist, track, album, genre, keywords, yearRange, limit);
     }
 }

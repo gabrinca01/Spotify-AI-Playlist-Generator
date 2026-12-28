@@ -31,5 +31,6 @@ public record PlaylistGenerationResult(
         String extractedTitle,
         List<String> extractedArtists,
         Integer requestedTrackCount,
+        ExtractedIntentSummary extractedIntent,
         Instant completedAt) {
 }

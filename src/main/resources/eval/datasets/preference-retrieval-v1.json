@@ -1,0 +1,272 @@
+{
+  "name": "Preference retrieval",
+  "version": "v1",
+  "description": "Synthetic user-authored preference memories and labelled queries. No Spotify catalogue, playlist, or listening-history data.",
+  "cases": [
+    {
+      "id": "paraphrase-workout",
+      "category": "paraphrase",
+      "query": "Music preferences for working out.",
+      "memories": [
+        {"id": "workout-energetic", "content": "I enjoy energetic music when exercising.", "grade": 3, "explanation": "States an exercise setting and an energetic preference."},
+        {"id": "workout-gym", "content": "I prefer upbeat songs at the gym.", "grade": 3, "explanation": "Paraphrases the same workout context."},
+        {"id": "workout-piano", "content": "I like quiet piano while reading.", "grade": 0, "explanation": "A calm reading preference is not about exercise."},
+        {"id": "workout-dinner", "content": "I enjoy soft music during a long dinner.", "grade": 0, "explanation": "Dinner is a different activity and a quieter mood."}
+      ]
+    },
+    {
+      "id": "paraphrase-study",
+      "category": "paraphrase",
+      "query": "What should play while I concentrate on studying?",
+      "memories": [
+        {"id": "study-instrumental", "content": "I prefer instrumental music when studying.", "grade": 3, "explanation": "Directly names studying and a low-distraction texture."},
+        {"id": "study-ambient", "content": "I focus best with quiet ambient pieces in the background.", "grade": 2, "explanation": "Describes concentration without naming studying."},
+        {"id": "study-party", "content": "I want loud sing-along songs at a party.", "grade": 0, "explanation": "A party preference conflicts with concentration."},
+        {"id": "study-commute", "content": "I like familiar songs for the morning commute.", "grade": 0, "explanation": "Commute listening is not a study preference."}
+      ]
+    },
+    {
+      "id": "paraphrase-morning",
+      "category": "paraphrase",
+      "query": "Preferences for a calm start to the day.",
+      "memories": [
+        {"id": "morning-coffee", "content": "I like gentle music with my morning coffee.", "grade": 3, "explanation": "Names a calm morning routine."},
+        {"id": "morning-acoustic", "content": "I prefer soft acoustic songs when I wake up.", "grade": 3, "explanation": "Paraphrases a quiet start to the day."},
+        {"id": "morning-metal", "content": "I want the heaviest guitars I can find.", "grade": 0, "explanation": "Intensity conflicts with a calm start."},
+        {"id": "morning-club", "content": "I enjoy club tracks late at night.", "grade": 0, "explanation": "Night and club settings are unrelated."}
+      ]
+    },
+    {
+      "id": "paraphrase-wind-down",
+      "category": "paraphrase",
+      "query": "Music for relaxing before sleep.",
+      "memories": [
+        {"id": "sleep-slow", "content": "I prefer slow songs when I am winding down for bed.", "grade": 3, "explanation": "Names the pre-sleep routine."},
+        {"id": "sleep-piano", "content": "I like sparse piano pieces late in the evening.", "grade": 2, "explanation": "A quiet evening texture fits relaxation, without naming sleep."},
+        {"id": "sleep-festival", "content": "I enjoy high-energy festival sets.", "grade": 0, "explanation": "High energy conflicts with winding down."},
+        {"id": "sleep-workout", "content": "I like a fast tempo while I run.", "grade": 0, "explanation": "Running is the opposite activity."}
+      ]
+    },
+    {
+      "id": "mood-sad",
+      "category": "mood",
+      "query": "Music that matches a sad and reflective mood.",
+      "memories": [
+        {"id": "sad-atmospheric", "content": "I like melancholic and atmospheric music.", "grade": 3, "explanation": "Melancholic atmosphere matches a sad reflective mood."},
+        {"id": "sad-minor", "content": "I return to somber, slow pieces when I want to think.", "grade": 2, "explanation": "Somber and thoughtful, slightly less explicit than melancholic."},
+        {"id": "sad-cheerful", "content": "I enjoy cheerful, optimistic songs.", "grade": 0, "explanation": "An optimistic preference is the opposite mood."},
+        {"id": "sad-gym", "content": "I prefer upbeat songs at the gym.", "grade": 0, "explanation": "Workout energy is not reflective sadness."}
+      ]
+    },
+    {
+      "id": "mood-happy",
+      "category": "mood",
+      "query": "Something bright and optimistic.",
+      "memories": [
+        {"id": "happy-cheerful", "content": "I enjoy cheerful, optimistic songs.", "grade": 3, "explanation": "Uses the same mood words as the query."},
+        {"id": "happy-sunny", "content": "I like sunny, major-key songs on a good day.", "grade": 2, "explanation": "A positive mood without the word optimistic."},
+        {"id": "happy-funeral", "content": "I prefer solemn music for quiet remembrance.", "grade": 0, "explanation": "Solemn remembrance is not bright."},
+        {"id": "happy-storm", "content": "I like harsh industrial noise.", "grade": 0, "explanation": "Harsh noise is not an optimistic preference."}
+      ]
+    },
+    {
+      "id": "mood-focus",
+      "category": "mood",
+      "query": "Low-distraction music for deep concentration.",
+      "memories": [
+        {"id": "focus-ambient", "content": "I focus best with quiet ambient pieces in the background.", "grade": 3, "explanation": "Quiet background music is a concentration preference."},
+        {"id": "focus-repetitive", "content": "I like steady, repetitive electronic patterns while I work.", "grade": 2, "explanation": "A steady work texture is relevant but more specific."},
+        {"id": "focus-singalong", "content": "I want loud sing-along songs at a party.", "grade": 0, "explanation": "Sing-alongs are distracting and social."},
+        {"id": "focus-story", "content": "I prefer songs that tell a detailed story.", "grade": 0, "explanation": "Narrative lyrics compete with concentration."}
+      ]
+    },
+    {
+      "id": "mood-intense",
+      "category": "mood",
+      "query": "Preferences for an intense and aggressive mood.",
+      "memories": [
+        {"id": "intense-aggressive", "content": "I like intense, aggressive music when I am angry.", "grade": 3, "explanation": "Names the aggressive mood directly."},
+        {"id": "intense-drums", "content": "I prefer loud, fast drums and distorted guitars.", "grade": 2, "explanation": "The sound is intense even though mood is implied."},
+        {"id": "intense-lullaby", "content": "I like hushed lullabies.", "grade": 0, "explanation": "A lullaby is the opposite intensity."},
+        {"id": "intense-tea", "content": "I enjoy delicate acoustic songs with tea.", "grade": 0, "explanation": "Delicate and domestic, not aggressive."}
+      ]
+    },
+    {
+      "id": "genre-rock",
+      "category": "genre",
+      "query": "My rock music preferences.",
+      "memories": [
+        {"id": "rock-alternative", "content": "I particularly enjoy alternative rock.", "grade": 3, "explanation": "Names alternative rock."},
+        {"id": "rock-guitars", "content": "I like guitar-led indie songs with a rock backbeat.", "grade": 2, "explanation": "Rock-adjacent guitars without the exact genre name."},
+        {"id": "rock-electronic", "content": "I listen to electronic music when working.", "grade": 0, "explanation": "Electronic work music is a different genre and setting."},
+        {"id": "rock-chamber", "content": "I prefer small chamber ensembles.", "grade": 0, "explanation": "Chamber music is not a rock preference."}
+      ]
+    },
+    {
+      "id": "genre-electronic",
+      "category": "genre",
+      "query": "What electronic music do I like?",
+      "memories": [
+        {"id": "electronic-work", "content": "I listen to electronic music when working.", "grade": 3, "explanation": "Names electronic music."},
+        {"id": "electronic-synth", "content": "I like synthesizer-heavy instrumentals at night.", "grade": 2, "explanation": "A synthesizer preference is electronic without using the word."},
+        {"id": "electronic-folk", "content": "I enjoy traditional folk songs.", "grade": 0, "explanation": "Folk is a different genre."},
+        {"id": "electronic-opera", "content": "I prefer full opera productions.", "grade": 0, "explanation": "Opera is unrelated to electronic music."}
+      ]
+    },
+    {
+      "id": "genre-jazz",
+      "category": "genre",
+      "query": "Jazz I would actually want to hear.",
+      "memories": [
+        {"id": "jazz-combo", "content": "I enjoy small-combo jazz in a quiet room.", "grade": 3, "explanation": "Names a jazz setting."},
+        {"id": "jazz-sax", "content": "I like saxophone-led pieces in the evening.", "grade": 2, "explanation": "A common jazz instrument, but the genre is not named."},
+        {"id": "jazz-metal", "content": "I want the heaviest guitars I can find.", "grade": 0, "explanation": "Heavy guitars are not this jazz preference."},
+        {"id": "jazz-kids", "content": "I like simple songs to sing with children.", "grade": 0, "explanation": "Children's singing is unrelated."}
+      ]
+    },
+    {
+      "id": "genre-classical",
+      "category": "genre",
+      "query": "My classical listening preferences.",
+      "memories": [
+        {"id": "classical-orchestra", "content": "I particularly enjoy orchestral music.", "grade": 3, "explanation": "Orchestral music is a classical preference."},
+        {"id": "classical-piano", "content": "I like solo piano written for the concert hall.", "grade": 2, "explanation": "Concert piano is classical, though narrower."},
+        {"id": "classical-rap", "content": "I prefer rhythmic spoken vocals.", "grade": 0, "explanation": "Spoken rhythmic vocals are not classical."},
+        {"id": "classical-country", "content": "I enjoy storytelling country songs.", "grade": 0, "explanation": "Country storytelling is a different genre."}
+      ]
+    },
+    {
+      "id": "genre-folk",
+      "category": "genre",
+      "query": "Folk and acoustic preferences.",
+      "memories": [
+        {"id": "folk-acoustic", "content": "I enjoy acoustic folk with close harmonies.", "grade": 3, "explanation": "Names folk and acoustic together."},
+        {"id": "folk-story", "content": "I prefer songs that tell a detailed story.", "grade": 1, "explanation": "Story songs overlap with folk but are not limited to it."},
+        {"id": "folk-club", "content": "I enjoy club tracks late at night.", "grade": 0, "explanation": "Club tracks are not folk or acoustic."},
+        {"id": "folk-orchestra", "content": "I particularly enjoy orchestral music.", "grade": 0, "explanation": "An orchestra preference is not folk."}
+      ]
+    },
+    {
+      "id": "genre-latin",
+      "category": "genre",
+      "query": "Dance rhythms I like.",
+      "memories": [
+        {"id": "latin-dance", "content": "I enjoy Latin rhythms when I dance.", "grade": 3, "explanation": "Names dance and a rhythm family."},
+        {"id": "latin-salsa", "content": "I like salsa when I am out with friends.", "grade": 2, "explanation": "Salsa is a specific dance rhythm."},
+        {"id": "latin-ambient", "content": "I focus best with quiet ambient pieces in the background.", "grade": 0, "explanation": "Ambient focus music is not for dancing."},
+        {"id": "latin-solemn", "content": "I prefer solemn music for quiet remembrance.", "grade": 0, "explanation": "Remembrance is not a dance preference."}
+      ]
+    },
+    {
+      "id": "restriction-clean-instrumental",
+      "category": "restriction",
+      "query": "Music without vocals or explicit lyrics.",
+      "memories": [
+        {"id": "clean-instrumental", "content": "I prefer instrumental music when studying.", "grade": 3, "explanation": "Instrumental music has no vocals."},
+        {"id": "clean-explicit", "content": "I avoid songs with explicit lyrics.", "grade": 3, "explanation": "States the explicit-lyrics restriction."},
+        {"id": "clean-pop", "content": "I like bright vocal pop with a big chorus.", "grade": 0, "explanation": "A vocal chorus does not meet a no-vocals request."},
+        {"id": "clean-rap", "content": "I prefer rhythmic spoken vocals.", "grade": 0, "explanation": "Spoken vocals are still vocals."}
+      ]
+    },
+    {
+      "id": "restriction-no-explicit",
+      "category": "restriction",
+      "query": "Keep the lyrics clean.",
+      "memories": [
+        {"id": "explicit-avoid", "content": "I avoid songs with explicit lyrics.", "grade": 3, "explanation": "This is the clean-lyrics restriction."},
+        {"id": "explicit-radio", "content": "I prefer radio-friendly versions when lyrics are involved.", "grade": 2, "explanation": "A milder clean-edit preference."},
+        {"id": "explicit-uncensored", "content": "I want uncensored, explicit verses.", "grade": 0, "explanation": "This asks for the opposite restriction."},
+        {"id": "explicit-drums", "content": "I prefer loud, fast drums and distorted guitars.", "grade": 0, "explanation": "An instrumental intensity preference says nothing about lyrics."}
+      ]
+    },
+    {
+      "id": "restriction-with-vocals",
+      "category": "restriction",
+      "query": "I want songs I can sing along to.",
+      "memories": [
+        {"id": "vocals-sing", "content": "I want loud sing-along songs at a party.", "grade": 2, "explanation": "Sing-along songs match, though the party setting is extra."},
+        {"id": "vocals-choir", "content": "I enjoy choral music with clear lyrics.", "grade": 3, "explanation": "Clear lyrics are made for singing along."},
+        {"id": "vocals-instrumental", "content": "I prefer instrumental music when studying.", "grade": 0, "explanation": "Instrumental music has nothing to sing."},
+        {"id": "vocals-ambient", "content": "I focus best with quiet ambient pieces in the background.", "grade": 0, "explanation": "Ambient background pieces are not sing-alongs."}
+      ]
+    },
+    {
+      "id": "restriction-short",
+      "category": "restriction",
+      "query": "Shorter songs rather than long pieces.",
+      "memories": [
+        {"id": "short-prefer", "content": "I prefer songs that finish in a few minutes.", "grade": 3, "explanation": "States a short duration preference."},
+        {"id": "short-avoid-long", "content": "I avoid tracks that run past ten minutes.", "grade": 2, "explanation": "Rejects long pieces, which supports the query."},
+        {"id": "short-prog", "content": "I like long, unfolding pieces that take their time.", "grade": 0, "explanation": "This prefers the long form the query avoids."},
+        {"id": "short-opera", "content": "I prefer full opera productions.", "grade": 0, "explanation": "A full production is a long listening commitment."}
+      ]
+    },
+    {
+      "id": "restriction-live",
+      "category": "restriction",
+      "query": "Do I prefer live performances?",
+      "memories": [
+        {"id": "live-prefer", "content": "I prefer live recordings to studio versions.", "grade": 3, "explanation": "Directly prefers live recordings."},
+        {"id": "live-either", "content": "A studio version is fine, but a live take is a bonus.", "grade": 1, "explanation": "Live is only a mild preference."},
+        {"id": "live-studio", "content": "I only want carefully edited studio recordings.", "grade": 0, "explanation": "This rejects the live preference."},
+        {"id": "live-sleep", "content": "I prefer slow songs when I am winding down for bed.", "grade": 0, "explanation": "Bedtime tempo is unrelated to live versus studio."}
+      ]
+    },
+    {
+      "id": "ambiguous-drive",
+      "category": "ambiguous",
+      "query": "Music for a long drive.",
+      "memories": [
+        {"id": "drive-sing", "content": "I like upbeat songs I can sing on a road trip.", "grade": 3, "explanation": "Names a road trip and an upbeat sing-along."},
+        {"id": "drive-scenic", "content": "I enjoy wide, atmospheric pieces when I travel.", "grade": 2, "explanation": "Travel atmosphere fits a long drive without naming the car."},
+        {"id": "drive-metal", "content": "I like intense, aggressive music when I am angry.", "grade": 1, "explanation": "Usable on a drive for some people, but the stated purpose is anger."},
+        {"id": "drive-study", "content": "I prefer instrumental music when studying.", "grade": 0, "explanation": "Studying is a different activity from driving."}
+      ]
+    },
+    {
+      "id": "ambiguous-dinner",
+      "category": "ambiguous",
+      "query": "Background music for guests at dinner.",
+      "memories": [
+        {"id": "dinner-jazz", "content": "I enjoy soft music during a long dinner.", "grade": 3, "explanation": "Names dinner and a soft level."},
+        {"id": "dinner-acoustic", "content": "I like unobtrusive acoustic songs in the background.", "grade": 2, "explanation": "Background acoustic music fits guests, without naming dinner."},
+        {"id": "dinner-festival", "content": "I enjoy high-energy festival sets.", "grade": 0, "explanation": "Festival volume is poor dinner background."},
+        {"id": "dinner-gym", "content": "I prefer upbeat songs at the gym.", "grade": 0, "explanation": "The gym is a different setting."}
+      ]
+    },
+    {
+      "id": "ambiguous-rain",
+      "category": "ambiguous",
+      "query": "A rainy afternoon indoors.",
+      "memories": [
+        {"id": "rain-melancholy", "content": "I like melancholic and atmospheric music.", "grade": 3, "explanation": "Atmosphere and melancholy match a rainy afternoon."},
+        {"id": "rain-cozy", "content": "I enjoy delicate acoustic songs with tea.", "grade": 2, "explanation": "An indoor cozy setting is relevant but less specific to rain."},
+        {"id": "rain-party", "content": "I want loud sing-along songs at a party.", "grade": 0, "explanation": "A party is not a quiet rainy afternoon."},
+        {"id": "rain-run", "content": "I like a fast tempo while I run.", "grade": 0, "explanation": "Running outdoors is a different activity."}
+      ]
+    },
+    {
+      "id": "distractor-workout",
+      "category": "unrelated",
+      "query": "Songs for a workout.",
+      "memories": [
+        {"id": "distractor-hit", "content": "I enjoy energetic music when exercising.", "grade": 3, "explanation": "The only exercise preference in a set of distractors."},
+        {"id": "distractor-opera", "content": "I prefer full opera productions.", "grade": 0, "explanation": "Opera is unrelated to a workout."},
+        {"id": "distractor-folk", "content": "I enjoy traditional folk songs.", "grade": 0, "explanation": "Folk is not tied to exercise here."},
+        {"id": "distractor-remembrance", "content": "I prefer solemn music for quiet remembrance.", "grade": 0, "explanation": "Remembrance is unrelated."},
+        {"id": "distractor-children", "content": "I like simple songs to sing with children.", "grade": 0, "explanation": "Singing with children is unrelated."}
+      ]
+    },
+    {
+      "id": "unrelated-cooking",
+      "category": "unrelated",
+      "query": "Preferences about cooking faster weeknight meals.",
+      "memories": [
+        {"id": "cook-jazz", "content": "I enjoy small-combo jazz in a quiet room.", "grade": 0, "explanation": "Jazz is not a cooking preference."},
+        {"id": "cook-classical", "content": "I particularly enjoy orchestral music.", "grade": 0, "explanation": "Orchestral music does not answer a cooking query."},
+        {"id": "cook-sad", "content": "I like melancholic and atmospheric music.", "grade": 0, "explanation": "Mood listening is not about weeknight meals."},
+        {"id": "cook-rock", "content": "I particularly enjoy alternative rock.", "grade": 0, "explanation": "A genre preference is still not a cooking preference."}
+      ]
+    }
+  ]
+}

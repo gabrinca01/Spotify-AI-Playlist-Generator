@@ -44,10 +44,10 @@ Local: `http://127.0.0.1:{port}/...` — **not** `localhost` (Spotify rule). Pro
 
 ## CSRF and sessions (high level)
 
-- Browser OAuth login uses cookies/session → CSRF protection matters for that flow  
-- `/api/**` may disable CSRF when treating the API as session-authenticated after login — know this is a **trade-off**; document it; revisit if you add cookie-based mutating clients carelessly  
+- The browser sends the session cookie automatically, so any other website could make it call our API. That is a CSRF attack.
+- Every POST, PUT, PATCH and DELETE, `/api/**` included, therefore needs a CSRF token. The token lives in the JavaScript-readable `XSRF-TOKEN` cookie, and the frontend echoes it in the `X-XSRF-TOKEN` header. Another site can make the browser *send* the cookie but can't *read* it, so it can't forge the header.
 
-Details: `docs/AUTHENTICATION.md`, `SecurityConfig` JavaDoc.
+Details: `docs/ARCHITECTURE.md` (CSRF protection), `SecurityConfig` JavaDoc.
 
 ---
 

@@ -92,6 +92,12 @@ public class SpotifyTrackSearcher {
         appendQuoted(builder, "track", criteria.track());
         appendQuoted(builder, "artist", criteria.artist());
         appendQuoted(builder, "album", criteria.album());
+        if (criteria.keywords() != null) {
+            if (!builder.isEmpty()) {
+                builder.append(' ');
+            }
+            builder.append(criteria.keywords());
+        }
         if (criteria.genre() != null) {
             if (!builder.isEmpty()) {
                 builder.append(' ');
@@ -157,16 +163,9 @@ public class SpotifyTrackSearcher {
                     .toList();
         }
         if (criteria.yearRange() != null) {
-            List<Track> inRange = filtered.stream()
-                    .filter(t -> t.matchesYearRange(criteria.yearRange()))
+            filtered = filtered.stream()
+                    .filter(t -> t.getReleaseYear() == null || t.matchesYearRange(criteria.yearRange()))
                     .toList();
-            if (!inRange.isEmpty()) {
-                filtered = inRange;
-            } else {
-                log.info(
-                        "Year filter {} matched 0 tracks with known release years; keeping unfiltered hits",
-                        criteria.yearRange());
-            }
         }
         return filtered;
     }

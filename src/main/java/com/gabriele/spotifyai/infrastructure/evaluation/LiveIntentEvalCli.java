@@ -55,7 +55,7 @@ public final class LiveIntentEvalCli {
 
         String baseUrl = env("OPENAI_BASE_URL", "https://api.groq.com/openai");
         String model = env("OPENAI_MODEL", "openai/gpt-oss-20b");
-        String promptVersion = env("EVAL_PROMPT_VERSION", "v1");
+        String promptVersion = env("EVAL_PROMPT_VERSION", "v2");
         int repetitions = Integer.parseInt(env("EVAL_REPETITIONS", "1"));
         Path reportDir = Path.of(env("EVAL_REPORT_DIR", "target/eval-reports"));
 
@@ -73,7 +73,8 @@ public final class LiveIntentEvalCli {
         IntentExtractionSubject subject = (prompt, config) ->
                 invoke(chatClient, prompts, extractor, objectMapper, prompt, config);
 
-        EvalDataset dataset = new EvalDatasetLoader().loadClasspath("eval/datasets/intent-extraction-v1.json");
+        EvalDataset dataset = new EvalDatasetLoader().loadClasspath(
+                env("EVAL_DATASET", "eval/datasets/intent-extraction-v2.json"));
         EvalRunConfig config = new EvalRunConfig(
                 repetitions,
                 Duration.ofSeconds(60),

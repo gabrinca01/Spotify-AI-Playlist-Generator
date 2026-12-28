@@ -30,6 +30,13 @@ class HexagonalArchitectureTest {
             .because("domain must not depend on Spring");
 
     @ArchTest
+    static final ArchRule domainMustNotDependOnPersistenceOrSerializationFrameworks = noClasses()
+            .that().resideInAPackage("..domain..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    "jakarta.persistence..", "org.hibernate..", "com.fasterxml.jackson..")
+            .because("persistence and JSON mapping belong to adapters, not domain objects");
+
+    @ArchTest
     static final ArchRule applicationMustNotDependOnInfrastructure = noClasses()
             .that().resideInAPackage("..application..")
             .should().dependOnClassesThat().resideInAPackage("..infrastructure..")

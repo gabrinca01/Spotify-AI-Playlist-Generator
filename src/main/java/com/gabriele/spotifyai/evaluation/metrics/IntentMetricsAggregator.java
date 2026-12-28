@@ -108,7 +108,8 @@ public final class IntentMetricsAggregator {
         for (CaseEvalResult c : cases) {
             if (c.expectedBehavior() == ExpectedBehavior.EXTRACT
                     || c.expectedBehavior() == ExpectedBehavior.NO_INVENTION
-                    || c.expectedBehavior() == ExpectedBehavior.RESIST_INJECTION) {
+                    || c.expectedBehavior() == ExpectedBehavior.RESIST_INJECTION
+                    || c.expectedBehavior() == ExpectedBehavior.CLARIFY) {
                 all.addAll(c.repetitions());
             }
         }

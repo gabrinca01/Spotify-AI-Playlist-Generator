@@ -16,11 +16,14 @@ All secrets configured via environment variables. See `.env.example` for the ful
 |----------|----------|-------------|
 | `SPOTIFY_CLIENT_ID` | Yes | Spotify app client ID |
 | `SPOTIFY_CLIENT_SECRET` | Yes | Spotify app client secret |
-| `OPENAI_API_KEY` | Yes | OpenAI API key |
+| `OPENAI_API_KEY` | Yes | Groq API key used by the chat client |
+| `OPENAI_EMBEDDING_API_KEY` | Only when indexing is on | OpenAI key for `text-embedding-3-small`. Never the Groq key |
+| `PREFERENCE_INDEXING_ENABLED` | No | `true` embeds confirmed preferences. Startup fails when this is true and the embedding key is missing or equal to the chat key (default: `false`) |
 | `DATABASE_URL` | Yes | JDBC connection string |
 | `DATABASE_USERNAME` | Yes | Database user |
 | `DATABASE_PASSWORD` | Yes | Database password |
-| `CORS_ALLOWED_ORIGINS` | No | Frontend origin (default: localhost:3000) |
+| `CORS_ALLOWED_ORIGINS` | No | Comma-separated exact frontend origins; wildcards rejected (default: `http://127.0.0.1:3000`) |
+| `SESSION_COOKIE_SECURE` | Yes on HTTPS | `true` marks the `JSESSIONID` session cookie `Secure` (default: `false` for local HTTP) |
 | `TRACING_SAMPLE_RATE` | No | Trace sampling (default: 0.1) |
 
 ## Docker Deployment
@@ -34,8 +37,18 @@ docker build -t spotify-ai-playlist-generator:latest .
 ### Run with Docker Compose
 
 ```bash
-# Start PostgreSQL only
+# Start PostgreSQL only (pgvector/pgvector:0.8.7-pg16-bookworm)
 docker compose up postgres -d
+
+Switching an existing local database from `postgres:16-alpine` does not migrate the data directory in place. Recreate the volume yourself when you want the new image:
+
+```bash
+docker compose down
+docker volume rm spotify-ai-playlist-generator_postgres_data
+docker compose up postgres -d
+```
+
+That `docker volume rm` deletes every local row. Do not run it unless that data can be discarded. Flyway will recreate the schema, including pgvector, on the empty volume.
 
 # Start full stack (app + postgres)
 docker compose --profile full up -d

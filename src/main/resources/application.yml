@@ -64,9 +64,28 @@ spring:
         options:
           model: ${OPENAI_MODEL:openai/gpt-oss-20b}
           temperature: 0.2
+      # Embeddings are a separate provider from Groq chat. enabled=false keeps this
+      # bean from inheriting the Groq key above. Indexing or retrieval turns it on
+      # only when app.preferences.embedding.provider is openai. Ollama does not.
+      embedding:
+        enabled: ${PREFERENCE_INDEXING_ENABLED:false}
+        base-url: https://api.openai.com
+        api-key: ${OPENAI_EMBEDDING_API_KEY:}
+        options:
+          model: text-embedding-3-small
+          dimensions: 1536
 
 server:
   port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        # Authentication session cookie (JSESSIONID): never readable by JavaScript.
+        # Lax still sends it on the top-level redirect back from Spotify's login page.
+        http-only: true
+        same-site: lax
+        # Must be true in any HTTPS deployment; false only for local http://127.0.0.1.
+        secure: ${SESSION_COOKIE_SECURE:false}
   error:
     include-message: never
     include-binding-errors: never
@@ -108,8 +127,54 @@ app:
     max-retries: 3
     retry-backoff-ms: 1000
     rate-limit-buffer-ms: 500
+  preferences:
+    embedding:
+      enabled: ${PREFERENCE_INDEXING_ENABLED:false}
+      provider: ${PREFERENCE_EMBEDDING_PROVIDER:openai}
+      model: ${PREFERENCE_EMBEDDING_MODEL:text-embedding-3-small}
+      dimensions: ${PREFERENCE_EMBEDDING_DIMENSIONS:1536}
+      base-url: ${PREFERENCE_EMBEDDING_BASE_URL:http://localhost:11434}
+      timeout: ${PREFERENCE_EMBEDDING_TIMEOUT:30s}
+      max-attempts: ${PREFERENCE_EMBEDDING_MAX_ATTEMPTS:2}
+    indexing:
+      enabled: ${PREFERENCE_INDEXING_ENABLED:false}
+      worker-enabled: ${PREFERENCE_INDEXING_WORKER_ENABLED:false}
+      schedule-delay: 30s
+      max-attempts: 3
+      batch-size: 10
+      processing-lease: 2m
+      initial-retry-delay: 30s
+      max-retry-delay: 10m
+    retrieval:
+      enabled: ${PREFERENCE_RETRIEVAL_ENABLED:false}
+      # Safe production default. Experimental abstention is opt-in and not auto-enabled.
+      strategy: ${PREFERENCE_RETRIEVAL_STRATEGY:embedding-only-v1}
+      overall-timeout: ${PREFERENCE_RETRIEVAL_OVERALL_TIMEOUT:20s}
+      # NONE (default) or EMBEDDING_ONLY (experimental strategy only).
+      fallback-policy: ${PREFERENCE_RETRIEVAL_FALLBACK_POLICY:NONE}
+      # Blank disables the cutoff and keeps the nearest memories. 0 to 2, inclusive.
+      # Specific to the embedding model. Recalibrate when the model changes.
+      # Do not set this from the calibration split alone.
+      max-cosine-distance: ${PREFERENCE_RETRIEVAL_MAX_COSINE_DISTANCE:}
+      # Experimental joint abstention. Blank on purpose — Milestone 5 values are not defaults.
+      max-distance-for-abstention: ${PREFERENCE_RETRIEVAL_MAX_DISTANCE_FOR_ABSTENTION:}
+      min-rerank-score: ${PREFERENCE_RETRIEVAL_MIN_RERANK_SCORE:}
+    rerank:
+      enabled: ${PREFERENCE_RERANK_ENABLED:false}
+      base-url: ${PREFERENCE_RERANK_BASE_URL:http://127.0.0.1:11435}
+      model: ${PREFERENCE_RERANK_MODEL:bge-reranker-v2-m3}
+      quantization: ${PREFERENCE_RERANK_QUANTIZATION:unspecified}
+      batch-size: ${PREFERENCE_RERANK_BATCH_SIZE:8}
+      timeout: ${PREFERENCE_RERANK_TIMEOUT:60s}
+      candidate-limit: ${PREFERENCE_RERANK_CANDIDATE_LIMIT:24}
+      max-attempts: ${PREFERENCE_RERANK_MAX_ATTEMPTS:2}
+  search:
+    max-mandatory-searches: ${SEARCH_MAX_MANDATORY:8}
+    max-optional-searches: ${SEARCH_MAX_OPTIONAL:2}
+    max-total-searches: ${SEARCH_MAX_TOTAL:10}
+    max-unique-candidates: ${SEARCH_MAX_UNIQUE_CANDIDATES:40}
   ai:
-    prompt-version: v1
+    prompt-version: v2
     max-tokens: 2048
     max-tool-iterations: 6
     tool-timeout-seconds: 45
@@ -133,6 +198,16 @@ resilience4j:
         sliding-window-size: 10
         failure-rate-threshold: 50
         wait-duration-in-open-state: 60s
+      preference-embedding:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 2
+      preference-rerank:
+        sliding-window-size: 8
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 1
   retry:
     instances:
       spotify:

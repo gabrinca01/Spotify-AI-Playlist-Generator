@@ -75,4 +75,59 @@ class StructuredOutputMapperTest {
 
         assertThat(intent.getMaxTracks()).isEqualTo(30);
     }
+
+    @Test
+    void mapsSchemaV2NestedIntent() throws Exception {
+        var json = objectMapper.readTree("""
+                {
+                  "schemaVersion": 2,
+                  "playlist": {
+                    "title": "Melancholic Alternative",
+                    "description": "Atmospheric alternative rock from the 90s"
+                  },
+                  "musicalIdentity": {
+                    "genres": ["alternative rock"],
+                    "artists": { "required": ["Radiohead"], "excluded": ["Nickelback"] },
+                    "releasePeriod": { "from": 1990, "to": 1999 }
+                  },
+                  "mood": { "primary": ["melancholic", "atmospheric"], "energy": "moderate" },
+                  "discovery": { "popularityPreference": "less_mainstream" },
+                  "constraints": { "maxTracksPerArtist": 3, "explicitContent": "avoid" },
+                  "sequencing": { "energyProgression": "gradually_increasing", "avoidConsecutiveSameArtist": true },
+                  "size": { "maxTracks": 25, "exact": true },
+                  "maxTracks": 25,
+                  "exactTrackCount": true
+                }
+                """);
+
+        var intent = mapper.mapToIntent(json);
+
+        assertThat(intent.getTitle()).isEqualTo("Melancholic Alternative");
+        assertThat(intent.getGenres()).containsExactly("alternative rock");
+        assertThat(intent.getRequiredArtists()).containsExactly("Radiohead");
+        assertThat(intent.getExcludedArtists()).containsExactly("Nickelback");
+        assertThat(intent.getYearRange().startYear()).isEqualTo(1990);
+        assertThat(intent.getMoods()).contains("melancholic", "atmospheric");
+        assertThat(intent.getPopularityPreference()).isEqualTo("less_mainstream");
+        assertThat(intent.getMaxTracksPerArtist()).isEqualTo(3);
+        assertThat(intent.getAvoidExplicit()).isTrue();
+        assertThat(intent.requiresExactTrackCount()).isTrue();
+        assertThat(intent.getUnsupportedCriteria()).isNotEmpty();
+    }
+
+    @Test
+    void rejectsUnknownEnergyValue() throws Exception {
+        var json = objectMapper.readTree("""
+                {
+                  "title": "Bad Energy",
+                  "genres": ["rock"],
+                  "energy": "turbo",
+                  "maxTracks": 10
+                }
+                """);
+
+        assertThatThrownBy(() -> mapper.mapToIntent(json))
+                .isInstanceOf(AiServiceException.class)
+                .hasMessageContaining("Unknown intent value");
+    }
 }

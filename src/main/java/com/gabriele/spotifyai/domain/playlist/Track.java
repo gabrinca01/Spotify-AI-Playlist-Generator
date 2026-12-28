@@ -4,8 +4,6 @@ import com.gabriele.spotifyai.domain.shared.YearRange;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.util.List;
-
 /**
  * Value object representing a track within a playlist context.
  *
@@ -21,6 +19,7 @@ public class Track {
     private final String album;
     private final int durationMs;
     private final Integer releaseYear;
+    private final Boolean explicit;
 
     /**
      * Checks whether this track matches a year range constraint.
@@ -42,5 +41,9 @@ public class Track {
      */
     public double durationMinutes() {
         return durationMs / 60_000.0;
+    }
+
+    public boolean isExplicit() {
+        return Boolean.TRUE.equals(explicit);
     }
 }

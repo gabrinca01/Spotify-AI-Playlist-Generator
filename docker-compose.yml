@@ -2,7 +2,9 @@ version: "3.9"
 
 services:
   postgres:
-    image: postgres:16-alpine
+    # pgvector build of PostgreSQL 16. Recreating the postgres_data volume is required
+    # when moving off postgres:16-alpine, and that recreation deletes local data.
+    image: pgvector/pgvector:0.8.7-pg16-bookworm
     container_name: spotify-ai-postgres
     environment:
       POSTGRES_DB: spotify_ai

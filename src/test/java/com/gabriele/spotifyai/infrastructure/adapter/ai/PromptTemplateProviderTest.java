@@ -49,4 +49,12 @@ class PromptTemplateProviderTest {
         assertThat(rendered).doesNotContain("{{candidates}}");
         assertThat(rendered).doesNotContain("{{requestedTrackCount}}");
     }
+
+    @Test
+    void loadsV2Templates() {
+        assertThat(provider.getIntentExtractionTemplate("v2")).contains("schemaVersion");
+        assertThat(provider.getToolPlanningTemplate("v2")).contains("Hard constraints are mandatory");
+        assertThat(provider.getCandidateSelectionTemplate("v2")).contains("exactTrackCount");
+        assertThat(provider.getRefinementTemplate("v2")).contains("schemaVersion");
+    }
 }

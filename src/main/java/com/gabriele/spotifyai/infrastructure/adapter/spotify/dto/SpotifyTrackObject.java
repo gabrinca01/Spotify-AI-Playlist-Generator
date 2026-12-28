@@ -15,7 +15,8 @@ public record SpotifyTrackObject(
         String name,
         @JsonProperty("duration_ms") int durationMs,
         List<SpotifyArtistObject> artists,
-        SpotifyAlbumObject album) {
+        SpotifyAlbumObject album,
+        Boolean explicit) {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record SpotifyArtistObject(String id, String name) {}

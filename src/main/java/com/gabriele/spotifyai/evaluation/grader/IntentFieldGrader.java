@@ -54,6 +54,29 @@ public final class IntentFieldGrader implements EvalGrader {
         gradeYears(fieldScores, failures, expected, actual.getYearRange());
         gradeDuration(fieldScores, failures, expected.durationMinutes(), actual.getDurationConstraint());
         gradeMaxTracks(fieldScores, failures, expected.maxTracks(), actual.getMaxTracks());
+        gradeList(fieldScores, failures, "requiredArtists", expected.requiredArtists(),
+                actual.getRequiredArtists(), expected.requireExactListOrder());
+        gradeList(fieldScores, failures, "excludedArtists", expected.excludedArtists(),
+                actual.getExcludedArtists(), expected.requireExactListOrder());
+        gradeList(fieldScores, failures, "requiredTracks", expected.requiredTracks(),
+                actual.getRequiredTracks(), expected.requireExactListOrder());
+        gradeList(fieldScores, failures, "excludedTracks", expected.excludedTracks(),
+                actual.getExcludedTracks(), expected.requireExactListOrder());
+        gradeList(fieldScores, failures, "inspirationTracks", expected.inspirationTracks(),
+                actual.getInspirationTracks(), expected.requireExactListOrder());
+        gradeBoolean(fieldScores, failures, "exactTrackCount", expected.exactTrackCount(),
+                actual.requiresExactTrackCount());
+        gradeInteger(fieldScores, failures, "minTracks", expected.minTracks(), actual.getMinTracks());
+        gradeInteger(fieldScores, failures, "maxTracksPerArtist", expected.maxTracksPerArtist(),
+                actual.getMaxTracksPerArtist());
+        gradeBoolean(fieldScores, failures, "avoidExplicit", expected.avoidExplicit(), actual.getAvoidExplicit());
+        gradeBoolean(fieldScores, failures, "clarificationNeeded", expected.clarificationNeeded(),
+                actual.isClarificationNeeded());
+        gradeString(fieldScores, failures, "popularityPreference", expected.popularityPreference(),
+                actual.getPopularityPreference(), false);
+        gradeString(fieldScores, failures, "energy", expected.energy(), actual.getEnergy(), false);
+        gradeString(fieldScores, failures, "energyProgression", expected.energyProgression(),
+                actual.getEnergyProgression(), false);
 
         if (fieldScores.isEmpty()) {
             return GradeResult.fail(graderName, "Expectation contained no gradeable fields");
@@ -154,6 +177,38 @@ public final class IntentFieldGrader implements EvalGrader {
         scores.put("durationMinutes", ok ? 1.0 : 0.0);
         if (!ok) {
             failures.add("durationMinutes: expected " + expectedMinutes + " but was " + actualMinutes);
+        }
+    }
+
+    private static void gradeBoolean(
+            Map<String, Double> scores,
+            List<String> failures,
+            String field,
+            Boolean expected,
+            Boolean actual) {
+        if (expected == null) {
+            return;
+        }
+        boolean ok = expected.equals(actual);
+        scores.put(field, ok ? 1.0 : 0.0);
+        if (!ok) {
+            failures.add(field + ": expected " + expected + " but was " + actual);
+        }
+    }
+
+    private static void gradeInteger(
+            Map<String, Double> scores,
+            List<String> failures,
+            String field,
+            Integer expected,
+            Integer actual) {
+        if (expected == null) {
+            return;
+        }
+        boolean ok = expected.equals(actual);
+        scores.put(field, ok ? 1.0 : 0.0);
+        if (!ok) {
+            failures.add(field + ": expected " + expected + " but was " + actual);
         }
     }
 

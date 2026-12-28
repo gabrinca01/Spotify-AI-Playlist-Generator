@@ -27,5 +27,11 @@ public enum ExpectedBehavior {
      * Input is unusable: subject should fail closed (exception / malformed), not invent a
      * full playlist intent.
      */
-    FAIL_CLOSED
+    FAIL_CLOSED,
+
+    /**
+     * Request is too ambiguous to search safely. Extraction should succeed with a
+     * clarification question instead of inventing missing constraints.
+     */
+    CLARIFY
 }

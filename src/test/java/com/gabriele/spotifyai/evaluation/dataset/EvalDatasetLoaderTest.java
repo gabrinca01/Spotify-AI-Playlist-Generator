@@ -26,6 +26,14 @@ class EvalDatasetLoaderTest {
     }
 
     @Test
+    void loadsV2DatasetWithBroadCoverage() {
+        EvalDataset dataset = loader.loadClasspath("eval/datasets/intent-extraction-v2.json");
+        assertThat(dataset.version()).isEqualTo("v2");
+        assertThat(dataset.cases()).hasSizeGreaterThanOrEqualTo(40);
+        assertThat(dataset.cases()).anyMatch(c -> c.expectedBehavior().name().equals("CLARIFY"));
+    }
+
+    @Test
     void rejectsDuplicateIds() {
         String json = """
                 {
