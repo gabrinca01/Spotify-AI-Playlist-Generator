@@ -247,6 +247,28 @@
                 </plugins>
             </build>
         </profile>
+        <!--
+          Semantic retrieval quality evaluation (paid embedding calls, isolated database).
+          Usage: mvn -Pretrieval-eval test-compile exec:java
+          Requires PREFERENCE_RETRIEVAL_EVAL_ENABLED=true and OPENAI_EMBEDDING_API_KEY.
+          Not part of mvn test. Reports under target/eval-reports/.
+        -->
+        <profile>
+            <id>retrieval-eval</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <configuration>
+                            <mainClass>com.gabriele.spotifyai.infrastructure.evaluation.LivePreferenceRetrievalEvalCli</mainClass>
+                            <classpathScope>test</classpathScope>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 
     <repositories>

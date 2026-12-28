@@ -1,0 +1,2439 @@
+{
+  "name": "Preference retrieval",
+  "version": "v2",
+  "description": "Larger synthetic preference memories for distance calibration. Each case is its own corpus. Calibration and validation are separate. No Spotify catalogue or real user data.",
+  "cases": [
+    {
+      "id": "paraphrase-workout",
+      "split": "calibration",
+      "category": "paraphrase",
+      "query": "Music preferences for working out.",
+      "memories": [
+        {
+          "id": "paraphrase-workout-energetic",
+          "content": "I enjoy energetic music when exercising.",
+          "grade": 3,
+          "explanation": "Grade 3: names exercise and an energetic soundtrack."
+        },
+        {
+          "id": "paraphrase-workout-gym",
+          "content": "I prefer upbeat songs at the gym.",
+          "grade": 3,
+          "explanation": "Grade 3: paraphrases a gym workout."
+        },
+        {
+          "id": "paraphrase-workout-tempo",
+          "content": "A fast tempo helps me keep moving when I train.",
+          "grade": 2,
+          "explanation": "Grade 2: training tempo, without naming a genre."
+        },
+        {
+          "id": "paraphrase-workout-run",
+          "content": "I like drum-heavy tracks for a run.",
+          "grade": 2,
+          "explanation": "Grade 2: running with a driving rhythm."
+        },
+        {
+          "id": "paraphrase-workout-lift",
+          "content": "A strong beat is useful while I lift, and the genre does not matter.",
+          "grade": 1,
+          "explanation": "Grade 1: useful for lifting, but unspecific."
+        },
+        {
+          "id": "paraphrase-workout-warmup",
+          "content": "I turn something loud on only after the warm-up, once the workout is underway.",
+          "grade": 1,
+          "explanation": "Grade 1: about the workout, with a narrow timing."
+        },
+        {
+          "id": "paraphrase-workout-party-energy",
+          "content": "I enjoy energetic music at a house party.",
+          "grade": 0,
+          "explanation": "Hard negative: energetic music, but the setting is a party rather than exercise."
+        },
+        {
+          "id": "paraphrase-workout-silence",
+          "content": "The gym is familiar, and I want silence while I exercise.",
+          "grade": 0,
+          "explanation": "Hard negative: mentions the gym and exercise, then rejects music."
+        },
+        {
+          "id": "paraphrase-workout-metaphor",
+          "content": "I like songs about running away from a problem.",
+          "grade": 0,
+          "explanation": "Hard negative: running is a metaphor, not a workout."
+        },
+        {
+          "id": "paraphrase-workout-after",
+          "content": "After sport I stretch in a quiet room with no music at all.",
+          "grade": 0,
+          "explanation": "Hard negative: the exercise is over and the preference is silence."
+        },
+        {
+          "id": "paraphrase-workout-jingles",
+          "content": "Upbeat advertising jingles annoy me even while I train.",
+          "grade": 0,
+          "explanation": "Hard negative: mentions training, but the music is unwanted."
+        },
+        {
+          "id": "paraphrase-workout-talk",
+          "content": "I like energetic conversation with friends more than any soundtrack.",
+          "grade": 0,
+          "explanation": "Hard negative: energetic, and explicitly not music."
+        },
+        {
+          "id": "paraphrase-workout-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-workout-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-workout-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-workout-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-workout-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-workout-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-workout-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-workout-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-workout-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-workout-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-workout-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-workout-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "mood-sad",
+      "split": "calibration",
+      "category": "mood",
+      "query": "Music that matches a sad and reflective mood.",
+      "memories": [
+        {
+          "id": "mood-sad-melancholy",
+          "content": "I like melancholic and atmospheric music.",
+          "grade": 3,
+          "explanation": "Grade 3: melancholic atmosphere matches a sad mood."
+        },
+        {
+          "id": "mood-sad-somber",
+          "content": "I return to somber, slow pieces when I feel low.",
+          "grade": 3,
+          "explanation": "Grade 3: somber music for a low mood."
+        },
+        {
+          "id": "mood-sad-minor",
+          "content": "Minor-key songs suit a reflective afternoon.",
+          "grade": 2,
+          "explanation": "Grade 2: reflective, without the word sad."
+        },
+        {
+          "id": "mood-sad-sparse",
+          "content": "I want something sparse and sad when I am thinking things over.",
+          "grade": 2,
+          "explanation": "Grade 2: a sad texture for thinking."
+        },
+        {
+          "id": "mood-sad-piano",
+          "content": "A single quiet piano note can match a gloomy hour.",
+          "grade": 1,
+          "explanation": "Grade 1: a gloomy hour, only partly a music preference."
+        },
+        {
+          "id": "mood-sad-ballad",
+          "content": "I sometimes replay an old ballad when the day has gone badly.",
+          "grade": 1,
+          "explanation": "Grade 1: a bad day, and only one kind of song."
+        },
+        {
+          "id": "mood-sad-cheer-away",
+          "content": "On a sad day I play cheerful songs to push the feeling away.",
+          "grade": 0,
+          "explanation": "Hard negative: mentions sadness, but the music is meant to avoid it."
+        },
+        {
+          "id": "mood-sad-book",
+          "content": "I like the word melancholy in a book, not in music.",
+          "grade": 0,
+          "explanation": "Hard negative: melancholy, and not a listening preference."
+        },
+        {
+          "id": "mood-sad-gym-low",
+          "content": "I prefer upbeat songs at the gym when I feel down.",
+          "grade": 0,
+          "explanation": "Hard negative: a low mood, redirected to workout energy."
+        },
+        {
+          "id": "mood-sad-lighting",
+          "content": "Somber lighting is nice, and the music can be anything.",
+          "grade": 0,
+          "explanation": "Hard negative: somber describes the room, not the music."
+        },
+        {
+          "id": "mood-sad-films",
+          "content": "I enjoy sad films together with bright pop songs.",
+          "grade": 0,
+          "explanation": "Hard negative: the sad part is the film, and the songs are bright."
+        },
+        {
+          "id": "mood-sad-off",
+          "content": "Slow traffic makes me reflective, so I turn the music off.",
+          "grade": 0,
+          "explanation": "Hard negative: reflective, and the choice is silence."
+        },
+        {
+          "id": "mood-sad-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "mood-sad-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "mood-sad-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "mood-sad-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "mood-sad-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "mood-sad-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "mood-sad-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "mood-sad-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "mood-sad-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "mood-sad-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "mood-sad-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "mood-sad-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "genre-jazz",
+      "split": "calibration",
+      "category": "genre",
+      "query": "Jazz I would actually want to hear.",
+      "memories": [
+        {
+          "id": "genre-jazz-combo",
+          "content": "I enjoy small-combo jazz in a quiet room.",
+          "grade": 3,
+          "explanation": "Grade 3: names jazz and a listening setting."
+        },
+        {
+          "id": "genre-jazz-saxophone",
+          "content": "A saxophone-led quartet is my favourite jazz sound.",
+          "grade": 3,
+          "explanation": "Grade 3: a jazz instrument and ensemble."
+        },
+        {
+          "id": "genre-jazz-swing",
+          "content": "I like swing rhythm when the band stays acoustic.",
+          "grade": 2,
+          "explanation": "Grade 2: swing is jazz-adjacent without the label."
+        },
+        {
+          "id": "genre-jazz-brush",
+          "content": "Brushes on a drum kit and a walking bass line suit me.",
+          "grade": 2,
+          "explanation": "Grade 2: jazz texture without naming the genre."
+        },
+        {
+          "id": "genre-jazz-late",
+          "content": "Late-night horn solos are welcome if they stay unhurried.",
+          "grade": 1,
+          "explanation": "Grade 1: a horn solo suggests jazz but does not require it."
+        },
+        {
+          "id": "genre-jazz-standards",
+          "content": "I know a few old standards and like hearing them played loosely.",
+          "grade": 1,
+          "explanation": "Grade 1: standards can be jazz, and the preference is loose."
+        },
+        {
+          "id": "genre-jazz-word",
+          "content": "I like the word jazz on a poster more than I like the music.",
+          "grade": 0,
+          "explanation": "Hard negative: uses jazz, and rejects the music."
+        },
+        {
+          "id": "genre-jazz-fusion-gym",
+          "content": "Fusion beats are fine at the gym, as long as nobody solos.",
+          "grade": 0,
+          "explanation": "Hard negative: fusion is nearby, but the use is exercise and solos are rejected."
+        },
+        {
+          "id": "genre-jazz-cafe",
+          "content": "Cafe playlists called jazz are usually too bland for me.",
+          "grade": 0,
+          "explanation": "Hard negative: names jazz and says it is unwanted."
+        },
+        {
+          "id": "genre-jazz-scat-joke",
+          "content": "Scat singing makes me laugh, so I skip those tracks.",
+          "grade": 0,
+          "explanation": "Hard negative: a jazz technique the listener avoids."
+        },
+        {
+          "id": "genre-jazz-brass-parade",
+          "content": "I like brass instruments only when a parade band plays them.",
+          "grade": 0,
+          "explanation": "Hard negative: horns, in a parade rather than jazz."
+        },
+        {
+          "id": "genre-jazz-smooth-ad",
+          "content": "Smooth background music in a shop is not something I would choose.",
+          "grade": 0,
+          "explanation": "Hard negative: sounds like smooth jazz and is rejected."
+        },
+        {
+          "id": "genre-jazz-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "genre-jazz-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "genre-jazz-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "genre-jazz-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "genre-jazz-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "genre-jazz-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "genre-jazz-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "genre-jazz-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "genre-jazz-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "genre-jazz-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "genre-jazz-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "genre-jazz-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "restriction-instrumental",
+      "split": "calibration",
+      "category": "restriction",
+      "query": "Instrumental music with no singing.",
+      "memories": [
+        {
+          "id": "restriction-instrumental-none",
+          "content": "I prefer instrumental music with no vocals at all.",
+          "grade": 3,
+          "explanation": "Grade 3: states the no-singing restriction."
+        },
+        {
+          "id": "restriction-instrumental-wordless",
+          "content": "Wordless pieces are what I actually put on.",
+          "grade": 3,
+          "explanation": "Grade 3: paraphrases music without lyrics."
+        },
+        {
+          "id": "restriction-instrumental-piano",
+          "content": "Solo piano with nobody singing is ideal.",
+          "grade": 2,
+          "explanation": "Grade 2: an instrumental form, slightly narrower."
+        },
+        {
+          "id": "restriction-instrumental-ambient",
+          "content": "Quiet ambient textures without a voice suit me.",
+          "grade": 2,
+          "explanation": "Grade 2: no voice, ambient rather than any instrumental."
+        },
+        {
+          "id": "restriction-instrumental-hum",
+          "content": "A little humming is acceptable, but I do not want lyrics.",
+          "grade": 1,
+          "explanation": "Grade 1: keeps the restriction and allows a small exception."
+        },
+        {
+          "id": "restriction-instrumental-focus",
+          "content": "If I need to concentrate, the track should not have words.",
+          "grade": 1,
+          "explanation": "Grade 1: the restriction is tied to concentration."
+        },
+        {
+          "id": "restriction-instrumental-choir-words",
+          "content": "I like choirs when the singers use real words.",
+          "grade": 0,
+          "explanation": "Hard negative: voices are wanted, which breaks the restriction."
+        },
+        {
+          "id": "restriction-instrumental-instrument",
+          "content": "I play an instrument, and I still prefer songs with lyrics.",
+          "grade": 0,
+          "explanation": "Hard negative: mentions an instrument and chooses singing."
+        },
+        {
+          "id": "restriction-instrumental-karaoke",
+          "content": "Karaoke is my favourite way to hear a melody.",
+          "grade": 0,
+          "explanation": "Hard negative: melody without wanting an instrumental recording."
+        },
+        {
+          "id": "restriction-instrumental-spoken",
+          "content": "Spoken-word tracks are fine because nobody is really singing.",
+          "grade": 0,
+          "explanation": "Hard negative: avoids singing by using speech, not instrumental music."
+        },
+        {
+          "id": "restriction-instrumental-whistle",
+          "content": "I like people whistling the tune over a band.",
+          "grade": 0,
+          "explanation": "Hard negative: a human melody, close to vocals."
+        },
+        {
+          "id": "restriction-instrumental-opera-aria",
+          "content": "An aria is acceptable when the orchestra is louder than the singer.",
+          "grade": 0,
+          "explanation": "Hard negative: still wants a singer."
+        },
+        {
+          "id": "restriction-instrumental-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "restriction-instrumental-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "restriction-instrumental-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "restriction-instrumental-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "restriction-instrumental-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "restriction-instrumental-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "restriction-instrumental-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "restriction-instrumental-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "restriction-instrumental-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "restriction-instrumental-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "restriction-instrumental-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "restriction-instrumental-fair",
+          "content": "I enjoy carousel music at a fairground.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a fairground, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-evening",
+      "split": "calibration",
+      "category": "ambiguous",
+      "query": "Something for this evening.",
+      "memories": [
+        {
+          "id": "ambiguous-evening-home",
+          "content": "I like a calm soundtrack for a quiet evening at home.",
+          "grade": 3,
+          "explanation": "Grade 3: directly an evening at home."
+        },
+        {
+          "id": "ambiguous-evening-soft",
+          "content": "I prefer soft music once the evening starts.",
+          "grade": 3,
+          "explanation": "Grade 3: paraphrases the start of the evening."
+        },
+        {
+          "id": "ambiguous-evening-wind",
+          "content": "I enjoy winding down with slow songs after dinner.",
+          "grade": 2,
+          "explanation": "Grade 2: one plausible evening, the wind-down."
+        },
+        {
+          "id": "ambiguous-evening-later",
+          "content": "A low-key set suits the later part of the day.",
+          "grade": 2,
+          "explanation": "Grade 2: later day, not explicitly evening."
+        },
+        {
+          "id": "ambiguous-evening-live",
+          "content": "Weekend-night live music is fine if it stays gentle.",
+          "grade": 1,
+          "explanation": "Grade 1: a night out is only one reading of evening."
+        },
+        {
+          "id": "ambiguous-evening-radio",
+          "content": "Evening radio is fine when it stays gentle.",
+          "grade": 1,
+          "explanation": "Grade 1: evening, and only a mild preference."
+        },
+        {
+          "id": "ambiguous-evening-gown",
+          "content": "I like songs about evening gowns and ballrooms.",
+          "grade": 0,
+          "explanation": "Hard negative: evening is a costume, not a listening time."
+        },
+        {
+          "id": "ambiguous-evening-asleep",
+          "content": "I am usually asleep in the evening and listen in the morning.",
+          "grade": 0,
+          "explanation": "Hard negative: mentions evening and moves listening to the morning."
+        },
+        {
+          "id": "ambiguous-evening-news",
+          "content": "The evening news matters more to me than any music.",
+          "grade": 0,
+          "explanation": "Hard negative: evening, and not music."
+        },
+        {
+          "id": "ambiguous-evening-club-hard",
+          "content": "Only a packed club counts as a real evening.",
+          "grade": 0,
+          "explanation": "Hard negative: a narrow nightlife rule, not a music preference for the evening."
+        },
+        {
+          "id": "ambiguous-evening-sunset-photo",
+          "content": "I like photographing the sunset with no headphones on.",
+          "grade": 0,
+          "explanation": "Hard negative: evening light, and silence."
+        },
+        {
+          "id": "ambiguous-evening-dinner-talk",
+          "content": "Dinner conversation should not compete with a stereo.",
+          "grade": 0,
+          "explanation": "Hard negative: an evening meal that rejects music."
+        },
+        {
+          "id": "ambiguous-evening-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-evening-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-evening-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-evening-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-evening-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-evening-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-evening-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-evening-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-evening-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-evening-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-evening-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-evening-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "unrelated-travel",
+      "split": "calibration",
+      "category": "unrelated",
+      "query": "Help me plan a train trip through Italy.",
+      "memories": [
+        {
+          "id": "unrelated-travel-road-songs",
+          "content": "I like songs about the open road.",
+          "grade": 0,
+          "explanation": "Hard negative: travel is a lyric theme, and the query asks for trip planning."
+        },
+        {
+          "id": "unrelated-travel-train-beat",
+          "content": "The rhythm of a train makes a good backbeat.",
+          "grade": 0,
+          "explanation": "Hard negative: a train is a musical image, not a journey to plan."
+        },
+        {
+          "id": "unrelated-travel-italy-aria",
+          "content": "Italian is beautiful when someone sings it.",
+          "grade": 0,
+          "explanation": "Hard negative: Italy appears as sung language, not as a destination."
+        },
+        {
+          "id": "unrelated-travel-map",
+          "content": "I like album covers that look like old maps.",
+          "grade": 0,
+          "explanation": "Hard negative: maps are artwork, not travel plans."
+        },
+        {
+          "id": "unrelated-travel-station",
+          "content": "Buskers in a station are pleasant for a minute.",
+          "grade": 0,
+          "explanation": "Hard negative: a station is a place to hear music, not a trip."
+        },
+        {
+          "id": "unrelated-travel-window",
+          "content": "Songs for looking out of a window stay with me.",
+          "grade": 0,
+          "explanation": "Hard negative: a journey mood without any plan to travel."
+        },
+        {
+          "id": "unrelated-travel-suitcase",
+          "content": "I pack headphones before I pack anything else.",
+          "grade": 0,
+          "explanation": "Hard negative: packing is for listening, not for planning a route."
+        },
+        {
+          "id": "unrelated-travel-guide",
+          "content": "A guidebook voiceover ruins an otherwise good record.",
+          "grade": 0,
+          "explanation": "Hard negative: a guidebook is rejected, and the subject is a record."
+        },
+        {
+          "id": "unrelated-travel-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-fair",
+          "content": "I enjoy carousel music at a fairground.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a fairground, which does not answer the query."
+        },
+        {
+          "id": "unrelated-travel-rain",
+          "content": "I like field recordings of rain with no melody.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about rain recordings, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "unrelated-food",
+      "split": "calibration",
+      "category": "unrelated",
+      "query": "What should I cook for a weeknight dinner?",
+      "memories": [
+        {
+          "id": "unrelated-food-dinner-music",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Hard negative: dinner is a listening setting, not a recipe."
+        },
+        {
+          "id": "unrelated-food-kitchen",
+          "content": "I like upbeat songs while I wash dishes.",
+          "grade": 0,
+          "explanation": "Hard negative: the kitchen is background music, not cooking advice."
+        },
+        {
+          "id": "unrelated-food-spice",
+          "content": "Spicy song titles amuse me.",
+          "grade": 0,
+          "explanation": "Hard negative: spice is a joke about titles."
+        },
+        {
+          "id": "unrelated-food-recipe-lyric",
+          "content": "I like folk songs that mention bread and soup.",
+          "grade": 0,
+          "explanation": "Hard negative: food is in the lyric, and the preference is the song."
+        },
+        {
+          "id": "unrelated-food-chef",
+          "content": "A singing chef on television is not music I keep.",
+          "grade": 0,
+          "explanation": "Hard negative: cooking appears as a show, and the music is rejected."
+        },
+        {
+          "id": "unrelated-food-market",
+          "content": "Street-market buskers are more fun than the food stalls.",
+          "grade": 0,
+          "explanation": "Hard negative: a market is preferred for the music."
+        },
+        {
+          "id": "unrelated-food-wine",
+          "content": "A wine-bar playlist can stay on if it is quiet.",
+          "grade": 0,
+          "explanation": "Hard negative: wine is a venue for listening."
+        },
+        {
+          "id": "unrelated-food-breakfast",
+          "content": "Breakfast radio matters more to me than dinner plans.",
+          "grade": 0,
+          "explanation": "Hard negative: a meal time, and the preference is radio."
+        },
+        {
+          "id": "unrelated-food-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-fair",
+          "content": "I enjoy carousel music at a fairground.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a fairground, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-rain",
+          "content": "I like field recordings of rain with no melody.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about rain recordings, which does not answer the query."
+        },
+        {
+          "id": "unrelated-food-metal",
+          "content": "I want the heaviest guitars I can find.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about heavy guitars, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "unrelated-language",
+      "split": "calibration",
+      "category": "unrelated",
+      "query": "How should I practice speaking a new language?",
+      "memories": [
+        {
+          "id": "unrelated-language-foreign",
+          "content": "I like hearing a language I do not speak inside a song.",
+          "grade": 0,
+          "explanation": "Hard negative: a language is a vocal colour, not a study plan."
+        },
+        {
+          "id": "unrelated-language-lyrics",
+          "content": "I read translations of lyrics and never try to speak them.",
+          "grade": 0,
+          "explanation": "Hard negative: language study is explicitly avoided."
+        },
+        {
+          "id": "unrelated-language-accent",
+          "content": "An accent in a vocal performance is interesting as music.",
+          "grade": 0,
+          "explanation": "Hard negative: accent is a musical detail."
+        },
+        {
+          "id": "unrelated-language-class",
+          "content": "Language-class songs from childhood are nostalgic.",
+          "grade": 0,
+          "explanation": "Hard negative: a class is a memory of songs, not practice advice."
+        },
+        {
+          "id": "unrelated-language-duolingo",
+          "content": "App notification sounds annoy me, even the musical ones.",
+          "grade": 0,
+          "explanation": "Hard negative: a study app is rejected as sound."
+        },
+        {
+          "id": "unrelated-language-poem",
+          "content": "I would rather hear a poem set to music than speak it.",
+          "grade": 0,
+          "explanation": "Hard negative: speech is turned back into music."
+        },
+        {
+          "id": "unrelated-language-chorus",
+          "content": "Repeating a foreign chorus is enough vocabulary for me.",
+          "grade": 0,
+          "explanation": "Hard negative: vocabulary only as a sung hook."
+        },
+        {
+          "id": "unrelated-language-tutor",
+          "content": "A tutor humming scales is not a lesson I want.",
+          "grade": 0,
+          "explanation": "Hard negative: a tutor appears, and the preference is against the lesson."
+        },
+        {
+          "id": "unrelated-language-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-fair",
+          "content": "I enjoy carousel music at a fairground.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a fairground, which does not answer the query."
+        },
+        {
+          "id": "unrelated-language-rain",
+          "content": "I like field recordings of rain with no melody.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about rain recordings, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "paraphrase-study",
+      "split": "validation",
+      "category": "paraphrase",
+      "query": "What should play while I concentrate on studying?",
+      "memories": [
+        {
+          "id": "paraphrase-study-instrumental",
+          "content": "I prefer instrumental music when studying.",
+          "grade": 3,
+          "explanation": "Grade 3: names studying and a low-distraction texture."
+        },
+        {
+          "id": "paraphrase-study-ambient",
+          "content": "I focus best with quiet ambient pieces in the background.",
+          "grade": 3,
+          "explanation": "Grade 3: quiet background music for focus."
+        },
+        {
+          "id": "paraphrase-study-steady",
+          "content": "Steady, repetitive electronic patterns help me work.",
+          "grade": 2,
+          "explanation": "Grade 2: a work texture, without saying study."
+        },
+        {
+          "id": "paraphrase-study-library",
+          "content": "The library mood I want is soft and wordless.",
+          "grade": 2,
+          "explanation": "Grade 2: a study-like place and no words."
+        },
+        {
+          "id": "paraphrase-study-lofi",
+          "content": "A quiet loop is enough while I read notes.",
+          "grade": 1,
+          "explanation": "Grade 1: reading notes is close to studying, and the music is vague."
+        },
+        {
+          "id": "paraphrase-study-exam",
+          "content": "Before an exam I keep the volume very low.",
+          "grade": 1,
+          "explanation": "Grade 1: an exam is related, and the preference is only volume."
+        },
+        {
+          "id": "paraphrase-study-revise-loud",
+          "content": "I want loud sing-along songs when I am supposed to be revising.",
+          "grade": 0,
+          "explanation": "Hard negative: revision is named, and the music fights it."
+        },
+        {
+          "id": "paraphrase-study-lyrics",
+          "content": "Detailed story songs are what I follow instead of a textbook.",
+          "grade": 0,
+          "explanation": "Hard negative: narrative lyrics replace studying."
+        },
+        {
+          "id": "paraphrase-study-lecture",
+          "content": "I like the sound of a lecture more than any album.",
+          "grade": 0,
+          "explanation": "Hard negative: study-adjacent speech, not music for studying."
+        },
+        {
+          "id": "paraphrase-study-cafe-chat",
+          "content": "Cafe chatter helps me feel busy, so I skip the music.",
+          "grade": 0,
+          "explanation": "Hard negative: a study cafe, and music is skipped."
+        },
+        {
+          "id": "paraphrase-study-gym-focus",
+          "content": "I concentrate on the beat at the gym, not on a page.",
+          "grade": 0,
+          "explanation": "Hard negative: concentration is physical, not studying."
+        },
+        {
+          "id": "paraphrase-study-all-nighter",
+          "content": "An all-nighter needs silence, not a playlist.",
+          "grade": 0,
+          "explanation": "Hard negative: late study, and the choice is silence."
+        },
+        {
+          "id": "paraphrase-study-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-study-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-study-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-study-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-study-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-study-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-study-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-study-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-study-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-study-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-study-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "paraphrase-study-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "mood-bright",
+      "split": "validation",
+      "category": "mood",
+      "query": "Something bright and optimistic.",
+      "memories": [
+        {
+          "id": "mood-bright-cheerful",
+          "content": "I enjoy cheerful, optimistic songs.",
+          "grade": 3,
+          "explanation": "Grade 3: uses the same mood."
+        },
+        {
+          "id": "mood-bright-sunny",
+          "content": "I like sunny, major-key songs on a good day.",
+          "grade": 3,
+          "explanation": "Grade 3: a bright day and a major key."
+        },
+        {
+          "id": "mood-bright-bounce",
+          "content": "Bouncy melodies match a hopeful mood.",
+          "grade": 2,
+          "explanation": "Grade 2: hopeful, without the word optimistic."
+        },
+        {
+          "id": "mood-bright-whistle",
+          "content": "I like tunes I can whistle when things are going well.",
+          "grade": 2,
+          "explanation": "Grade 2: a good mood and a light tune."
+        },
+        {
+          "id": "mood-bright-morning",
+          "content": "A bright chorus is welcome with morning light.",
+          "grade": 1,
+          "explanation": "Grade 1: brightness is the light as much as the song."
+        },
+        {
+          "id": "mood-bright-friends",
+          "content": "Upbeat songs are nice when friends are already cheerful.",
+          "grade": 1,
+          "explanation": "Grade 1: the cheer is social, and the songs only accompany it."
+        },
+        {
+          "id": "mood-bright-sad-bright",
+          "content": "I call a song bright when it is actually heartbroken.",
+          "grade": 0,
+          "explanation": "Hard negative: uses bright and means the opposite mood."
+        },
+        {
+          "id": "mood-bright-neon",
+          "content": "Neon lights and harsh synths feel optimistic to other people, not to me.",
+          "grade": 0,
+          "explanation": "Hard negative: optimistic is rejected."
+        },
+        {
+          "id": "mood-bright-smile",
+          "content": "I like album titles about smiling and I skip the cheerful ones.",
+          "grade": 0,
+          "explanation": "Hard negative: the cheerful music is avoided."
+        },
+        {
+          "id": "mood-bright-weather",
+          "content": "Sunny weather matters, and the stereo can stay off.",
+          "grade": 0,
+          "explanation": "Hard negative: bright weather, not music."
+        },
+        {
+          "id": "mood-bright-satire",
+          "content": "Optimistic advertising jingles are the sound I mute.",
+          "grade": 0,
+          "explanation": "Hard negative: optimistic music that is unwanted."
+        },
+        {
+          "id": "mood-bright-minor-hope",
+          "content": "A hopeful speech over a minor-key dirge is enough.",
+          "grade": 0,
+          "explanation": "Hard negative: hope is spoken, and the music is a dirge."
+        },
+        {
+          "id": "mood-bright-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "mood-bright-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "mood-bright-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "mood-bright-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "mood-bright-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "mood-bright-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "mood-bright-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "mood-bright-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "mood-bright-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "mood-bright-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "mood-bright-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "mood-bright-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "genre-electronic",
+      "split": "validation",
+      "category": "genre",
+      "query": "What electronic music do I like?",
+      "memories": [
+        {
+          "id": "genre-electronic-work",
+          "content": "I listen to electronic music when working.",
+          "grade": 3,
+          "explanation": "Grade 3: names electronic music."
+        },
+        {
+          "id": "genre-electronic-synth",
+          "content": "I like synthesizer-heavy instrumentals at night.",
+          "grade": 3,
+          "explanation": "Grade 3: synthesizers are electronic."
+        },
+        {
+          "id": "genre-electronic-pulse",
+          "content": "A steady electronic pulse is the part I notice.",
+          "grade": 2,
+          "explanation": "Grade 2: an electronic pulse, less specific."
+        },
+        {
+          "id": "genre-electronic-drum-machine",
+          "content": "Drum-machine patterns interest me more than a live kit.",
+          "grade": 2,
+          "explanation": "Grade 2: a drum machine implies electronic production."
+        },
+        {
+          "id": "genre-electronic-night-drive",
+          "content": "Night-drive instrumentals with glossy synths are pleasant.",
+          "grade": 1,
+          "explanation": "Grade 1: synths, and the setting is as important as the genre."
+        },
+        {
+          "id": "genre-electronic-remix",
+          "content": "A remix can be interesting when the drums are programmed.",
+          "grade": 1,
+          "explanation": "Grade 1: programmed drums are only part of electronic music."
+        },
+        {
+          "id": "genre-electronic-unplugged",
+          "content": "I like electronic artists only in their unplugged sessions.",
+          "grade": 0,
+          "explanation": "Hard negative: names electronic artists and prefers the acoustic version."
+        },
+        {
+          "id": "genre-electronic-alarm",
+          "content": "Electronic beeps from appliances are not music.",
+          "grade": 0,
+          "explanation": "Hard negative: electronic sound that is rejected as music."
+        },
+        {
+          "id": "genre-electronic-guitar-pedal",
+          "content": "One guitar pedal is enough electronics for me.",
+          "grade": 0,
+          "explanation": "Hard negative: electronics as a guitar effect, not the genre."
+        },
+        {
+          "id": "genre-electronic-club-any",
+          "content": "Any club track is fine, electronic or not.",
+          "grade": 0,
+          "explanation": "Hard negative: the club matters more than the electronic genre."
+        },
+        {
+          "id": "genre-electronic-video",
+          "content": "Video-game menus can beep, and I do not collect that music.",
+          "grade": 0,
+          "explanation": "Hard negative: electronic timbre the listener does not want."
+        },
+        {
+          "id": "genre-electronic-acoustic-night",
+          "content": "At night I want acoustic guitars, not synthesizers.",
+          "grade": 0,
+          "explanation": "Hard negative: night listening that rejects synthesizers."
+        },
+        {
+          "id": "genre-electronic-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "genre-electronic-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "genre-electronic-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "genre-electronic-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "genre-electronic-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "genre-electronic-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "genre-electronic-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "genre-electronic-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "genre-electronic-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "genre-electronic-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "genre-electronic-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "genre-electronic-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "restriction-acoustic",
+      "split": "validation",
+      "category": "restriction",
+      "query": "Quiet acoustic songs without a heavy beat.",
+      "memories": [
+        {
+          "id": "restriction-acoustic-quiet",
+          "content": "I prefer quiet acoustic songs without a drum kit.",
+          "grade": 3,
+          "explanation": "Grade 3: states quiet acoustic and no heavy beat."
+        },
+        {
+          "id": "restriction-acoustic-unplugged",
+          "content": "Unplugged songs at a low volume are what I choose.",
+          "grade": 3,
+          "explanation": "Grade 3: paraphrases unplugged and quiet."
+        },
+        {
+          "id": "restriction-acoustic-guitar",
+          "content": "A single acoustic guitar is enough.",
+          "grade": 2,
+          "explanation": "Grade 2: acoustic, and the quiet part is implied."
+        },
+        {
+          "id": "restriction-acoustic-voice",
+          "content": "Soft voice and guitar, with no backbeat, suits me.",
+          "grade": 2,
+          "explanation": "Grade 2: no backbeat, slightly more specific."
+        },
+        {
+          "id": "restriction-acoustic-porch",
+          "content": "Porch songs are nice if nobody adds a kick drum.",
+          "grade": 1,
+          "explanation": "Grade 1: acoustic setting, defined by what to avoid."
+        },
+        {
+          "id": "restriction-acoustic-finger",
+          "content": "Fingerstyle pieces are welcome late in the day.",
+          "grade": 1,
+          "explanation": "Grade 1: a quiet technique, not the whole restriction."
+        },
+        {
+          "id": "restriction-acoustic-loud-acoustic",
+          "content": "Acoustic guitars should be loud and strummed hard.",
+          "grade": 0,
+          "explanation": "Hard negative: acoustic, and the opposite of quiet."
+        },
+        {
+          "id": "restriction-acoustic-beat-box",
+          "content": "I like an acoustic song only when a heavy beat comes in.",
+          "grade": 0,
+          "explanation": "Hard negative: waits for the beat the query excludes."
+        },
+        {
+          "id": "restriction-acoustic-electronic-soft",
+          "content": "Soft electronic pads are my idea of quiet.",
+          "grade": 0,
+          "explanation": "Hard negative: quiet, but not acoustic."
+        },
+        {
+          "id": "restriction-acoustic-campfire-shout",
+          "content": "Campfire songs are better when everyone shouts.",
+          "grade": 0,
+          "explanation": "Hard negative: an acoustic scene that rejects quiet."
+        },
+        {
+          "id": "restriction-acoustic-metronome",
+          "content": "A heavy foot tap is the beat I want under a folk song.",
+          "grade": 0,
+          "explanation": "Hard negative: folk, plus the heavy pulse."
+        },
+        {
+          "id": "restriction-acoustic-silent-guitar",
+          "content": "I own an acoustic guitar and I prefer not to hear one recorded.",
+          "grade": 0,
+          "explanation": "Hard negative: acoustic equipment, not the listening preference."
+        },
+        {
+          "id": "restriction-acoustic-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "restriction-acoustic-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "restriction-acoustic-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "restriction-acoustic-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "restriction-acoustic-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "restriction-acoustic-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "restriction-acoustic-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "restriction-acoustic-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "restriction-acoustic-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "restriction-acoustic-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "restriction-acoustic-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "restriction-acoustic-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-drive",
+      "split": "validation",
+      "category": "ambiguous",
+      "query": "Music for a long drive.",
+      "memories": [
+        {
+          "id": "ambiguous-drive-familiar",
+          "content": "I like familiar songs for a long drive.",
+          "grade": 3,
+          "explanation": "Grade 3: names a long drive."
+        },
+        {
+          "id": "ambiguous-drive-sing",
+          "content": "I like upbeat songs I can sing on a road trip.",
+          "grade": 3,
+          "explanation": "Grade 3: paraphrases a road trip."
+        },
+        {
+          "id": "ambiguous-drive-highway",
+          "content": "A steady mid-tempo mix keeps me company on the highway.",
+          "grade": 2,
+          "explanation": "Grade 2: highway company, tempo unspecified beyond steady."
+        },
+        {
+          "id": "ambiguous-drive-volume",
+          "content": "I prefer music without sudden volume jumps while I drive.",
+          "grade": 2,
+          "explanation": "Grade 2: a driving constraint, not a style."
+        },
+        {
+          "id": "ambiguous-drive-windows",
+          "content": "Windows-down songs in summer are enough, whatever the genre.",
+          "grade": 1,
+          "explanation": "Grade 1: a drive-like mood, genre left open."
+        },
+        {
+          "id": "ambiguous-drive-passenger",
+          "content": "If there is a passenger, sing-along songs are better than instrumentals.",
+          "grade": 1,
+          "explanation": "Grade 1: only one kind of drive."
+        },
+        {
+          "id": "ambiguous-drive-away",
+          "content": "I like songs about driving someone away.",
+          "grade": 0,
+          "explanation": "Hard negative: driving is a figure of speech."
+        },
+        {
+          "id": "ambiguous-drive-engine",
+          "content": "I enjoy the sound of the engine more than any song.",
+          "grade": 0,
+          "explanation": "Hard negative: a car, and not music."
+        },
+        {
+          "id": "ambiguous-drive-traffic",
+          "content": "Traffic reports are useful, and music distracts me while I drive.",
+          "grade": 0,
+          "explanation": "Hard negative: driving is named and music is rejected."
+        },
+        {
+          "id": "ambiguous-drive-parked",
+          "content": "I listen in a parked car and I dislike actually driving.",
+          "grade": 0,
+          "explanation": "Hard negative: the car is a room, not a trip."
+        },
+        {
+          "id": "ambiguous-drive-short",
+          "content": "Songs for a two-minute errand are different from a long drive, and I only do errands.",
+          "grade": 0,
+          "explanation": "Hard negative: contrasts the long drive and chooses the other one."
+        },
+        {
+          "id": "ambiguous-drive-map-app",
+          "content": "The navigation voice should be the only sound on the road.",
+          "grade": 0,
+          "explanation": "Hard negative: a road, and speech instead of music."
+        },
+        {
+          "id": "ambiguous-drive-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-drive-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-drive-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-drive-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-drive-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-drive-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-drive-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-drive-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-drive-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-drive-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-drive-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "ambiguous-drive-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "unrelated-career",
+      "split": "validation",
+      "category": "unrelated",
+      "query": "How can I prepare for a professional development review?",
+      "memories": [
+        {
+          "id": "unrelated-career-office",
+          "content": "I like quiet music at my desk between tasks.",
+          "grade": 0,
+          "explanation": "Hard negative: work is a listening setting, not a review plan."
+        },
+        {
+          "id": "unrelated-career-boss",
+          "content": "Songs about quitting a job are cathartic.",
+          "grade": 0,
+          "explanation": "Hard negative: a job is a lyric, not professional development."
+        },
+        {
+          "id": "unrelated-career-meeting",
+          "content": "I mute music before a meeting.",
+          "grade": 0,
+          "explanation": "Hard negative: a meeting causes silence, not preparation advice."
+        },
+        {
+          "id": "unrelated-career-promotion",
+          "content": "A victory fanfare is funny after good news at work.",
+          "grade": 0,
+          "explanation": "Hard negative: work news is an occasion for a joke soundtrack."
+        },
+        {
+          "id": "unrelated-career-resume",
+          "content": "Resume-writing playlists are still just playlists to me.",
+          "grade": 0,
+          "explanation": "Hard negative: names the task and reduces it to listening."
+        },
+        {
+          "id": "unrelated-career-mentor",
+          "content": "A mentor who hums is distracting.",
+          "grade": 0,
+          "explanation": "Hard negative: a mentor appears only as unwanted sound."
+        },
+        {
+          "id": "unrelated-career-skill",
+          "content": "I practise an instrument, not a workplace skill.",
+          "grade": 0,
+          "explanation": "Hard negative: practice is musical."
+        },
+        {
+          "id": "unrelated-career-feedback",
+          "content": "Feedback squeal from an amplifier is the only feedback I mean.",
+          "grade": 0,
+          "explanation": "Hard negative: feedback is an audio term."
+        },
+        {
+          "id": "unrelated-career-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-fair",
+          "content": "I enjoy carousel music at a fairground.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a fairground, which does not answer the query."
+        },
+        {
+          "id": "unrelated-career-rain",
+          "content": "I like field recordings of rain with no melody.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about rain recordings, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "unrelated-cooking",
+      "split": "validation",
+      "category": "unrelated",
+      "query": "I need a recipe for baking bread.",
+      "memories": [
+        {
+          "id": "unrelated-cooking-bread-song",
+          "content": "I like folk songs that mention bread.",
+          "grade": 0,
+          "explanation": "Hard negative: bread is a lyric, not a recipe."
+        },
+        {
+          "id": "unrelated-cooking-kitchen-radio",
+          "content": "Kitchen radio is pleasant while water boils.",
+          "grade": 0,
+          "explanation": "Hard negative: the kitchen is for listening."
+        },
+        {
+          "id": "unrelated-cooking-oven",
+          "content": "An oven timer beep is a sound I mute.",
+          "grade": 0,
+          "explanation": "Hard negative: baking equipment as noise."
+        },
+        {
+          "id": "unrelated-cooking-yeast",
+          "content": "Song titles about rising dough do not interest me.",
+          "grade": 0,
+          "explanation": "Hard negative: baking language in titles, and it is rejected."
+        },
+        {
+          "id": "unrelated-cooking-bakery",
+          "content": "A bakery that plays jazz is a place I stay for the music.",
+          "grade": 0,
+          "explanation": "Hard negative: a bakery is a venue."
+        },
+        {
+          "id": "unrelated-cooking-crumb",
+          "content": "Crumbs on a record sleeve annoy me more than baking does.",
+          "grade": 0,
+          "explanation": "Hard negative: crumbs threaten the music, not a recipe."
+        },
+        {
+          "id": "unrelated-cooking-share",
+          "content": "I share playlists, not recipes.",
+          "grade": 0,
+          "explanation": "Hard negative: explicitly prefers playlists to recipes."
+        },
+        {
+          "id": "unrelated-cooking-morning-loaf",
+          "content": "The smell of toast goes well with a quiet record.",
+          "grade": 0,
+          "explanation": "Hard negative: toast is atmosphere for a record."
+        },
+        {
+          "id": "unrelated-cooking-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-fair",
+          "content": "I enjoy carousel music at a fairground.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a fairground, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-rain",
+          "content": "I like field recordings of rain with no melody.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about rain recordings, which does not answer the query."
+        },
+        {
+          "id": "unrelated-cooking-metal",
+          "content": "I want the heaviest guitars I can find.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about heavy guitars, which does not answer the query."
+        }
+      ]
+    },
+    {
+      "id": "unrelated-garden",
+      "split": "validation",
+      "category": "unrelated",
+      "query": "Which plants should I put on a shady balcony?",
+      "memories": [
+        {
+          "id": "unrelated-garden-garden-song",
+          "content": "I like songs that mention gardens and rain.",
+          "grade": 0,
+          "explanation": "Hard negative: a garden is a lyric image."
+        },
+        {
+          "id": "unrelated-garden-balcony",
+          "content": "A balcony is a good place for quiet speakers.",
+          "grade": 0,
+          "explanation": "Hard negative: the balcony is for speakers, not plants."
+        },
+        {
+          "id": "unrelated-garden-shade",
+          "content": "Shady-afternoon jazz is a mood, not a planting plan.",
+          "grade": 0,
+          "explanation": "Hard negative: shade describes the music."
+        },
+        {
+          "id": "unrelated-garden-leaves",
+          "content": "The sound of leaves is nice under a soft record.",
+          "grade": 0,
+          "explanation": "Hard negative: leaves are a texture under music."
+        },
+        {
+          "id": "unrelated-garden-flower",
+          "content": "Flower names in song titles are pretty and that is all.",
+          "grade": 0,
+          "explanation": "Hard negative: flowers stay inside titles."
+        },
+        {
+          "id": "unrelated-garden-soil",
+          "content": "I do not want gardening advice sung at me.",
+          "grade": 0,
+          "explanation": "Hard negative: gardening advice is rejected as a lyric."
+        },
+        {
+          "id": "unrelated-garden-bee",
+          "content": "Songs about bees are sweeter than actual bees.",
+          "grade": 0,
+          "explanation": "Hard negative: nature is preferred as a song."
+        },
+        {
+          "id": "unrelated-garden-pot",
+          "content": "I collect flower-pot album art and I do not keep plants.",
+          "grade": 0,
+          "explanation": "Hard negative: plants are only artwork."
+        },
+        {
+          "id": "unrelated-garden-reading",
+          "content": "I like quiet piano while reading a novel.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about reading, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-dinner",
+          "content": "I enjoy soft music during a long dinner with friends.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a long dinner, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-party",
+          "content": "I want loud sing-along songs at a party.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a party, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-commute",
+          "content": "I like familiar pop songs for the morning commute.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about the morning commute, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-club",
+          "content": "I enjoy club tracks late at night.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a nightclub, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-chamber",
+          "content": "I prefer small chamber ensembles on a Sunday afternoon.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about chamber music, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-folk",
+          "content": "I enjoy traditional folk songs from a small town.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about folk songs, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-opera",
+          "content": "I prefer full opera productions in a theatre.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about opera, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-lullaby",
+          "content": "I like hushed lullabies in a nursery.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about lullabies, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-tea",
+          "content": "I enjoy delicate acoustic songs with afternoon tea.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about afternoon tea, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-remembrance",
+          "content": "I prefer solemn music for quiet remembrance.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about remembrance, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-industrial",
+          "content": "I like harsh industrial noise in a warehouse.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about industrial noise, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-parade",
+          "content": "I enjoy brass-band marches at a street parade.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a street parade, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-choir",
+          "content": "I like large choral hymns in a stone church.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about choral hymns, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-fair",
+          "content": "I enjoy carousel music at a fairground.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about a fairground, which does not answer the query."
+        },
+        {
+          "id": "unrelated-garden-rain",
+          "content": "I like field recordings of rain with no melody.",
+          "grade": 0,
+          "explanation": "Grade 0: this is a music preference about rain recordings, which does not answer the query."
+        }
+      ]
+    }
+  ]
+}
