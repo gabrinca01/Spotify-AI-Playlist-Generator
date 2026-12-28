@@ -142,6 +142,7 @@ See [docs/TESTING.md](docs/TESTING.md) for the full strategy.
 | [Contributing](CONTRIBUTING.md) | Development guidelines |
 | [Deployment](docs/DEPLOYMENT.md) | Deployment guide |
 | [Testing console](docs/frontend/TESTING-CONSOLE.md) | Personal frontend for manual evaluation |
+| [External catalog search proposal](docs/playlist-generation/EXTERNAL-CATALOG-SEARCH-PROPOSAL.md) | Draft option: discover on Discogs/MusicBrainz, write playlists on Spotify |
 
 ## License
 
