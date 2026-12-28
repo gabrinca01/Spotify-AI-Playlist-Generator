@@ -31,6 +31,7 @@ public class SpotifyTrackMapper {
                 .album(album)
                 .durationMs(spotifyTrack.durationMs())
                 .releaseYear(releaseYear)
+                .explicit(spotifyTrack.explicit())
                 .build();
     }
 

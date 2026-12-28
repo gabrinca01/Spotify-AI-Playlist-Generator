@@ -76,7 +76,8 @@ class SpotifyTrackSearcherTest {
                 List.of(
                         new SpotifyTrackObject.SpotifyArtistObject("queen-id", "Queen"),
                         new SpotifyTrackObject.SpotifyArtistObject("bowie-id", "David Bowie")),
-                null);
+                null,
+                false);
 
         assertThat(searcher.trackCreditsMatchArtist("Queen", underPressure)).isTrue();
         assertThat(searcher.trackCreditsMatchArtist("David Bowie", underPressure)).isTrue();
