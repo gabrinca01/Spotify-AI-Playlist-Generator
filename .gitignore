@@ -8,5 +8,7 @@ target/
 .env
 .env.local
 *.env
+frontend/node_modules/
+frontend/dist/
 .DS_Store
 Thumbs.db

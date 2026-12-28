@@ -125,6 +125,9 @@ State-changing requests (POST, PUT, PATCH, DELETE, including `/api/**` and `/log
 # Standard CI suite (deterministic; no real Spotify/AI; Docker only for Testcontainers ITs)
 mvn clean test
 
+# Personal testing console
+cd frontend && npm test
+
 # Single class
 mvn test -Dtest=AddTracksToPlaylistToolTest
 

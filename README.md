@@ -81,6 +81,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full documentation.
 - Docker & Docker Compose
 - Spotify Developer App ([dashboard](https://developer.spotify.com/dashboard))
 - OpenAI API key
+- Node.js 20+ (only if you build or test the personal testing console)
 
 ### Setup
 
@@ -92,9 +93,14 @@ cp .env.example .env
 # Start PostgreSQL
 docker compose up postgres -d
 
+# Optional: build the testing console into Spring static resources
+cd frontend && npm install && npm run build && cd ..
+
 # Run application
 mvn spring-boot:run
 ```
+
+Then open http://127.0.0.1:8080 and sign in with Spotify. See [docs/frontend/TESTING-CONSOLE.md](docs/frontend/TESTING-CONSOLE.md).
 
 ### API Documentation
 
@@ -135,6 +141,7 @@ See [docs/TESTING.md](docs/TESTING.md) for the full strategy.
 | [Testing](docs/TESTING.md) | Testing strategy and conventions |
 | [Contributing](CONTRIBUTING.md) | Development guidelines |
 | [Deployment](docs/DEPLOYMENT.md) | Deployment guide |
+| [Testing console](docs/frontend/TESTING-CONSOLE.md) | Personal frontend for manual evaluation |
 
 ## License
 

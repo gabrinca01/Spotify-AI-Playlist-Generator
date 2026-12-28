@@ -49,6 +49,7 @@ public class SecurityConfig {
     private static final String[] PUBLIC_ENDPOINTS = {
             "/",
             "/index.html",
+            "/assets/**",
             "/favicon.ico",
             "/error",
             "/actuator/health/**",
