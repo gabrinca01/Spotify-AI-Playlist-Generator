@@ -5,14 +5,19 @@ import com.gabriele.spotifyai.shared.exception.PreferenceEmbeddingException;
 import java.util.Arrays;
 
 /**
- * A fixed-length embedding of one confirmed preference.
+ * An embedding of one confirmed preference.
  *
  * <p>This is an application value, not a domain entity. The domain stores the sentence
  * the user wrote. The numbers are a derived index and can be rebuilt from that sentence.
- * Callers outside this class see a copy of the array, so a later mutation cannot change
- * a vector that has already been accepted.
+ * Different models may use different lengths. The length that was declared has to be
+ * the length that arrived: nothing is truncated or padded. Callers outside this class
+ * see a copy of the array, so a later mutation cannot change a vector that has already
+ * been accepted.
  */
 public final class EmbeddingVector {
+
+    /** Matches {@code preference_memory_embeddings.embedding_model}. */
+    public static final int MAX_MODEL_LENGTH = 64;
 
     private final String model;
     private final float[] values;
@@ -23,17 +28,21 @@ public final class EmbeddingVector {
     }
 
     /**
-     * Accepts a provider result only when it matches the configured model shape.
+     * Accepts a provider result only when the numbers match the declared shape.
      *
      * @param model               provider model id that produced the numbers
      * @param values              raw provider output; copied, never stored as-is
-     * @param expectedDimensions  length required by the vector column
+     * @param expectedDimensions  length the caller expects; must equal {@code values.length}
      * @return a validated vector
      */
     public static EmbeddingVector of(String model, float[] values, int expectedDimensions) {
-        if (model == null || model.isBlank()) {
+        if (model == null || model.isBlank() || !model.equals(model.trim()) || model.length() > MAX_MODEL_LENGTH) {
             throw PreferenceEmbeddingException.permanent(
-                    "INVALID_RESPONSE", "Embedding model id is missing");
+                    "INVALID_RESPONSE", "Embedding model id is missing or longer than " + MAX_MODEL_LENGTH);
+        }
+        if (expectedDimensions < 1) {
+            throw PreferenceEmbeddingException.permanent(
+                    "INVALID_RESPONSE", "Embedding dimensions must be positive");
         }
         if (values == null || values.length == 0) {
             throw PreferenceEmbeddingException.permanent(

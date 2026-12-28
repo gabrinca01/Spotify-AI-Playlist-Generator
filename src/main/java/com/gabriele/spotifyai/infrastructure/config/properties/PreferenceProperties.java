@@ -23,8 +23,15 @@ public class PreferenceProperties {
     @Setter
     public static class Embedding {
         private boolean enabled = false;
+        /** {@code openai} or {@code ollama}. Chat stays on Groq either way. */
+        private String provider = "openai";
         private String model = "text-embedding-3-small";
         private int dimensions = 1536;
+        /** Used when {@code provider} is {@code ollama}. */
+        private String baseUrl = "http://localhost:11434";
+        private Duration timeout = Duration.ofSeconds(30);
+        /** Bounded retries for transient provider failures. */
+        private int maxAttempts = 2;
     }
 
     @Getter

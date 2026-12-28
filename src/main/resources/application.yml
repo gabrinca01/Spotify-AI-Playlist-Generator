@@ -64,8 +64,9 @@ spring:
         options:
           model: ${OPENAI_MODEL:openai/gpt-oss-20b}
           temperature: 0.2
-      # Embeddings are a separate provider. enabled=false keeps this bean from
-      # inheriting the Groq key above. Turn both flags on only with an OpenAI key.
+      # Embeddings are a separate provider from Groq chat. enabled=false keeps this
+      # bean from inheriting the Groq key above. Indexing or retrieval turns it on
+      # only when app.preferences.embedding.provider is openai. Ollama does not.
       embedding:
         enabled: ${PREFERENCE_INDEXING_ENABLED:false}
         base-url: https://api.openai.com
@@ -129,8 +130,12 @@ app:
   preferences:
     embedding:
       enabled: ${PREFERENCE_INDEXING_ENABLED:false}
-      model: text-embedding-3-small
-      dimensions: 1536
+      provider: ${PREFERENCE_EMBEDDING_PROVIDER:openai}
+      model: ${PREFERENCE_EMBEDDING_MODEL:text-embedding-3-small}
+      dimensions: ${PREFERENCE_EMBEDDING_DIMENSIONS:1536}
+      base-url: ${PREFERENCE_EMBEDDING_BASE_URL:http://localhost:11434}
+      timeout: ${PREFERENCE_EMBEDDING_TIMEOUT:30s}
+      max-attempts: ${PREFERENCE_EMBEDDING_MAX_ATTEMPTS:2}
     indexing:
       enabled: ${PREFERENCE_INDEXING_ENABLED:false}
       schedule-delay: 30s
@@ -163,6 +168,11 @@ resilience4j:
         sliding-window-size: 10
         failure-rate-threshold: 50
         wait-duration-in-open-state: 60s
+      preference-embedding:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 2
   retry:
     instances:
       spotify:

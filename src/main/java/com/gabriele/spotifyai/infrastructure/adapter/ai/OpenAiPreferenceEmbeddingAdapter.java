@@ -9,7 +9,7 @@ import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.embedding.EmbeddingRequest;
 import org.springframework.ai.embedding.EmbeddingResponse;
 import org.springframework.ai.openai.OpenAiEmbeddingOptions;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
@@ -20,8 +20,9 @@ import java.util.List;
 
 /**
  * OpenAI embedding adapter. Chat stays on Groq; this bean exists only when preference
- * indexing is enabled, and it uses the embedding API key configured on
- * {@code spring.ai.openai.embedding}.
+ * indexing or retrieval has turned the embedding client on. It uses the embedding
+ * API key configured on {@code spring.ai.openai.embedding}. The indexing worker
+ * stays off unless its own flag is set.
  *
  * <p>Spring AI's {@code embed(String)} builds a request with empty options and then
  * merges them with the model's defaults. This adapter sends the model and the dimension
@@ -31,7 +32,7 @@ import java.util.List;
 @Slf4j
 @Component
 @Profile("!test")
-@ConditionalOnProperty(prefix = "app.preferences.embedding", name = "enabled", havingValue = "true")
+@ConditionalOnExpression("${app.preferences.embedding.enabled:false} and '${app.preferences.embedding.provider:openai}' == 'openai'")
 public class OpenAiPreferenceEmbeddingAdapter implements PreferenceEmbeddingPort {
 
     private final EmbeddingModel embeddingModel;

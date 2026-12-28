@@ -225,17 +225,33 @@ class PreferencePersistenceIntegrationTest extends AbstractPersistenceIntegratio
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT vector_dims(embedding) FROM preference_memory_embeddings WHERE memory_id = ?",
                 Integer.class, original.getId().value().value())).isEqualTo(1536);
+        jdbcTemplate.update("""
+                INSERT INTO preference_memory_embeddings
+                    (memory_id, user_id, embedding_model, dimensions, embedding, content_hash, indexed_at)
+                VALUES (?, ?, 'bge-m3', 1024, ?, ?, now())
+                """, bobs.getId().value().value(), bob.value().value(),
+                vectorLiteral(1024), "b".repeat(64));
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT vector_dims(embedding) FROM preference_memory_embeddings WHERE memory_id = ?",
+                Integer.class, bobs.getId().value().value())).isEqualTo(1024);
         jdbcTemplate.update("DELETE FROM preference_memories WHERE id = ?", original.getId().value().value());
         assertThat(jdbcTemplate.queryForObject(
                 "SELECT count(*) FROM preference_memory_embeddings WHERE memory_id = ?",
                 Integer.class, original.getId().value().value())).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT vector_dims(embedding) FROM preference_memory_embeddings WHERE memory_id = ?",
+                Integer.class, bobs.getId().value().value())).isEqualTo(1024);
+        PreferenceMemory mismatched = PreferenceMemory.confirmedFromOnboarding(alice, "A different sentence");
+        memoryAdapter.insertAll(List.of(mismatched));
+        jdbcTemplate.execute("SAVEPOINT mismatched_dimensions");
         assertThatThrownBy(() -> jdbcTemplate.update("""
                 INSERT INTO preference_memory_embeddings
                     (memory_id, user_id, embedding_model, dimensions, embedding, content_hash, indexed_at)
-                VALUES (?, ?, 'text-embedding-3-small', 3, ?, ?, now())
-                """, bobs.getId().value().value(), bob.value().value(),
-                vectorLiteral(3), "b".repeat(64)))
+                VALUES (?, ?, 'text-embedding-3-small', 1536, ?, ?, now())
+                """, mismatched.getId().value().value(), alice.value().value(),
+                vectorLiteral(3), "c".repeat(64)))
                 .isInstanceOf(DataIntegrityViolationException.class);
+        jdbcTemplate.execute("ROLLBACK TO SAVEPOINT mismatched_dimensions");
     }
 
     private static org.postgresql.util.PGobject vectorLiteral(int dimensions) throws java.sql.SQLException {
