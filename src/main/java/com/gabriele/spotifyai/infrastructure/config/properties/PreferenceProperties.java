@@ -7,9 +7,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.time.Duration;
 
 /**
- * Preference embedding and indexing settings. Disabled unless
- * {@code PREFERENCE_INDEXING_ENABLED} is true, so a missing OpenAI key does not
- * affect Groq chat.
+ * Preference embedding, indexing and retrieval settings. All three stay off
+ * unless their own flag is set, so a missing OpenAI key does not affect Groq chat.
+ * Retrieval does not start the indexing worker.
+ *
+ * <p>Experimental Milestone 5 abstention thresholds are never defaulted here.
+ * They must be set explicitly when selecting {@code embedding-reranker-abstention-v1}.
  */
 @Getter
 @Setter
@@ -18,6 +21,8 @@ public class PreferenceProperties {
 
     private Embedding embedding = new Embedding();
     private Indexing indexing = new Indexing();
+    private Retrieval retrieval = new Retrieval();
+    private Rerank rerank = new Rerank();
 
     @Getter
     @Setter
@@ -47,5 +52,83 @@ public class PreferenceProperties {
         private Duration processingLease = Duration.ofMinutes(2);
         private Duration initialRetryDelay = Duration.ofSeconds(30);
         private Duration maxRetryDelay = Duration.ofMinutes(10);
+    }
+
+    @Getter
+    @Setter
+    public static class Retrieval {
+        /** Semantic search. Independent of {@link Indexing#workerEnabled}. */
+        private boolean enabled = false;
+        /**
+         * Stable strategy id. Default {@code embedding-only-v1}. Experimental
+         * {@code embedding-reranker-abstention-v1} requires rerank.enabled and
+         * explicit abstention thresholds. Milestone 5 numbers are not defaults.
+         */
+        private String strategy = "embedding-only-v1";
+        /** Hard ceiling for one retrieve() call across embed, search and optional rerank. */
+        private Duration overallTimeout = Duration.ofSeconds(20);
+        /**
+         * {@code NONE} (default) or {@code EMBEDDING_ONLY}. The latter is only valid
+         * for the experimental strategy and must be selected explicitly.
+         */
+        private String fallbackPolicy = "NONE";
+        /**
+         * Inclusive cosine-distance cutoff for embedding-only-v1. Blank disables it.
+         * Specific to the embedding model. Leave unset until a held-out report is reviewed.
+         */
+        private String maxCosineDistance;
+        /**
+         * Experimental joint abstention distance ceiling. Blank means unset.
+         * Required when strategy is embedding-reranker-abstention-v1.
+         */
+        private String maxDistanceForAbstention;
+        /**
+         * Experimental minimum cross-encoder score. Blank means unset.
+         * Required when strategy is embedding-reranker-abstention-v1.
+         */
+        private String minRerankScore;
+
+        public Double parsedMaxCosineDistance() {
+            return parseOptionalFinite(maxCosineDistance);
+        }
+
+        public Double parsedMaxDistanceForAbstention() {
+            return parseOptionalFinite(maxDistanceForAbstention);
+        }
+
+        public Double parsedMinRerankScore() {
+            return parseOptionalFinite(minRerankScore);
+        }
+
+        private static Double parseOptionalFinite(String raw) {
+            if (raw == null || raw.isBlank()) {
+                return null;
+            }
+            try {
+                double value = Double.parseDouble(raw.trim());
+                return Double.isFinite(value) ? value : Double.NaN;
+            } catch (NumberFormatException ex) {
+                return Double.NaN;
+            }
+        }
+    }
+
+    /**
+     * Local cross-encoder. Off by default. Required only when the experimental
+     * retrieval strategy is selected. Never enabled solely because Milestone 5
+     * reported strong synthetic results.
+     */
+    @Getter
+    @Setter
+    public static class Rerank {
+        private boolean enabled = false;
+        /** llama.cpp {@code llama-server --reranking}. Not the Ollama embedding port. */
+        private String baseUrl = "http://127.0.0.1:11435";
+        private String model = "bge-reranker-v2-m3";
+        private String quantization = "unspecified";
+        private int batchSize = 8;
+        private Duration timeout = Duration.ofSeconds(60);
+        private int candidateLimit = 24;
+        private int maxAttempts = 2;
     }
 }

@@ -53,6 +53,29 @@ class UserPreferencesControllerIntegrationTest {
         mockMvc.perform(delete(PREFERENCES).with(csrf())).andExpect(status().isUnauthorized());
         mockMvc.perform(post(PREFERENCES + "/memories/" + java.util.UUID.randomUUID() + "/reindex").with(csrf()))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(post(PREFERENCES + "/memories/search").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"query\":\"energetic music\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("shouldRefuseSearchWhenRetrievalIsDisabled")
+    void shouldRefuseSearchWhenRetrievalIsDisabled() throws Exception {
+        var alice = newUser();
+
+        mockMvc.perform(post(PREFERENCES + "/memories/search")
+                        .with(csrf())
+                        .with(alice.login())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"query\":\"energetic music\"}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.errorCode").value("RETRIEVAL_UNAVAILABLE"));
+        mockMvc.perform(post(PREFERENCES + "/memories/search")
+                        .with(alice.login())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"query\":\"energetic music\"}"))
+                .andExpect(status().isForbidden());
     }
 
     @Test

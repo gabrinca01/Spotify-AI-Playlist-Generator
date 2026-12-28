@@ -2,6 +2,7 @@ package com.gabriele.spotifyai.infrastructure.web.exception;
 
 import com.gabriele.spotifyai.shared.exception.ConflictException;
 import com.gabriele.spotifyai.shared.exception.IndexingUnavailableException;
+import com.gabriele.spotifyai.shared.exception.RetrievalUnavailableException;
 import com.gabriele.spotifyai.shared.exception.AiServiceException;
 import com.gabriele.spotifyai.shared.exception.BusinessException;
 import com.gabriele.spotifyai.shared.exception.ErrorResponse;
@@ -94,6 +95,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IndexingUnavailableException.class)
     public ResponseEntity<ErrorResponse> handleIndexingUnavailable(IndexingUnavailableException ex) {
         log.warn("Preference indexing unavailable");
+        return buildResponse(HttpStatus.SERVICE_UNAVAILABLE, ex);
+    }
+
+    @ExceptionHandler(RetrievalUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleRetrievalUnavailable(RetrievalUnavailableException ex) {
+        log.warn("Preference retrieval unavailable");
         return buildResponse(HttpStatus.SERVICE_UNAVAILABLE, ex);
     }
 

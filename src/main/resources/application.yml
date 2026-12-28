@@ -145,6 +145,29 @@ app:
       processing-lease: 2m
       initial-retry-delay: 30s
       max-retry-delay: 10m
+    retrieval:
+      enabled: ${PREFERENCE_RETRIEVAL_ENABLED:false}
+      # Safe production default. Experimental abstention is opt-in and not auto-enabled.
+      strategy: ${PREFERENCE_RETRIEVAL_STRATEGY:embedding-only-v1}
+      overall-timeout: ${PREFERENCE_RETRIEVAL_OVERALL_TIMEOUT:20s}
+      # NONE (default) or EMBEDDING_ONLY (experimental strategy only).
+      fallback-policy: ${PREFERENCE_RETRIEVAL_FALLBACK_POLICY:NONE}
+      # Blank disables the cutoff and keeps the nearest memories. 0 to 2, inclusive.
+      # Specific to the embedding model. Recalibrate when the model changes.
+      # Do not set this from the calibration split alone.
+      max-cosine-distance: ${PREFERENCE_RETRIEVAL_MAX_COSINE_DISTANCE:}
+      # Experimental joint abstention. Blank on purpose — Milestone 5 values are not defaults.
+      max-distance-for-abstention: ${PREFERENCE_RETRIEVAL_MAX_DISTANCE_FOR_ABSTENTION:}
+      min-rerank-score: ${PREFERENCE_RETRIEVAL_MIN_RERANK_SCORE:}
+    rerank:
+      enabled: ${PREFERENCE_RERANK_ENABLED:false}
+      base-url: ${PREFERENCE_RERANK_BASE_URL:http://127.0.0.1:11435}
+      model: ${PREFERENCE_RERANK_MODEL:bge-reranker-v2-m3}
+      quantization: ${PREFERENCE_RERANK_QUANTIZATION:unspecified}
+      batch-size: ${PREFERENCE_RERANK_BATCH_SIZE:8}
+      timeout: ${PREFERENCE_RERANK_TIMEOUT:60s}
+      candidate-limit: ${PREFERENCE_RERANK_CANDIDATE_LIMIT:24}
+      max-attempts: ${PREFERENCE_RERANK_MAX_ATTEMPTS:2}
   ai:
     prompt-version: v1
     max-tokens: 2048
@@ -175,6 +198,11 @@ resilience4j:
         failure-rate-threshold: 50
         wait-duration-in-open-state: 30s
         permitted-number-of-calls-in-half-open-state: 2
+      preference-rerank:
+        sliding-window-size: 8
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 1
   retry:
     instances:
       spotify:

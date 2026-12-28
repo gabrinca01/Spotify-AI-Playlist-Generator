@@ -3,11 +3,14 @@ package com.gabriele.spotifyai.infrastructure.web.controller;
 import com.gabriele.spotifyai.application.port.in.ManagePreferenceSuggestionsUseCase;
 import com.gabriele.spotifyai.application.port.in.ManagePreferencesUseCase;
 import com.gabriele.spotifyai.application.port.in.ReindexPreferenceMemoryUseCase;
+import com.gabriele.spotifyai.application.port.in.SearchPreferenceMemoriesUseCase;
 import com.gabriele.spotifyai.application.port.in.SubmitPreferenceFeedbackUseCase;
 import com.gabriele.spotifyai.domain.preference.PreferenceMemoryId;
 import com.gabriele.spotifyai.infrastructure.web.dto.request.SavePreferenceProfileRequest;
+import com.gabriele.spotifyai.infrastructure.web.dto.request.SearchPreferenceMemoriesRequest;
 import com.gabriele.spotifyai.infrastructure.web.dto.request.SubmitPreferenceFeedbackRequest;
 import com.gabriele.spotifyai.infrastructure.web.dto.response.PreferenceFeedbackResponse;
+import com.gabriele.spotifyai.infrastructure.web.dto.response.PreferenceMemorySearchResponse;
 import com.gabriele.spotifyai.infrastructure.web.dto.response.PreferenceSuggestionResponse;
 import com.gabriele.spotifyai.infrastructure.web.dto.response.UserPreferencesResponse;
 import com.gabriele.spotifyai.infrastructure.web.mapper.PreferenceWebMapper;
@@ -45,6 +48,7 @@ public class UserPreferencesController {
     private final SubmitPreferenceFeedbackUseCase submitPreferenceFeedbackUseCase;
     private final ManagePreferenceSuggestionsUseCase managePreferenceSuggestionsUseCase;
     private final ReindexPreferenceMemoryUseCase reindexPreferenceMemoryUseCase;
+    private final SearchPreferenceMemoriesUseCase searchPreferenceMemoriesUseCase;
     private final PreferenceWebMapper preferenceWebMapper;
 
     @Operation(summary = "Get my preferences",
@@ -142,6 +146,20 @@ public class UserPreferencesController {
     public ResponseEntity<Void> reindex(@PathVariable String id) {
         reindexPreferenceMemoryUseCase.request(parseId(id));
         return ResponseEntity.accepted().build();
+    }
+
+    @Operation(summary = "Search my confirmed preference memories",
+            description = "Embeds the query transiently and returns the closest confirmed, indexed memories as data. Does not create a memory or call the playlist planner.")
+    @ApiResponse(responseCode = "200", description = "Ranked memories, possibly empty")
+    @ApiResponse(responseCode = "400", description = "Invalid query or limit")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
+    @ApiResponse(responseCode = "403", description = "Missing or invalid CSRF token")
+    @ApiResponse(responseCode = "503", description = "Preference retrieval is not enabled")
+    @PostMapping("/memories/search")
+    public ResponseEntity<PreferenceMemorySearchResponse> search(
+            @Valid @RequestBody SearchPreferenceMemoriesRequest request) {
+        var matches = searchPreferenceMemoriesUseCase.search(request.query(), request.limit());
+        return ResponseEntity.ok(preferenceWebMapper.toSearchResponse(matches));
     }
 
     private static PreferenceMemoryId parseId(String id) {

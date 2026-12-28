@@ -1,12 +1,17 @@
 package com.gabriele.spotifyai.infrastructure.monitoring;
 
+import com.gabriele.spotifyai.application.dto.result.PreferenceRetrievalStatus;
 import com.gabriele.spotifyai.application.port.out.AiSelectionObservabilityPort;
 import com.gabriele.spotifyai.application.port.out.PreferenceFeedbackMetricsPort;
 import com.gabriele.spotifyai.application.port.out.PreferenceIndexingMetricsPort;
+import com.gabriele.spotifyai.application.port.out.PreferenceRetrievalMetricsPort;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import org.springframework.stereotype.Component;
+
+import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Centralized application metrics registry.
@@ -33,7 +38,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class ApplicationMetrics implements AiSelectionObservabilityPort, PreferenceFeedbackMetricsPort,
-        PreferenceIndexingMetricsPort {
+        PreferenceIndexingMetricsPort, PreferenceRetrievalMetricsPort {
 
     private final Counter playlistGenerationSuccess;
     private final Counter playlistGenerationFailure;
@@ -244,6 +249,113 @@ public class ApplicationMetrics implements AiSelectionObservabilityPort, Prefere
         Timer.builder("ai.selection.duration")
                 .description("AI candidate selection duration")
                 .register(registry)
-                .record(nanos, java.util.concurrent.TimeUnit.NANOSECONDS);
+                .record(nanos, TimeUnit.NANOSECONDS);
+    }
+
+    @Override
+    public void recordRetrieval(String strategyId, PreferenceRetrievalStatus status, Duration total) {
+        String strategy = sanitizeStrategy(strategyId);
+        String outcome = status == null ? "unknown" : status.name();
+        Counter.builder("preference.retrieval.total")
+                .description("Preference retrieval outcomes")
+                .tag("strategy", strategy)
+                .tag("status", outcome)
+                .register(registry)
+                .increment();
+        if (total != null) {
+            Timer.builder("preference.retrieval.duration")
+                    .description("Preference retrieval end-to-end duration")
+                    .tag("strategy", strategy)
+                    .register(registry)
+                    .record(total.toNanos(), TimeUnit.NANOSECONDS);
+        }
+    }
+
+    @Override
+    public void recordEmbedding(Duration duration, boolean success) {
+        Counter.builder("preference.embedding.total")
+                .description("Preference embedding requests")
+                .tag("status", success ? "success" : "failure")
+                .register(registry)
+                .increment();
+        if (duration != null) {
+            Timer.builder("preference.embedding.duration")
+                    .description("Preference embedding duration")
+                    .register(registry)
+                    .record(duration.toNanos(), TimeUnit.NANOSECONDS);
+        }
+    }
+
+    @Override
+    public void recordVectorSearch(Duration duration, boolean success) {
+        Counter.builder("preference.vector_search.total")
+                .description("Preference vector search requests")
+                .tag("status", success ? "success" : "failure")
+                .register(registry)
+                .increment();
+        if (duration != null) {
+            Timer.builder("preference.vector_search.duration")
+                    .description("Preference vector search duration")
+                    .register(registry)
+                    .record(duration.toNanos(), TimeUnit.NANOSECONDS);
+        }
+    }
+
+    @Override
+    public void recordRerank(Duration duration, boolean success, int candidateCount) {
+        Counter.builder("preference.rerank.total")
+                .description("Preference rerank requests")
+                .tag("status", success ? "success" : "failure")
+                .register(registry)
+                .increment();
+        if (duration != null) {
+            Timer.builder("preference.rerank.duration")
+                    .description("Preference rerank duration")
+                    .register(registry)
+                    .record(duration.toNanos(), TimeUnit.NANOSECONDS);
+        }
+        if (candidateCount >= 0) {
+            Counter.builder("preference.rerank.candidates")
+                    .description("Preference rerank candidate count")
+                    .register(registry)
+                    .increment(candidateCount);
+        }
+    }
+
+    @Override
+    public void recordFallback(String strategyId) {
+        Counter.builder("preference.retrieval.fallback")
+                .description("Preference retrieval embedding-only fallback uses")
+                .tag("strategy", sanitizeStrategy(strategyId))
+                .register(registry)
+                .increment();
+    }
+
+    @Override
+    public void recordTimeout(String stage) {
+        String bounded = stage == null || stage.isBlank() || "none".equals(stage) ? "unknown" : stage;
+        if (!bounded.equals("embedding")
+                && !bounded.equals("rerank")
+                && !bounded.equals("overall")
+                && !bounded.equals("vector_search")
+                && !bounded.equals("unknown")) {
+            bounded = "unknown";
+        }
+        Counter.builder("preference.retrieval.timeouts")
+                .description("Preference retrieval timeouts by stage")
+                .tag("stage", bounded)
+                .register(registry)
+                .increment();
+    }
+
+    private static String sanitizeStrategy(String strategyId) {
+        if (strategyId == null || strategyId.isBlank()) {
+            return "unknown";
+        }
+        String value = strategyId.trim();
+        if (value.equals("embedding-only-v1") || value.equals("embedding-reranker-abstention-v1")) {
+            return value;
+        }
+        return "other";
     }
 }

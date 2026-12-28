@@ -3,6 +3,7 @@ package com.gabriele.spotifyai.infrastructure.web.mapper;
 import com.gabriele.spotifyai.application.dto.command.SavePreferenceProfileCommand;
 import com.gabriele.spotifyai.application.dto.command.SubmitPreferenceFeedbackCommand;
 import com.gabriele.spotifyai.application.dto.result.PreferenceFeedbackResult;
+import com.gabriele.spotifyai.application.dto.result.PreferenceMemoryMatch;
 import com.gabriele.spotifyai.application.dto.result.UserPreferencesResult;
 import com.gabriele.spotifyai.domain.preference.PreferenceMemory;
 import com.gabriele.spotifyai.domain.preference.StructuredPreferences;
@@ -10,9 +11,12 @@ import com.gabriele.spotifyai.domain.preference.UserPreferenceProfile;
 import com.gabriele.spotifyai.infrastructure.web.dto.request.SavePreferenceProfileRequest;
 import com.gabriele.spotifyai.infrastructure.web.dto.request.SubmitPreferenceFeedbackRequest;
 import com.gabriele.spotifyai.infrastructure.web.dto.response.PreferenceFeedbackResponse;
+import com.gabriele.spotifyai.infrastructure.web.dto.response.PreferenceMemorySearchResponse;
 import com.gabriele.spotifyai.infrastructure.web.dto.response.PreferenceSuggestionResponse;
 import com.gabriele.spotifyai.infrastructure.web.dto.response.UserPreferencesResponse;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 /**
  * Maps preference API DTOs to application commands and results to responses.
@@ -26,6 +30,19 @@ public class PreferenceWebMapper {
      */
     public SubmitPreferenceFeedbackCommand toFeedbackCommand(SubmitPreferenceFeedbackRequest request) {
         return new SubmitPreferenceFeedbackCommand(request.satisfied(), request.rememberThis());
+    }
+
+    /**
+     * Copies id, text, origin and distance. The query and the vector are omitted.
+     */
+    public PreferenceMemorySearchResponse toSearchResponse(List<PreferenceMemoryMatch> matches) {
+        return new PreferenceMemorySearchResponse(matches.stream()
+                .map(match -> new PreferenceMemorySearchResponse.Result(
+                        match.memoryId().value().toString(),
+                        match.content(),
+                        match.origin().name(),
+                        match.cosineDistance()))
+                .toList());
     }
 
     public PreferenceFeedbackResponse toFeedbackResponse(PreferenceFeedbackResult result) {

@@ -28,6 +28,8 @@ app:
       enabled: false
     indexing:
       enabled: false
+    retrieval:
+      enabled: false
   cors:
     allowed-origins:
       - http://127.0.0.1:3000
