@@ -85,7 +85,9 @@ public class PreferenceWebMapper {
                 memory.getContent(),
                 memory.getOrigin().name(),
                 memory.getConfirmationStatus().name(),
-                memory.getCreatedAt());
+                memory.getIndexingStatus().name(),
+                memory.getCreatedAt(),
+                memory.getUpdatedAt());
     }
 
     private static String nameOrNull(Enum<?> value) {

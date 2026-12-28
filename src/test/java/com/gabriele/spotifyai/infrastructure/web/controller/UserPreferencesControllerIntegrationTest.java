@@ -21,6 +21,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -50,6 +51,37 @@ class UserPreferencesControllerIntegrationTest {
         mockMvc.perform(put(PROFILE).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(delete(PREFERENCES).with(csrf())).andExpect(status().isUnauthorized());
+        mockMvc.perform(post(PREFERENCES + "/memories/" + java.util.UUID.randomUUID() + "/reindex").with(csrf()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("shouldRefuseReindexWhenTheWorkerIsDisabled")
+    void shouldRefuseReindexWhenTheWorkerIsDisabled() throws Exception {
+        var alice = newUser();
+
+        mockMvc.perform(post(PREFERENCES + "/memories/" + java.util.UUID.randomUUID() + "/reindex")
+                        .with(csrf())
+                        .with(alice.login()))
+                .andExpect(status().isNotFound());
+        String saved = mockMvc.perform(put(PREFERENCES + "/profile")
+                        .with(csrf())
+                        .with(alice.login())
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"preferredGenres": ["jazz"], "freeTextPreferences": ["I enjoy atmospheric music."]}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String memoryId = com.jayway.jsonpath.JsonPath.read(saved, "$.memories[0].id");
+        mockMvc.perform(post(PREFERENCES + "/memories/" + memoryId + "/reindex")
+                        .with(csrf())
+                        .with(alice.login()))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.errorCode").value("INDEXING_UNAVAILABLE"));
+        mockMvc.perform(post(PREFERENCES + "/memories/" + java.util.UUID.randomUUID() + "/reindex")
+                        .with(alice.login()))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -72,6 +104,8 @@ class UserPreferencesControllerIntegrationTest {
                 .andExpect(jsonPath("$.memories", hasSize(1)))
                 .andExpect(jsonPath("$.memories[0].origin").value("ONBOARDING"))
                 .andExpect(jsonPath("$.memories[0].confirmationStatus").value("CONFIRMED"))
+                .andExpect(jsonPath("$.memories[0].indexingStatus").value("PENDING"))
+                .andExpect(jsonPath("$.memories[0].updatedAt").exists())
                 .andExpect(jsonPath("$.pendingSuggestionCount").value(0));
     }
 

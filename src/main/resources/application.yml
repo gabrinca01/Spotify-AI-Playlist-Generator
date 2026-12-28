@@ -138,11 +138,13 @@ app:
       max-attempts: ${PREFERENCE_EMBEDDING_MAX_ATTEMPTS:2}
     indexing:
       enabled: ${PREFERENCE_INDEXING_ENABLED:false}
+      worker-enabled: ${PREFERENCE_INDEXING_WORKER_ENABLED:false}
       schedule-delay: 30s
-      max-attempts: 5
+      max-attempts: 3
       batch-size: 10
       processing-lease: 2m
-      retry-backoff: 1m
+      initial-retry-delay: 30s
+      max-retry-delay: 10m
   ai:
     prompt-version: v1
     max-tokens: 2048

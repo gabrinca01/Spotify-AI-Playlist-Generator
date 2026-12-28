@@ -2,6 +2,7 @@ package com.gabriele.spotifyai.infrastructure.web.controller;
 
 import com.gabriele.spotifyai.application.port.in.ManagePreferenceSuggestionsUseCase;
 import com.gabriele.spotifyai.application.port.in.ManagePreferencesUseCase;
+import com.gabriele.spotifyai.application.port.in.ReindexPreferenceMemoryUseCase;
 import com.gabriele.spotifyai.application.port.in.SubmitPreferenceFeedbackUseCase;
 import com.gabriele.spotifyai.domain.preference.PreferenceMemoryId;
 import com.gabriele.spotifyai.infrastructure.web.dto.request.SavePreferenceProfileRequest;
@@ -43,6 +44,7 @@ public class UserPreferencesController {
     private final ManagePreferencesUseCase managePreferencesUseCase;
     private final SubmitPreferenceFeedbackUseCase submitPreferenceFeedbackUseCase;
     private final ManagePreferenceSuggestionsUseCase managePreferenceSuggestionsUseCase;
+    private final ReindexPreferenceMemoryUseCase reindexPreferenceMemoryUseCase;
     private final PreferenceWebMapper preferenceWebMapper;
 
     @Operation(summary = "Get my preferences",
@@ -125,6 +127,21 @@ public class UserPreferencesController {
     public ResponseEntity<Void> rejectSuggestion(@PathVariable String id) {
         managePreferenceSuggestionsUseCase.reject(parseId(id));
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Queue a confirmed preference for reindexing",
+            description = "Marks the memory pending for the background worker. Does not generate an embedding.")
+    @ApiResponse(responseCode = "202", description = "Queued, or the memory was already pending")
+    @ApiResponse(responseCode = "400", description = "Invalid id")
+    @ApiResponse(responseCode = "401", description = "Not authenticated")
+    @ApiResponse(responseCode = "403", description = "Missing or invalid CSRF token")
+    @ApiResponse(responseCode = "404", description = "No such preference for the authenticated user")
+    @ApiResponse(responseCode = "409", description = "Not confirmed, or indexing is already in progress")
+    @ApiResponse(responseCode = "503", description = "Indexing worker is not enabled")
+    @PostMapping("/memories/{id}/reindex")
+    public ResponseEntity<Void> reindex(@PathVariable String id) {
+        reindexPreferenceMemoryUseCase.request(parseId(id));
+        return ResponseEntity.accepted().build();
     }
 
     private static PreferenceMemoryId parseId(String id) {

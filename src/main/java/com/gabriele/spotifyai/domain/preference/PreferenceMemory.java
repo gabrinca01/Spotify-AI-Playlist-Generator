@@ -148,6 +148,81 @@ public class PreferenceMemory {
     }
 
     /**
+     * Claims a confirmed memory that is waiting to be indexed.
+     * An already confirmed memory in any other indexing state is refused.
+     *
+     * @return a processing copy of this memory
+     */
+    public PreferenceMemory claimForIndexing() {
+        if (confirmationStatus != ConfirmationStatus.CONFIRMED) {
+            throw new IllegalStateException("Only a confirmed memory can be indexed");
+        }
+        if (indexingStatus != IndexingStatus.PENDING) {
+            throw new IllegalStateException("Only a pending memory can be claimed for indexing");
+        }
+        Instant now = Instant.now();
+        return new PreferenceMemory(id, userId, content, origin, confirmationStatus,
+                IndexingStatus.PROCESSING, createdAt, now, confirmedAt);
+    }
+
+    /**
+     * Records that the claimed memory now has a stored embedding.
+     *
+     * @return an indexed copy of this memory
+     */
+    public PreferenceMemory markIndexed() {
+        if (indexingStatus != IndexingStatus.PROCESSING) {
+            throw new IllegalStateException("Only a processing memory can be marked indexed");
+        }
+        Instant now = Instant.now();
+        return new PreferenceMemory(id, userId, content, origin, confirmationStatus,
+                IndexingStatus.INDEXED, createdAt, now, confirmedAt);
+    }
+
+    /**
+     * Queues another indexing cycle for a confirmed memory.
+     *
+     * <p>An already pending memory is returned unchanged. A memory currently being
+     * processed is refused, so a manual request cannot interrupt the worker.
+     * {@link IndexingStatus#INDEXED} and {@link IndexingStatus#FAILED} become
+     * {@link IndexingStatus#PENDING}. The repository resets {@code indexing_attempts}:
+     * that counter is the current cycle's budget, not a permanent history.
+     *
+     * @return this memory when already pending, otherwise a pending copy
+     */
+    public PreferenceMemory requestReindex() {
+        if (confirmationStatus != ConfirmationStatus.CONFIRMED) {
+            throw new IllegalStateException("Only a confirmed preference can be reindexed");
+        }
+        if (indexingStatus == IndexingStatus.PENDING) {
+            return this;
+        }
+        if (indexingStatus == IndexingStatus.PROCESSING) {
+            throw new IllegalStateException("Preference indexing is already in progress");
+        }
+        if (indexingStatus != IndexingStatus.INDEXED && indexingStatus != IndexingStatus.FAILED) {
+            throw new IllegalStateException("Only a confirmed preference can be reindexed");
+        }
+        Instant now = Instant.now();
+        return new PreferenceMemory(id, userId, content, origin, confirmationStatus,
+                IndexingStatus.PENDING, createdAt, now, confirmedAt);
+    }
+
+    /**
+     * Records that the claimed attempt failed. The text stays confirmed.
+     *
+     * @return a failed copy of this memory
+     */
+    public PreferenceMemory markIndexingFailed() {
+        if (indexingStatus != IndexingStatus.PROCESSING) {
+            throw new IllegalStateException("Only a processing memory can be marked failed");
+        }
+        Instant now = Instant.now();
+        return new PreferenceMemory(id, userId, content, origin, confirmationStatus,
+                IndexingStatus.FAILED, createdAt, now, confirmedAt);
+    }
+
+    /**
      * Returns the content in a form suitable for duplicate detection: whitespace collapsed
      * and case folded.
      *

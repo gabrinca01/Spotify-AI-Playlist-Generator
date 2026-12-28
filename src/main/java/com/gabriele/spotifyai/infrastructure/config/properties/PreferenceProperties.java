@@ -38,10 +38,14 @@ public class PreferenceProperties {
     @Setter
     public static class Indexing {
         private boolean enabled = false;
+        /** Background poll. Stays off unless this is set as well as {@link #enabled}. */
+        private boolean workerEnabled = false;
         private Duration scheduleDelay = Duration.ofSeconds(30);
-        private int maxAttempts = 5;
+        private int maxAttempts = 3;
         private int batchSize = 10;
+        /** A PROCESSING row older than this is treated as abandoned. */
         private Duration processingLease = Duration.ofMinutes(2);
-        private Duration retryBackoff = Duration.ofMinutes(1);
+        private Duration initialRetryDelay = Duration.ofSeconds(30);
+        private Duration maxRetryDelay = Duration.ofMinutes(10);
     }
 }

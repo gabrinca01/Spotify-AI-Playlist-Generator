@@ -2,7 +2,7 @@ package com.gabriele.spotifyai.infrastructure.monitoring;
 
 import com.gabriele.spotifyai.application.port.out.AiSelectionObservabilityPort;
 import com.gabriele.spotifyai.application.port.out.PreferenceFeedbackMetricsPort;
-import com.gabriele.spotifyai.infrastructure.monitoring.ApplicationMetrics;
+import com.gabriele.spotifyai.application.port.out.PreferenceIndexingMetricsPort;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
@@ -32,7 +32,8 @@ import org.springframework.stereotype.Component;
  * Distributed tracing ready via Micrometer Tracing (Brave bridge).
  */
 @Component
-public class ApplicationMetrics implements AiSelectionObservabilityPort, PreferenceFeedbackMetricsPort {
+public class ApplicationMetrics implements AiSelectionObservabilityPort, PreferenceFeedbackMetricsPort,
+        PreferenceIndexingMetricsPort {
 
     private final Counter playlistGenerationSuccess;
     private final Counter playlistGenerationFailure;
@@ -205,6 +206,31 @@ public class ApplicationMetrics implements AiSelectionObservabilityPort, Prefere
     @Override
     public void recordSuggestionRejected() {
         increment("preference.suggestions.rejected", "Preference suggestions rejected by the user");
+    }
+
+    @Override
+    public void recordIndexed() {
+        increment("preference.indexing.indexed", "Preference memories indexed");
+    }
+
+    @Override
+    public void recordFailure() {
+        increment("preference.indexing.failures", "Preference indexing attempts that failed");
+    }
+
+    @Override
+    public void recordSkipped() {
+        increment("preference.indexing.skipped", "Preference indexing polls that did not embed");
+    }
+
+    @Override
+    public void recordRequeued() {
+        increment("preference.indexing.requeued", "Failed preference memories returned to the queue");
+    }
+
+    @Override
+    public void recordRecovered() {
+        increment("preference.indexing.recovered", "Abandoned preference indexing claims recovered");
     }
 
     private void increment(String name, String description) {

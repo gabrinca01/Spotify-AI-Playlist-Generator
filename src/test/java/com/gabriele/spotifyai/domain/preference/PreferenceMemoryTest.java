@@ -91,6 +91,33 @@ class PreferenceMemoryTest {
     }
 
     @Test
+    @DisplayName("shouldIndexOnlyThroughPendingProcessingAndIndexed")
+    void shouldIndexOnlyThroughPendingProcessingAndIndexed() {
+        var confirmed = PreferenceMemory.confirmedFromOnboarding(userId, "I enjoy atmospheric music.");
+        var pending = PreferenceMemory.suggestedFromFeedback(userId, "I prefer energetic music.");
+
+        var processing = confirmed.claimForIndexing();
+        var indexed = processing.markIndexed();
+
+        assertThat(processing.getIndexingStatus()).isEqualTo(IndexingStatus.PROCESSING);
+        assertThat(processing.getContent()).isEqualTo(confirmed.getContent());
+        assertThat(processing.getUserId()).isEqualTo(userId);
+        assertThat(indexed.getIndexingStatus()).isEqualTo(IndexingStatus.INDEXED);
+        assertThat(indexed.getConfirmationStatus()).isEqualTo(ConfirmationStatus.CONFIRMED);
+        assertThat(processing.markIndexingFailed().getIndexingStatus()).isEqualTo(IndexingStatus.FAILED);
+        assertThatThrownBy(confirmed::markIndexed).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(indexed::claimForIndexing).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(pending::claimForIndexing).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(pending.reject()::claimForIndexing).isInstanceOf(IllegalStateException.class);
+        assertThat(indexed.requestReindex().getIndexingStatus()).isEqualTo(IndexingStatus.PENDING);
+        assertThat(indexed.requestReindex().getConfirmationStatus()).isEqualTo(ConfirmationStatus.CONFIRMED);
+        assertThat(processing.markIndexingFailed().requestReindex().getIndexingStatus()).isEqualTo(IndexingStatus.PENDING);
+        assertThat(confirmed.requestReindex()).isSameAs(confirmed);
+        assertThatThrownBy(processing::requestReindex).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(pending::requestReindex).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
     @DisplayName("shouldRejectRestoringConfirmedMemoryWithoutConfirmationTime")
     void shouldRejectRestoringConfirmedMemoryWithoutConfirmationTime() {
         var now = java.time.Instant.now();

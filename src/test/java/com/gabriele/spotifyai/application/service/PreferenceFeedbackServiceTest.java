@@ -310,6 +310,36 @@ class PreferenceFeedbackServiceTest {
         public int deleteAllByUserId(UserId userId) {
             return 0;
         }
+
+        @Override
+        public Optional<PreferenceMemory> findById(PreferenceMemoryId id) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<PreferenceMemory> claimForIndexing(PreferenceMemoryId id) {
+            return Optional.empty();
+        }
+
+        @Override
+        public boolean markIndexed(PreferenceMemoryId id) {
+            return false;
+        }
+
+        @Override
+        public boolean markIndexingFailed(PreferenceMemoryId id, String errorCode, java.time.Instant nextRetryAt) {
+            return false;
+        }
+
+        @Override
+        public int indexingAttempts(PreferenceMemoryId id) {
+            return 0;
+        }
+
+        @Override
+        public boolean requeueForManualIndexing(PreferenceMemoryId id, UserId userId) {
+            return false;
+        }
     }
 
     private static final class RecordingMetrics implements PreferenceFeedbackMetricsPort {

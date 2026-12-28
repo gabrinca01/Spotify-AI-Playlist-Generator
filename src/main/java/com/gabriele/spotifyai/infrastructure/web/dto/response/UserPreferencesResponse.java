@@ -32,6 +32,8 @@ public record UserPreferencesResponse(
             String content,
             String origin,
             String confirmationStatus,
-            Instant createdAt) {
+            String indexingStatus,
+            Instant createdAt,
+            Instant updatedAt) {
     }
 }
