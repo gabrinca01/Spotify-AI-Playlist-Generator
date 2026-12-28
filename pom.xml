@@ -269,6 +269,28 @@
                 </plugins>
             </build>
         </profile>
+        <!--
+          Live retrieval latency benchmark (local Ollama / optional llama.cpp).
+          Usage: mvn -Pretrieval-benchmark test-compile exec:java
+          Requires PREFERENCE_RETRIEVAL_BENCHMARK_ENABLED=true.
+          Not part of mvn test. Reports under target/eval-reports/.
+        -->
+        <profile>
+            <id>retrieval-benchmark</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <configuration>
+                            <mainClass>com.gabriele.spotifyai.infrastructure.evaluation.LivePreferenceRetrievalBenchmarkCli</mainClass>
+                            <classpathScope>test</classpathScope>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 
     <repositories>

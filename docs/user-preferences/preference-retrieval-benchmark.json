@@ -1,0 +1,638 @@
+{
+  "title": "Preference retrieval performance benchmark",
+  "status": "EXECUTED",
+  "milestone": "6.1",
+  "historicalMilestone6": {
+    "title": "Preference retrieval performance benchmark",
+    "notes": "Live run skipped: Ollama was unreachable during Milestone 6 completion. Re-run with PREFERENCE_RETRIEVAL_BENCHMARK_ENABLED=true.",
+    "configurations": [],
+    "concurrency": [],
+    "status": "NOT_EXECUTED"
+  },
+  "live": {
+    "title": "Preference retrieval performance benchmark",
+    "executedAt": "2026-12-20T14:01:04.821899200Z",
+    "environment": "os=Windows 11 10.0; java=21.0.8; cpus=8; maxHeapMb=1048; embeddingModel=bge-m3; dimensions=1024; postgres=PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit; db=Testcontainers pgvector/pgvector:0.8.7-pg16-bookworm on same machine; rerank=true; ollama=0.40.22; host=Windows 11; Intel i7-1165G7 4c/8t; 23.7 GB RAM; Ollama+llama.cpp+pgvector same machine",
+    "notes": "Live benchmark against local Ollama and llama.cpp reranker. Seed memories are synthetic user preference text only. Spotify catalogue data is never embedded. Warm-up requests=5 were discarded. Sequential measured requests=100. Concurrency measured requests per level=100. Adapter probe dimensions=1024. Reranker sanity scores: workout=2.6106624603271484 reading=-10.431929588317871. Scores are raw logits, not probabilities. C skipped: experimental abstention thresholds were not configured. Milestone 5 values were not inserted. Ranking-cost measurements use wide acceptance (distance<=2, score>=-1e9) so latency reflects rerank work rather than a chosen production cutoff. ",
+    "configurations": [
+      {
+        "name": "A-embedding-only",
+        "candidateLimit": 24,
+        "total": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 201.5332,
+          "p50Ms": 182.4424,
+          "p95Ms": 314.5753,
+          "p99Ms": 419.377,
+          "minMs": 124.751,
+          "maxMs": 477.2643
+        },
+        "embedding": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 158.6109,
+          "p50Ms": 144.8808,
+          "p95Ms": 249.3519,
+          "p99Ms": 273.9639,
+          "minMs": 91.3182,
+          "maxMs": 356.656
+        },
+        "vectorSearch": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 42.4368,
+          "p50Ms": 34.1781,
+          "p95Ms": 87.6199,
+          "p99Ms": 128.6873,
+          "minMs": 25.6917,
+          "maxMs": 145.1509
+        },
+        "rerank": {
+          "successfulRequests": 0,
+          "failedRequests": 0,
+          "requests": 0,
+          "failures": 0,
+          "meanMs": 0.0,
+          "p50Ms": 0.0,
+          "p95Ms": 0.0,
+          "p99Ms": 0.0,
+          "minMs": 0.0,
+          "maxMs": 0.0
+        },
+        "abstention": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 0.0207,
+          "p50Ms": 0.0,
+          "p95Ms": 0.0,
+          "p99Ms": 0.5279,
+          "minMs": 0.0,
+          "maxMs": 0.532
+        }
+      },
+      {
+        "name": "B-embedding-rerank-all-5",
+        "candidateLimit": 5,
+        "total": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 577.7271,
+          "p50Ms": 564.8575,
+          "p95Ms": 682.5559,
+          "p99Ms": 745.7487,
+          "minMs": 455.7664,
+          "maxMs": 783.5455
+        },
+        "embedding": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 175.9714,
+          "p50Ms": 166.9065,
+          "p95Ms": 217.5232,
+          "p99Ms": 314.6974,
+          "minMs": 113.307,
+          "maxMs": 349.716
+        },
+        "vectorSearch": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 53.192,
+          "p50Ms": 46.3272,
+          "p95Ms": 97.02,
+          "p99Ms": 140.4241,
+          "minMs": 24.2117,
+          "maxMs": 179.1325
+        },
+        "rerank": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 348.0513,
+          "p50Ms": 348.8758,
+          "p95Ms": 373.5165,
+          "p99Ms": 381.7319,
+          "minMs": 300.6922,
+          "maxMs": 385.2384
+        },
+        "abstention": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 0.0619,
+          "p50Ms": 0.0,
+          "p95Ms": 0.5424,
+          "p99Ms": 1.0052,
+          "minMs": 0.0,
+          "maxMs": 1.0109
+        }
+      },
+      {
+        "name": "B-embedding-rerank-all-10",
+        "candidateLimit": 10,
+        "total": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 695.2093,
+          "p50Ms": 662.5974,
+          "p95Ms": 927.607,
+          "p99Ms": 938.6783,
+          "minMs": 556.4879,
+          "maxMs": 939.6483
+        },
+        "embedding": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 184.7305,
+          "p50Ms": 180.7084,
+          "p95Ms": 236.4105,
+          "p99Ms": 267.5661,
+          "minMs": 135.8116,
+          "maxMs": 283.7319
+        },
+        "vectorSearch": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 56.7177,
+          "p50Ms": 48.5773,
+          "p95Ms": 86.9475,
+          "p99Ms": 155.4857,
+          "minMs": 30.5924,
+          "maxMs": 164.3244
+        },
+        "rerank": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 453.2993,
+          "p50Ms": 411.9327,
+          "p95Ms": 604.9799,
+          "p99Ms": 666.0886,
+          "minMs": 367.3177,
+          "maxMs": 706.0085
+        },
+        "abstention": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 0.073,
+          "p50Ms": 0.0,
+          "p95Ms": 0.7938,
+          "p99Ms": 1.054,
+          "minMs": 0.0,
+          "maxMs": 1.0941
+        }
+      },
+      {
+        "name": "B-embedding-rerank-all-24",
+        "candidateLimit": 24,
+        "total": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 589.4287,
+          "p50Ms": 582.6398,
+          "p95Ms": 696.2386,
+          "p99Ms": 740.2971,
+          "minMs": 491.5089,
+          "maxMs": 744.8594
+        },
+        "embedding": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 160.1442,
+          "p50Ms": 156.8263,
+          "p95Ms": 215.971,
+          "p99Ms": 233.8024,
+          "minMs": 96.2947,
+          "maxMs": 241.9655
+        },
+        "vectorSearch": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 46.3114,
+          "p50Ms": 39.3029,
+          "p95Ms": 81.1532,
+          "p99Ms": 108.8093,
+          "minMs": 27.4878,
+          "maxMs": 127.7092
+        },
+        "rerank": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 382.5564,
+          "p50Ms": 368.0647,
+          "p95Ms": 497.5747,
+          "p99Ms": 571.2397,
+          "minMs": 334.1526,
+          "maxMs": 575.988
+        },
+        "abstention": {
+          "successfulRequests": 50,
+          "failedRequests": 0,
+          "requests": 50,
+          "failures": 0,
+          "meanMs": 0.0984,
+          "p50Ms": 0.0,
+          "p95Ms": 1.107,
+          "p99Ms": 1.3641,
+          "minMs": 0.0,
+          "maxMs": 1.4135
+        }
+      }
+    ],
+    "concurrency": [
+      {
+        "strategy": "embedding-only-v1",
+        "concurrency": 1,
+        "throughputPerSecond": 5.1616,
+        "timeoutRate": 0.0,
+        "errorRate": 0.0,
+        "latency": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 193.6901,
+          "p50Ms": 182.61,
+          "p95Ms": 291.8554,
+          "p99Ms": 302.3796,
+          "minMs": 119.6774,
+          "maxMs": 308.9975
+        },
+        "embedding": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 153.1669,
+          "p50Ms": 141.4124,
+          "p95Ms": 249.8281,
+          "p99Ms": 274.6635,
+          "minMs": 96.5123,
+          "maxMs": 278.3314
+        },
+        "vectorSearch": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 40.2162,
+          "p50Ms": 33.7676,
+          "p95Ms": 83.6119,
+          "p99Ms": 109.9927,
+          "minMs": 23.1651,
+          "maxMs": 120.5611
+        },
+        "rerank": {
+          "successfulRequests": 0,
+          "failedRequests": 0,
+          "requests": 0,
+          "failures": 0,
+          "meanMs": 0.0,
+          "p50Ms": 0.0,
+          "p95Ms": 0.0,
+          "p99Ms": 0.0,
+          "minMs": 0.0,
+          "maxMs": 0.0
+        }
+      },
+      {
+        "strategy": "embedding-only-v1",
+        "concurrency": 5,
+        "throughputPerSecond": 7.9796,
+        "timeoutRate": 0.0,
+        "errorRate": 0.0,
+        "latency": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 611.2516,
+          "p50Ms": 604.7866,
+          "p95Ms": 751.3235,
+          "p99Ms": 812.265,
+          "minMs": 405.0289,
+          "maxMs": 846.2919
+        },
+        "embedding": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 544.556,
+          "p50Ms": 534.3255,
+          "p95Ms": 668.7418,
+          "p99Ms": 738.6544,
+          "minMs": 337.1151,
+          "maxMs": 773.0414
+        },
+        "vectorSearch": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 66.3893,
+          "p50Ms": 57.8634,
+          "p95Ms": 134.7843,
+          "p99Ms": 178.5769,
+          "minMs": 30.0409,
+          "maxMs": 216.9771
+        },
+        "rerank": {
+          "successfulRequests": 0,
+          "failedRequests": 0,
+          "requests": 0,
+          "failures": 0,
+          "meanMs": 0.0,
+          "p50Ms": 0.0,
+          "p95Ms": 0.0,
+          "p99Ms": 0.0,
+          "minMs": 0.0,
+          "maxMs": 0.0
+        }
+      },
+      {
+        "strategy": "embedding-only-v1",
+        "concurrency": 10,
+        "throughputPerSecond": 7.7202,
+        "timeoutRate": 0.0,
+        "errorRate": 0.0,
+        "latency": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 1251.1461,
+          "p50Ms": 1276.9584,
+          "p95Ms": 1486.1325,
+          "p99Ms": 1644.5084,
+          "minMs": 485.059,
+          "maxMs": 1788.9285
+        },
+        "embedding": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 1173.2587,
+          "p50Ms": 1182.2788,
+          "p95Ms": 1428.3492,
+          "p99Ms": 1578.6708,
+          "minMs": 411.0292,
+          "maxMs": 1689.0826
+        },
+        "vectorSearch": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 77.5611,
+          "p50Ms": 62.6813,
+          "p95Ms": 182.7488,
+          "p99Ms": 215.1135,
+          "minMs": 31.4347,
+          "maxMs": 248.4165
+        },
+        "rerank": {
+          "successfulRequests": 0,
+          "failedRequests": 0,
+          "requests": 0,
+          "failures": 0,
+          "meanMs": 0.0,
+          "p50Ms": 0.0,
+          "p95Ms": 0.0,
+          "p99Ms": 0.0,
+          "minMs": 0.0,
+          "maxMs": 0.0
+        }
+      },
+      {
+        "strategy": "embedding-reranker-ranking-cost",
+        "concurrency": 1,
+        "throughputPerSecond": 1.7004,
+        "timeoutRate": 0.0,
+        "errorRate": 0.0,
+        "latency": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 588.0228,
+          "p50Ms": 584.1101,
+          "p95Ms": 652.8411,
+          "p99Ms": 697.3226,
+          "minMs": 507.7194,
+          "maxMs": 730.1397
+        },
+        "embedding": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 165.3412,
+          "p50Ms": 159.9673,
+          "p95Ms": 217.7493,
+          "p99Ms": 232.2976,
+          "minMs": 114.9942,
+          "maxMs": 253.0939
+        },
+        "vectorSearch": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 41.3664,
+          "p50Ms": 36.7804,
+          "p95Ms": 74.5795,
+          "p99Ms": 100.2204,
+          "minMs": 25.5833,
+          "maxMs": 106.2385
+        },
+        "rerank": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 381.0528,
+          "p50Ms": 378.4443,
+          "p95Ms": 410.0372,
+          "p99Ms": 433.2669,
+          "minMs": 347.1536,
+          "maxMs": 442.487
+        }
+      },
+      {
+        "strategy": "embedding-reranker-ranking-cost",
+        "concurrency": 5,
+        "throughputPerSecond": 2.2742,
+        "timeoutRate": 0.0,
+        "errorRate": 0.0,
+        "latency": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 2151.7144,
+          "p50Ms": 2181.0646,
+          "p95Ms": 2463.1554,
+          "p99Ms": 2532.375,
+          "minMs": 606.1087,
+          "maxMs": 2555.5149
+        },
+        "embedding": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 256.3074,
+          "p50Ms": 234.0616,
+          "p95Ms": 473.9394,
+          "p99Ms": 509.6632,
+          "minMs": 148.6708,
+          "maxMs": 668.7614
+        },
+        "vectorSearch": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 76.4821,
+          "p50Ms": 62.8384,
+          "p95Ms": 153.0645,
+          "p99Ms": 180.5676,
+          "minMs": 28.7407,
+          "maxMs": 227.8826
+        },
+        "rerank": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 1818.5946,
+          "p50Ms": 1862.0083,
+          "p95Ms": 2019.2525,
+          "p99Ms": 2168.8058,
+          "minMs": 428.1533,
+          "maxMs": 2177.0512
+        }
+      },
+      {
+        "strategy": "embedding-reranker-ranking-cost",
+        "concurrency": 10,
+        "throughputPerSecond": 2.3053,
+        "timeoutRate": 0.0,
+        "errorRate": 0.0,
+        "latency": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 4174.2321,
+          "p50Ms": 4276.18,
+          "p95Ms": 4588.4333,
+          "p99Ms": 4735.5553,
+          "minMs": 901.3884,
+          "maxMs": 5094.7344
+        },
+        "embedding": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 390.7955,
+          "p50Ms": 263.1236,
+          "p95Ms": 1230.9506,
+          "p99Ms": 1754.5467,
+          "minMs": 149.0715,
+          "maxMs": 1918.4705
+        },
+        "vectorSearch": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 88.6129,
+          "p50Ms": 73.8011,
+          "p95Ms": 191.7982,
+          "p99Ms": 213.2087,
+          "minMs": 39.8243,
+          "maxMs": 225.9181
+        },
+        "rerank": {
+          "successfulRequests": 100,
+          "failedRequests": 0,
+          "requests": 100,
+          "failures": 0,
+          "meanMs": 3694.2096,
+          "p50Ms": 3916.5953,
+          "p95Ms": 4162.3844,
+          "p99Ms": 4291.2576,
+          "minMs": 432.1018,
+          "maxMs": 4296.9664
+        }
+      }
+    ]
+  },
+  "operationalVerification": {
+    "executedAt": "2026-12-20T15:00:00+01:00",
+    "notes": [
+      "Phase 3/4 live benchmark ran at 2026-12-20T14:01:04.821899200Z against local Ollama bge-m3 and llama.cpp bge-reranker-v2-m3 Q4_K_M.",
+      "Benchmark database was an isolated Testcontainers pgvector Postgres 16.16 instance on the same machine, not the Compose database on host port 5433.",
+      "Configuration C (experimental abstention) was skipped because production thresholds remain blank. Milestone 5 values were not inserted.",
+      "Ranking-cost measurements used operator-only wide acceptance (distance<=2, score>=-1e9) and are not a production cutoff.",
+      "Sequential B configurations used 50 measured requests. Sequential A and all concurrency levels used 100.",
+      "The benchmark CLI constructs adapters directly, so Spring Resilience4j circuit breakers were verified separately with the live application."
+    ],
+    "provisionalTargetsMs": {
+      "embedding-only-v1.p95": 500,
+      "embedding-reranker-abstention-v1.p95": 2000
+    },
+    "resilience": {
+      "ollamaOutage": "RETRIEVAL_UNAVAILABLE / PROVIDER_UNAVAILABLE; circuit opened after 10 failures; recovery HALF_OPEN then CLOSED",
+      "rerankerOutageNoneFallback": "RETRIEVAL_UNAVAILABLE / PROVIDER_UNAVAILABLE in 313ms; recovery FOUND",
+      "rerankerOutageEmbeddingOnlyFallback": "FOUND with preference.retrieval.fallback recorded",
+      "databaseOutage": "RETRIEVAL_UNAVAILABLE / OVERALL_TIMEOUT after 20007ms; never NO_RELEVANT_PREFERENCES",
+      "overallTimeout": "50ms budget returned OVERALL_TIMEOUT in 61ms",
+      "disabledRetrieval": "RETRIEVAL_UNAVAILABLE / RETRIEVAL_UNAVAILABLE in 1ms"
+    },
+    "regression": {
+      "command": "mvn clean test",
+      "testsRun": 401,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}
