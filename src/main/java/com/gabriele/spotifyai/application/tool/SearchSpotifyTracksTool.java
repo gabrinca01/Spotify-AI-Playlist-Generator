@@ -6,16 +6,15 @@ import com.gabriele.spotifyai.application.dto.tool.ToolTrackView;
 import com.gabriele.spotifyai.application.dto.tool.TrackSearchToolRequest;
 import com.gabriele.spotifyai.application.dto.tool.TrackSearchToolResult;
 import com.gabriele.spotifyai.application.port.out.SpotifyClientPort;
+import com.gabriele.spotifyai.application.search.SearchCriteriaFactory;
 import com.gabriele.spotifyai.domain.playlist.Track;
 import com.gabriele.spotifyai.domain.playlist.TrackSearchCriteria;
-import com.gabriele.spotifyai.domain.shared.YearRange;
 import com.gabriele.spotifyai.shared.config.FullApplicationOnly;
 import com.gabriele.spotifyai.shared.exception.ValidationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.time.Year;
 import java.util.List;
 
 /**
@@ -27,7 +26,7 @@ import java.util.List;
  * <p><strong>When not to use:</strong> creating playlists, adding tracks, fetching
  * another user's library, or constructing Spotify HTTP URLs.
  *
- * <p>Required: at least one of artist, track, album, genre, yearFrom/yearTo.
+ * <p>Required: at least one of artist, track, album, genre, keywords, yearFrom/yearTo.
  * Optional: all other fields. {@code limit} defaults to 10, max 30.
  */
 @Slf4j
@@ -69,10 +68,10 @@ public class SearchSpotifyTracksTool implements AiTool {
         if (request == null) {
             throw new ValidationException("tool", "search_spotify_tracks requires arguments");
         }
-        TrackSearchCriteria criteria = toCriteria(request);
+        TrackSearchCriteria criteria = SearchCriteriaFactory.toCriteria(request);
         List<Track> tracks = spotifyClientPort.searchTracks(criteria, context.token());
         context.recordTracks(tracks);
-        String summary = summarize(criteria);
+        String summary = SearchCriteriaFactory.summarize(criteria);
         context.recordDiagnostic(TrackSearchDiagnostic.builder()
                 .inputQuery(summary)
                 .spotifyQuery(summary)
@@ -87,36 +86,6 @@ public class SearchSpotifyTracksTool implements AiTool {
                 summary,
                 tracks.size(),
                 tracks.stream().map(this::toView).toList());
-    }
-
-    TrackSearchCriteria toCriteria(TrackSearchToolRequest request) {
-        YearRange yearRange = mapYearRange(request.yearFrom(), request.yearTo());
-        try {
-            return new TrackSearchCriteria(
-                    request.artist(),
-                    request.track(),
-                    request.album(),
-                    request.genre(),
-                    yearRange,
-                    request.limit() == null ? TrackSearchCriteria.DEFAULT_LIMIT : request.limit());
-        } catch (IllegalArgumentException ex) {
-            throw new ValidationException("search_spotify_tracks", ex.getMessage());
-        }
-    }
-
-    YearRange mapYearRange(Integer yearFrom, Integer yearTo) {
-        if (yearFrom == null && yearTo == null) {
-            return null;
-        }
-        int current = Year.now().getValue();
-        int start = yearFrom == null ? yearTo : yearFrom;
-        int end = yearTo == null ? yearFrom : yearTo;
-        if (start < 1900 || end > current || start > end) {
-            throw new ValidationException(
-                    "yearFrom",
-                    "Year range must be between 1900 and %d with yearFrom <= yearTo".formatted(current));
-        }
-        return new YearRange(start, end);
     }
 
     private ToolTrackView toView(Track track) {
@@ -137,29 +106,5 @@ public class SearchSpotifyTracksTool implements AiTool {
                 .album(track.getAlbum())
                 .durationMs(track.getDurationMs())
                 .build();
-    }
-
-    private static String summarize(TrackSearchCriteria criteria) {
-        StringBuilder builder = new StringBuilder();
-        append(builder, "artist", criteria.artist());
-        append(builder, "track", criteria.track());
-        append(builder, "album", criteria.album());
-        append(builder, "genre", criteria.genre());
-        if (criteria.yearRange() != null) {
-            append(builder, "year",
-                    criteria.yearRange().startYear() + "-" + criteria.yearRange().endYear());
-        }
-        append(builder, "limit", String.valueOf(criteria.limit()));
-        return builder.toString();
-    }
-
-    private static void append(StringBuilder builder, String key, String value) {
-        if (value == null || value.isBlank()) {
-            return;
-        }
-        if (!builder.isEmpty()) {
-            builder.append(' ');
-        }
-        builder.append(key).append('=').append(value);
     }
 }

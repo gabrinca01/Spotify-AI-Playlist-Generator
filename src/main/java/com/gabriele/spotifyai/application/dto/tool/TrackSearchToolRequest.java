@@ -14,7 +14,19 @@ public record TrackSearchToolRequest(
         String track,
         String album,
         String genre,
+        String keywords,
         Integer yearFrom,
         Integer yearTo,
         Integer limit) {
+
+    public TrackSearchToolRequest(
+            String artist,
+            String track,
+            String album,
+            String genre,
+            Integer yearFrom,
+            Integer yearTo,
+            Integer limit) {
+        this(artist, track, album, genre, null, yearFrom, yearTo, limit);
+    }
 }

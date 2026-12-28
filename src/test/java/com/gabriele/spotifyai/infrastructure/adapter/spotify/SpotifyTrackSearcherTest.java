@@ -101,6 +101,7 @@ class SpotifyTrackSearcherTest {
                 null,
                 null,
                 "rock",
+                null,
                 new com.gabriele.spotifyai.domain.shared.YearRange(1990, 1999),
                 15);
         assertThat(searcher.toSpotifyQuery(criteria))

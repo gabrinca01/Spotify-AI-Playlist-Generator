@@ -145,11 +145,13 @@ GeneratePlaylistService (application/service)
         ├── SpotifyCredentialsPort.ensureValidToken()
         ├── AiClientPort.extractIntent()           // PlaylistIntent (high-level request)
         ├── PlaylistCompositionService.validateIntentFeasibility()
-        ├── AiPlannerPort.planPlaylist()  // search → create → add (bounded loop)
-        │         └── AiToolDispatcher → search / create / add tools → SpotifyClientPort
-        ├── (if tools created+added) return that playlist
-        └── (else) PlaylistCompositionService.selectRoundRobin()
-                    + SpotifyClientPort.createPlaylist()  // Java fallback
+        ├── PlaylistIntentSearchMapper.plan()      // Java-owned SearchPlan
+        ├── MandatorySearchService.execute()       // mandatory searches, then bounded expansion
+        │         └── SpotifyClientPort.searchTracks()
+        ├── PlaylistCompositionService.applyHardFilters()
+        ├── AiCandidateSelectionPort.proposeSelection()
+        ├── CandidateSelectionValidator + required-coverage checks
+        └── SpotifyClientPort.createPlaylist()     // Java creates and populates
         │
         ▼
 PlaylistResponse ← mapped from PlaylistGenerationResult

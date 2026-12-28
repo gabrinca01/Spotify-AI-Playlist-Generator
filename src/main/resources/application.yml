@@ -168,6 +168,11 @@ app:
       timeout: ${PREFERENCE_RERANK_TIMEOUT:60s}
       candidate-limit: ${PREFERENCE_RERANK_CANDIDATE_LIMIT:24}
       max-attempts: ${PREFERENCE_RERANK_MAX_ATTEMPTS:2}
+  search:
+    max-mandatory-searches: ${SEARCH_MAX_MANDATORY:8}
+    max-optional-searches: ${SEARCH_MAX_OPTIONAL:2}
+    max-total-searches: ${SEARCH_MAX_TOTAL:10}
+    max-unique-candidates: ${SEARCH_MAX_UNIQUE_CANDIDATES:40}
   ai:
     prompt-version: v2
     max-tokens: 2048

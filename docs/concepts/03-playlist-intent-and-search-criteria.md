@@ -89,7 +89,7 @@ User prompt
     → selection / create uses PlaylistIntent.maxTracks and title
 ```
 
-Mapper: `PlaylistIntentSearchMapper` helps build deterministic fallback searches from intent when the AI planner cannot complete.
+Mapper: `PlaylistIntentSearchMapper` builds the Java-owned `SearchPlan` that generation always executes.
 
 ---
 

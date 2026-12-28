@@ -109,9 +109,8 @@ Possible, but then validation and metrics blur. An explicit port makes the prefe
 ```text
 prompt
   → AiClientPort.extractIntent          // understand
-  → AiPlannerPort.planPlaylist          // search (± create/add)
-  → if playlist already created+filled by tools → done
-  → else AiCandidateSelectionPort       // choose ids
+  → Java SearchPlan + MandatorySearchService
+  → AiCandidateSelectionPort            // choose ids from filtered candidates
   → CandidateSelectionValidator         // Java authority
   → SpotifyClientPort.createPlaylist    // mutate
 ```

@@ -4,18 +4,18 @@ import com.gabriele.spotifyai.application.dto.command.GeneratePlaylistCommand;
 import com.gabriele.spotifyai.application.dto.result.AiTrackSelectionProposal;
 import com.gabriele.spotifyai.application.dto.result.CandidateSelectionResult;
 import com.gabriele.spotifyai.application.dto.result.PlaylistGenerationResult;
-import com.gabriele.spotifyai.application.dto.result.PlaylistPlanningResult;
 import com.gabriele.spotifyai.application.dto.result.TrackSummary;
 import com.gabriele.spotifyai.application.dto.tool.CandidateTrackView;
 import com.gabriele.spotifyai.application.port.in.GeneratePlaylistUseCase;
 import com.gabriele.spotifyai.application.port.out.AiCandidateSelectionPort;
 import com.gabriele.spotifyai.application.port.out.AiClientPort;
-import com.gabriele.spotifyai.application.port.out.AiPlannerPort;
 import com.gabriele.spotifyai.application.port.out.AiSelectionObservabilityPort;
 import com.gabriele.spotifyai.application.port.out.CurrentUserPort;
 import com.gabriele.spotifyai.application.port.out.SpotifyClientPort;
 import com.gabriele.spotifyai.application.port.out.SpotifyCredentialsPort;
 import com.gabriele.spotifyai.application.port.out.UserRepositoryPort;
+import com.gabriele.spotifyai.application.search.SearchCoverage;
+import com.gabriele.spotifyai.application.search.SearchExecutionResult;
 import com.gabriele.spotifyai.domain.generation.GenerationStatus;
 import com.gabriele.spotifyai.domain.playlist.Playlist;
 import com.gabriele.spotifyai.domain.playlist.PlaylistIntent;
@@ -35,13 +35,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * AI generation orchestration.
+ * Playlist generation orchestration.
  *
- * <p>Preferred path when tools only searched:
- * candidates → AI selection → Java validation → create playlist.
- *
- * <p>If the planner already created and added via tools, that playlist is returned.
- * If AI selection fails or yields nothing, deterministic round-robin is used.
+ * <p>Single pipeline: extract intent, execute the Java search plan, hard-filter
+ * candidates, AI-select, Java-validate, then create and populate the playlist.
  *
  * <p>No {@code @Transactional}: AI and Spotify HTTP must not hold a database transaction.
  */
@@ -52,7 +49,6 @@ import java.util.List;
 public class GeneratePlaylistService implements GeneratePlaylistUseCase {
 
     private final AiClientPort aiClientPort;
-    private final AiPlannerPort aiPlannerPort;
     private final AiCandidateSelectionPort aiCandidateSelectionPort;
     private final CandidateSelectionValidator candidateSelectionValidator;
     private final CurrentUserPort currentUserPort;
@@ -60,6 +56,7 @@ public class GeneratePlaylistService implements GeneratePlaylistUseCase {
     private final SpotifyCredentialsPort spotifyCredentialsPort;
     private final SpotifyClientPort spotifyClientPort;
     private final PlaylistCompositionService playlistCompositionService;
+    private final MandatorySearchService mandatorySearchService;
     private final AiSelectionObservabilityPort selectionObservability;
 
     @Override
@@ -76,30 +73,42 @@ public class GeneratePlaylistService implements GeneratePlaylistUseCase {
         } catch (IllegalArgumentException ex) {
             throw new ValidationException(ex.getMessage());
         }
-
-        PlaylistPlanningResult planned = aiPlannerPort.planPlaylist(
-                command.prompt(), intent, user.getId(), token, command.correlationId());
-
-        if (planned.playlistCreatedByTools()) {
-            if (!planned.playlistHasTracks()) {
-                throw new ValidationException(
-                        "tracks",
-                        "Playlist was created but no tracks were added");
-            }
-            Playlist created = planned.playlist();
-            log.info("AI playlist created via tools: id={} name='{}' tracks={}",
-                    created.getId().value(), created.getName(), created.getTracks().size());
-            return toResult(created, planned, intent);
+        if (intent.isClarificationNeeded()) {
+            throw new ValidationException("clarification", intent.getClarificationQuestion());
         }
 
-        List<Track> selected = selectTracks(command.prompt(), intent, planned, command.correlationId());
+        SearchExecutionResult searched = mandatorySearchService.execute(intent, token, command.correlationId());
+        SearchCoverage coverage = searched.coverage();
+        if (!coverage.mandatorySearchComplete()) {
+            throw new ValidationException(
+                    "search",
+                    "Mandatory search plan did not complete. Executed %d of %d required searches."
+                            .formatted(coverage.executedMandatorySearches(), coverage.plannedMandatorySearches()));
+        }
+
+        List<Track> selected = selectTracks(
+                command.prompt(), intent, searched.candidateTracks(), command.correlationId());
         if (selected.isEmpty()) {
             throw new ValidationException("search", "No Spotify tracks found for the extracted intent");
         }
+        List<Track> eligible = playlistCompositionService.applyHardFilters(searched.candidateTracks(), intent);
+        selected = playlistCompositionService.applyHardFilters(selected, intent);
+        selected = playlistCompositionService.includeRequiredTracks(selected, eligible, intent);
+        selected = playlistCompositionService.enforceArtistCap(selected, intent.getMaxTracksPerArtist());
+        if (selected.size() > intent.getMaxTracks()) {
+            selected = selected.subList(0, intent.getMaxTracks());
+        }
+        requireSatisfiedIntent(intent, selected, coverage);
         if (selected.size() < intent.getMaxTracks()) {
             log.warn(
                     "Requested {} tracks but only selected {}; creating playlist with available matches",
                     intent.getMaxTracks(), selected.size());
+        }
+        selected = playlistCompositionService.applySequencing(selected, intent);
+        if (intent.getDurationConstraint() != null) {
+            selected = playlistCompositionService.fitDuration(
+                    selected, intent.getDurationConstraint(), intent.getDurationMode());
+            requireSatisfiedIntent(intent, selected, coverage);
         }
 
         Playlist playlist = Playlist.builder()
@@ -111,10 +120,11 @@ public class GeneratePlaylistService implements GeneratePlaylistUseCase {
                 .build();
 
         Playlist created = spotifyClientPort.createPlaylist(playlist, token);
-        log.info("AI playlist created: id={} name='{}' requested={} selected={}",
-                created.getId().value(), created.getName(), intent.getMaxTracks(), selected.size());
+        log.info("Playlist created: id={} name='{}' requested={} selected={} correlationId={}",
+                created.getId().value(), created.getName(), intent.getMaxTracks(), selected.size(),
+                command.correlationId());
 
-        return toResult(created, planned, intent);
+        return toResult(created, searched, intent);
     }
 
     /**
@@ -123,9 +133,9 @@ public class GeneratePlaylistService implements GeneratePlaylistUseCase {
     List<Track> selectTracks(
             String prompt,
             PlaylistIntent intent,
-            PlaylistPlanningResult planned,
+            List<Track> candidateTracks,
             String correlationId) {
-        List<Track> candidates = planned.candidateTracks();
+        List<Track> candidates = playlistCompositionService.applyHardFilters(candidateTracks, intent);
         if (candidates == null || candidates.isEmpty()) {
             return List.of();
         }
@@ -161,11 +171,42 @@ public class GeneratePlaylistService implements GeneratePlaylistUseCase {
         }
 
         selectionObservability.recordFallback();
-        return playlistCompositionService.selectRoundRobin(candidates, intent.getMaxTracks());
+        return playlistCompositionService.selectRoundRobin(
+                candidates, intent.getMaxTracks(), intent.getMaxTracksPerArtist());
+    }
+
+    private void requireSatisfiedIntent(PlaylistIntent intent, List<Track> selected, SearchCoverage coverage) {
+        int minimum = intent.getMinTracks() != null ? intent.getMinTracks() : 0;
+        if (intent.requiresExactTrackCount() && selected.size() < intent.getMaxTracks()) {
+            throw new ValidationException(
+                    "tracks",
+                    "Could not satisfy the exact track count of %d without relaxing hard constraints. Found %d valid tracks."
+                            .formatted(intent.getMaxTracks(), selected.size()));
+        }
+        if (minimum > 0 && selected.size() < minimum) {
+            throw new ValidationException(
+                    "tracks",
+                    "Could not satisfy the minimum track count of %d without relaxing hard constraints. Found %d valid tracks."
+                            .formatted(minimum, selected.size()));
+        }
+        if (!playlistCompositionService.hasRequiredCoverage(selected, intent)) {
+            throw new ValidationException(
+                    "tracks",
+                    "Could not satisfy required artists or tracks without relaxing hard constraints");
+        }
+        if (!intent.requiresExactTrackCount()
+                && minimum == 0
+                && selected.size() < intent.getMaxTracks()
+                && coverage != null
+                && !coverage.mandatorySearchComplete()) {
+            throw new ValidationException(
+                    "search",
+                    "Cannot return a short playlist before the mandatory search plan has completed");
+        }
     }
 
     private PlaylistGenerationResult toResult(
-            Playlist created, PlaylistPlanningResult planned, PlaylistIntent intent) {
+            Playlist created, SearchExecutionResult searched, PlaylistIntent intent) {
         return PlaylistGenerationResult.builder()
                 .playlistId(created.getId().value())
                 .playlistName(created.getName())
@@ -173,7 +214,7 @@ public class GeneratePlaylistService implements GeneratePlaylistUseCase {
                 .trackCount(created.getTracks().size())
                 .status(GenerationStatus.COMPLETED)
                 .tracks(created.getTracks().stream().map(this::toSummary).toList())
-                .searchDiagnostics(planned.diagnostics())
+                .searchDiagnostics(searched.diagnostics())
                 .extractedTitle(intent.getTitle())
                 .extractedArtists(intent.getArtists())
                 .requestedTrackCount(intent.getMaxTracks())

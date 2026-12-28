@@ -41,9 +41,11 @@ import java.util.concurrent.TimeoutException;
 /**
  * Spring AI implementation of {@link AiPlannerPort}.
  *
- * <p>Registers {@code search_spotify_tracks}, {@code create_spotify_playlist}, and
- * {@code add_tracks_to_playlist}. The ChatClient never receives an HTTP client for
- * Spotify; tool arguments go through {@link AiToolDispatcher}.
+ * <p>Playlist generation no longer uses this planner to choose mandatory searches
+ * or to create playlists. The adapter remains available for tool-calling experiments
+ * and still registers {@code search_spotify_tracks}, {@code create_spotify_playlist},
+ * and {@code add_tracks_to_playlist}. The ChatClient never receives an HTTP client
+ * for Spotify; tool arguments go through {@link AiToolDispatcher}.
  *
  * <p>Playlist IDs created during the call are stored on {@link AiToolExecutionContext}
  * (request-scoped), not in conversation text or global state.
@@ -214,7 +216,7 @@ public class SpringAiPlannerAdapter implements AiPlannerPort {
         for (String artist : artists.keySet()) {
             aiToolDispatcher.dispatch(
                     SearchSpotifyTracksTool.NAME,
-                    new TrackSearchToolRequest(artist, null, null, null, null, null, intent.getMaxTracks()),
+                    new TrackSearchToolRequest(artist, null, null, null, null, null, null, intent.getMaxTracks()),
                     context);
         }
     }
