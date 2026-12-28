@@ -193,18 +193,74 @@ public class SpringAiPlannerAdapter implements AiPlannerPort {
         for (TrackSearchToolRequest request : PlaylistIntentSearchMapper.from(intent)) {
             aiToolDispatcher.dispatch(SearchSpotifyTracksTool.NAME, request, context);
         }
+        expandInspirationArtists(intent, context);
+    }
+
+    private void expandInspirationArtists(PlaylistIntent intent, AiToolExecutionContext context) {
+        if (intent.getInspirationTracks().isEmpty()) {
+            return;
+        }
+        LinkedHashMap<String, Boolean> artists = new LinkedHashMap<>();
+        for (var track : context.collectedTracks()) {
+            if (track.getName() == null || track.getArtist() == null) {
+                continue;
+            }
+            boolean inspiration = intent.getInspirationTracks().stream()
+                    .anyMatch(name -> track.getName().toLowerCase().contains(name.toLowerCase()));
+            if (inspiration) {
+                artists.putIfAbsent(track.getArtist(), Boolean.TRUE);
+            }
+        }
+        for (String artist : artists.keySet()) {
+            aiToolDispatcher.dispatch(
+                    SearchSpotifyTracksTool.NAME,
+                    new TrackSearchToolRequest(artist, null, null, null, null, null, intent.getMaxTracks()),
+                    context);
+        }
     }
 
     private String toIntentJson(PlaylistIntent intent) {
         try {
             Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("schemaVersion", intent.getSchemaVersion());
             payload.put("title", intent.getTitle());
+            payload.put("description", intent.getDescription());
+            payload.put("concept", intent.getConcept());
+            payload.put("occasion", intent.getOccasion());
             payload.put("artists", intent.getArtists());
+            payload.put("requiredArtists", intent.getRequiredArtists());
+            payload.put("preferredArtists", intent.getPreferredArtists());
+            payload.put("excludedArtists", intent.getExcludedArtists());
+            payload.put("requiredTracks", intent.getRequiredTracks());
+            payload.put("excludedTracks", intent.getExcludedTracks());
+            payload.put("inspirationTracks", intent.getInspirationTracks());
+            payload.put("albums", intent.getAlbums());
             payload.put("genres", intent.getGenres());
+            payload.put("moods", intent.getMoods());
             payload.put("maxTracks", intent.getMaxTracks());
+            payload.put("minTracks", intent.getMinTracks());
+            payload.put("exactTrackCount", intent.requiresExactTrackCount());
+            payload.put("hardConstraints", intent.getHardConstraints());
+            payload.put("softPreferences", intent.getSoftPreferences());
+            payload.put("unsupportedCriteria", intent.getUnsupportedCriteria());
+            payload.put("languages", intent.getLanguages());
+            payload.put("excludedVersions", intent.getExcludedVersions());
+            payload.put("preferredVersions", intent.getPreferredVersions());
+            payload.put("maxTracksPerArtist", intent.getMaxTracksPerArtist());
+            payload.put("minTracksPerRequiredArtist", intent.getMinTracksPerRequiredArtist());
+            payload.put("avoidExplicit", intent.getAvoidExplicit());
+            payload.put("originalPrompt", intent.getOriginalPrompt());
+            payload.put("maxTrackDurationMinutes", intent.getMaxTrackDurationMinutes());
+            payload.put("avoidConsecutiveSameArtist", intent.getAvoidConsecutiveSameArtist());
+            payload.put("startWith", intent.getStartWith());
+            payload.put("endWith", intent.getEndWith());
             if (intent.getYearRange() != null) {
                 payload.put("yearFrom", intent.getYearRange().startYear());
                 payload.put("yearTo", intent.getYearRange().endYear());
+            }
+            if (intent.getDurationConstraint() != null) {
+                payload.put("durationMinutes", intent.getDurationConstraint().minutes());
+                payload.put("durationMode", intent.getDurationMode());
             }
             return objectMapper.writeValueAsString(payload);
         } catch (Exception ex) {

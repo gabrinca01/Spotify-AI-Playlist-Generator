@@ -151,9 +151,28 @@ public class SpringAiCandidateSelectionAdapter implements AiCandidateSelectionPo
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("title", intent.getTitle());
             payload.put("artists", intent.getArtists());
+            payload.put("requiredArtists", intent.getRequiredArtists());
+            payload.put("preferredArtists", intent.getPreferredArtists());
+            payload.put("excludedArtists", intent.getExcludedArtists());
+            payload.put("requiredTracks", intent.getRequiredTracks());
+            payload.put("excludedTracks", intent.getExcludedTracks());
+            payload.put("inspirationTracks", intent.getInspirationTracks());
             payload.put("genres", intent.getGenres());
             payload.put("moods", intent.getMoods());
+            payload.put("languages", intent.getLanguages());
+            payload.put("excludedVersions", intent.getExcludedVersions());
+            payload.put("preferredVersions", intent.getPreferredVersions());
             payload.put("maxTracks", intent.getMaxTracks());
+            payload.put("exactTrackCount", intent.requiresExactTrackCount());
+            payload.put("hardConstraints", intent.getHardConstraints());
+            payload.put("softPreferences", intent.getSoftPreferences());
+            payload.put("maxTracksPerArtist", intent.getMaxTracksPerArtist());
+            payload.put("minTracksPerRequiredArtist", intent.getMinTracksPerRequiredArtist());
+            payload.put("avoidExplicit", intent.getAvoidExplicit());
+            payload.put("avoidConsecutiveSameArtist", intent.getAvoidConsecutiveSameArtist());
+            payload.put("popularityPreference", intent.getPopularityPreference());
+            payload.put("startWith", intent.getStartWith());
+            payload.put("endWith", intent.getEndWith());
             if (intent.getYearRange() != null) {
                 payload.put("yearFrom", intent.getYearRange().startYear());
                 payload.put("yearTo", intent.getYearRange().endYear());

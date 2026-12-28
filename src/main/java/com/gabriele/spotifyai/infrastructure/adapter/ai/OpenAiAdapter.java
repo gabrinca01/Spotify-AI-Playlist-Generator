@@ -50,7 +50,7 @@ public class OpenAiAdapter implements AiClientPort {
                     .content();
             log.info("OpenAI intent raw response: {}", raw);
             JsonNode json = objectMapper.readTree(stripCodeFences(raw));
-            PlaylistIntent intent = aiIntentExtractor.extract(json);
+            PlaylistIntent intent = aiIntentExtractor.extract(json).withOriginalPrompt(prompt);
             log.info("Extracted intent: title='{}' artists={} maxTracks={}",
                     intent.getTitle(), intent.getArtists(), intent.getMaxTracks());
             return intent;

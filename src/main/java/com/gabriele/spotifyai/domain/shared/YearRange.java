@@ -1,7 +1,6 @@
 package com.gabriele.spotifyai.domain.shared;
 
-import java.time.Instant;
-import java.util.Objects;
+import java.time.Year;
 
 /**
  * Value object capturing a bounded time range for playlist intent filtering.
@@ -19,8 +18,11 @@ public record YearRange(int startYear, int endYear) {
                     "Start year must be less than or equal to end year: %d > %d"
                             .formatted(startYear, endYear));
         }
-        if (startYear < 1900 || endYear > Instant.now().getEpochSecond()) {
-            // TODO: refine upper bound validation against current year
+        int currentYear = Year.now().getValue();
+        if (startYear < 1900 || endYear > currentYear) {
+            throw new IllegalArgumentException(
+                    "Year range must be between 1900 and %d, got %d-%d"
+                            .formatted(currentYear, startYear, endYear));
         }
     }
 

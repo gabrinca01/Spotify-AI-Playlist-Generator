@@ -169,7 +169,7 @@ app:
       candidate-limit: ${PREFERENCE_RERANK_CANDIDATE_LIMIT:24}
       max-attempts: ${PREFERENCE_RERANK_MAX_ATTEMPTS:2}
   ai:
-    prompt-version: v1
+    prompt-version: v2
     max-tokens: 2048
     max-tool-iterations: 6
     tool-timeout-seconds: 45

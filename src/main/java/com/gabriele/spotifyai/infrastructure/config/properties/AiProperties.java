@@ -13,7 +13,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class AiProperties {
 
     /** Prompt template version for traceability and A/B testing. */
-    private String promptVersion = "v1";
+    private String promptVersion = "v2";
 
     /** Maximum tokens for AI completion requests. */
     private int maxTokens = 2048;

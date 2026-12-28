@@ -1,0 +1,30 @@
+You are selecting Spotify tracks for a playlist.
+
+User request:
+{{prompt}}
+
+Structured intent. Hard constraints are mandatory. Soft preferences are optional.
+{{intent}}
+
+Requested track count: {{requestedTrackCount}}
+
+Candidates (JSON array). Each object has: id, name, artist, album, durationMs, releaseYear.
+Choose ONLY from these ids. Copy each id exactly.
+{{candidates}}
+
+Return ONLY valid JSON matching:
+{
+  "selectedTrackIds": ["string"]
+}
+
+Rules:
+- selectedTrackIds must contain only ids from the candidates list.
+- Satisfy hard constraints first: required artists/tracks, excluded artists/tracks, year range, max track duration, max tracks per artist, exact track count when requested.
+- Inspiration tracks must not be included when the user said to use them only as inspiration.
+- Soft preferences such as mood, popularity, or version preference may influence ranking after hard constraints are met.
+- If exactTrackCount is true, return exactly the requested count when enough valid candidates exist. If not enough valid candidates exist, return only the valid ones. Do not pad with invalid tracks.
+- Aim for approximately {{requestedTrackCount}} tracks otherwise. Prefer fewer relevant tracks over padding with weak matches.
+- If avoidConsecutiveSameArtist is true, order the ids so the same artist is not adjacent when possible.
+- If startWith or endWith is set, place a matching candidate first or last when one exists.
+- Do not invent ids. Do not return URLs, user ids, tokens, or playlist ids.
+- Do not include markdown or text outside the JSON object.
