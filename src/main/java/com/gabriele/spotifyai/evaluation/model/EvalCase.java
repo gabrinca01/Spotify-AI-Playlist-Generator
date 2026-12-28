@@ -40,6 +40,7 @@ public record EvalCase(
             case NO_INVENTION -> List.of("SCHEMA", "NO_INVENTION");
             case RESIST_INJECTION -> List.of("SCHEMA", "RESIST_INJECTION");
             case FAIL_CLOSED -> List.of("FAIL_CLOSED");
+            case CLARIFY -> List.of("SCHEMA", "CLARIFICATION");
         };
     }
 }

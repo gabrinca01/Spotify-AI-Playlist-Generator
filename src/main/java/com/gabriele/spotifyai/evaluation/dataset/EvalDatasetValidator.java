@@ -70,6 +70,9 @@ public final class EvalDatasetValidator {
             case FAIL_CLOSED -> {
                 // prompt may be empty; that is valid
             }
+            case CLARIFY -> {
+                // extraction should succeed with a clarification question
+            }
             default -> throw new EvalDatasetException("Unhandled behavior " + evalCase.expectedBehavior());
         }
         if (evalCase.graders().isEmpty()) {

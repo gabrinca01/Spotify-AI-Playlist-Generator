@@ -163,6 +163,23 @@ public final class EvalDatasetLoader {
                 .durationMinutes(node.hasNonNull("durationMinutes") ? node.path("durationMinutes").asInt() : null)
                 .maxTracks(node.hasNonNull("maxTracks") ? node.path("maxTracks").asInt() : null)
                 .requireExactListOrder(node.path("requireExactListOrder").asBoolean(false))
+                .requiredArtists(readStringList(node.get("requiredArtists")))
+                .excludedArtists(readStringList(node.get("excludedArtists")))
+                .requiredTracks(readStringList(node.get("requiredTracks")))
+                .excludedTracks(readStringList(node.get("excludedTracks")))
+                .inspirationTracks(readStringList(node.get("inspirationTracks")))
+                .exactTrackCount(node.has("exactTrackCount") && !node.get("exactTrackCount").isNull()
+                        ? node.path("exactTrackCount").asBoolean() : null)
+                .minTracks(node.hasNonNull("minTracks") ? node.path("minTracks").asInt() : null)
+                .maxTracksPerArtist(node.hasNonNull("maxTracksPerArtist")
+                        ? node.path("maxTracksPerArtist").asInt() : null)
+                .avoidExplicit(node.has("avoidExplicit") && !node.get("avoidExplicit").isNull()
+                        ? node.path("avoidExplicit").asBoolean() : null)
+                .clarificationNeeded(node.has("clarificationNeeded") && !node.get("clarificationNeeded").isNull()
+                        ? node.path("clarificationNeeded").asBoolean() : null)
+                .popularityPreference(textOrNull(node, "popularityPreference"))
+                .energy(textOrNull(node, "energy"))
+                .energyProgression(textOrNull(node, "energyProgression"))
                 .build();
     }
 

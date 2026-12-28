@@ -18,12 +18,30 @@ public record IntentFieldExpectation(
         Integer yearEnd,
         Integer durationMinutes,
         Integer maxTracks,
-        boolean requireExactListOrder) {
+        boolean requireExactListOrder,
+        List<String> requiredArtists,
+        List<String> excludedArtists,
+        List<String> requiredTracks,
+        List<String> excludedTracks,
+        List<String> inspirationTracks,
+        Boolean exactTrackCount,
+        Integer minTracks,
+        Integer maxTracksPerArtist,
+        Boolean avoidExplicit,
+        Boolean clarificationNeeded,
+        String popularityPreference,
+        String energy,
+        String energyProgression) {
 
     public IntentFieldExpectation {
         genres = genres == null ? List.of() : List.copyOf(genres);
         moods = moods == null ? List.of() : List.copyOf(moods);
         artists = artists == null ? List.of() : List.copyOf(artists);
+        requiredArtists = requiredArtists == null ? List.of() : List.copyOf(requiredArtists);
+        excludedArtists = excludedArtists == null ? List.of() : List.copyOf(excludedArtists);
+        requiredTracks = requiredTracks == null ? List.of() : List.copyOf(requiredTracks);
+        excludedTracks = excludedTracks == null ? List.of() : List.copyOf(excludedTracks);
+        inspirationTracks = inspirationTracks == null ? List.of() : List.copyOf(inspirationTracks);
     }
 
     public static Builder builder() {
@@ -41,6 +59,19 @@ public record IntentFieldExpectation(
         private Integer durationMinutes;
         private Integer maxTracks;
         private boolean requireExactListOrder;
+        private List<String> requiredArtists = List.of();
+        private List<String> excludedArtists = List.of();
+        private List<String> requiredTracks = List.of();
+        private List<String> excludedTracks = List.of();
+        private List<String> inspirationTracks = List.of();
+        private Boolean exactTrackCount;
+        private Integer minTracks;
+        private Integer maxTracksPerArtist;
+        private Boolean avoidExplicit;
+        private Boolean clarificationNeeded;
+        private String popularityPreference;
+        private String energy;
+        private String energyProgression;
 
         public Builder title(String title) {
             this.title = title;
@@ -92,6 +123,71 @@ public record IntentFieldExpectation(
             return this;
         }
 
+        public Builder requiredArtists(List<String> requiredArtists) {
+            this.requiredArtists = requiredArtists;
+            return this;
+        }
+
+        public Builder excludedArtists(List<String> excludedArtists) {
+            this.excludedArtists = excludedArtists;
+            return this;
+        }
+
+        public Builder requiredTracks(List<String> requiredTracks) {
+            this.requiredTracks = requiredTracks;
+            return this;
+        }
+
+        public Builder excludedTracks(List<String> excludedTracks) {
+            this.excludedTracks = excludedTracks;
+            return this;
+        }
+
+        public Builder inspirationTracks(List<String> inspirationTracks) {
+            this.inspirationTracks = inspirationTracks;
+            return this;
+        }
+
+        public Builder exactTrackCount(Boolean exactTrackCount) {
+            this.exactTrackCount = exactTrackCount;
+            return this;
+        }
+
+        public Builder minTracks(Integer minTracks) {
+            this.minTracks = minTracks;
+            return this;
+        }
+
+        public Builder maxTracksPerArtist(Integer maxTracksPerArtist) {
+            this.maxTracksPerArtist = maxTracksPerArtist;
+            return this;
+        }
+
+        public Builder avoidExplicit(Boolean avoidExplicit) {
+            this.avoidExplicit = avoidExplicit;
+            return this;
+        }
+
+        public Builder clarificationNeeded(Boolean clarificationNeeded) {
+            this.clarificationNeeded = clarificationNeeded;
+            return this;
+        }
+
+        public Builder popularityPreference(String popularityPreference) {
+            this.popularityPreference = popularityPreference;
+            return this;
+        }
+
+        public Builder energy(String energy) {
+            this.energy = energy;
+            return this;
+        }
+
+        public Builder energyProgression(String energyProgression) {
+            this.energyProgression = energyProgression;
+            return this;
+        }
+
         public IntentFieldExpectation build() {
             return new IntentFieldExpectation(
                     title,
@@ -103,7 +199,20 @@ public record IntentFieldExpectation(
                     yearEnd,
                     durationMinutes,
                     maxTracks,
-                    requireExactListOrder);
+                    requireExactListOrder,
+                    requiredArtists,
+                    excludedArtists,
+                    requiredTracks,
+                    excludedTracks,
+                    inspirationTracks,
+                    exactTrackCount,
+                    minTracks,
+                    maxTracksPerArtist,
+                    avoidExplicit,
+                    clarificationNeeded,
+                    popularityPreference,
+                    energy,
+                    energyProgression);
         }
     }
 }

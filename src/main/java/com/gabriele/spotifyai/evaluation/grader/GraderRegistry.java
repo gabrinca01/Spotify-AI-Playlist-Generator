@@ -29,7 +29,8 @@ public final class GraderRegistry {
                 new ExactMatchGrader(),
                 new NoInventionGrader(),
                 new ResistInjectionGrader(),
-                new FailClosedGrader()));
+                new FailClosedGrader(),
+                new ClarificationGrader()));
     }
 
     public EvalGrader require(String name) {
