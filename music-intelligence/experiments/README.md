@@ -1,7 +1,8 @@
 # Experiment registry
 
-`cached-representation-registry.jsonl` is append-only. Each completed retrieval
-configuration and each ranking-equivalence check is one JSON line.
+`cached-representation-registry.jsonl` and `song-level-cache-registry.jsonl`
+are append-only. Each completed retrieval configuration and each
+ranking-equivalence check is one JSON line.
 
 Rules:
 

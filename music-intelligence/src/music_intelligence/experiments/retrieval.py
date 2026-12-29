@@ -65,6 +65,7 @@ def source_track_retrieval(
     *,
     metric: str,
     k: int = 4,
+    scores: np.ndarray | None = None,
 ) -> dict[str, Any]:
     """Retrieve other excerpts of the same source track.
 
@@ -83,7 +84,12 @@ def source_track_retrieval(
     if k < 1:
         raise ValueError("k must be positive")
 
-    scores = score_matrix(matrix, metric)
+    if scores is None:
+        scores = score_matrix(matrix, metric)
+    else:
+        scores = np.asarray(scores, dtype=np.float64)
+        if scores.shape != (n_segments, n_segments):
+            raise ValueError("scores must be a square matrix aligned with vectors")
     query_rows: list[dict[str, Any]] = []
     per_track: dict[str, dict[str, list[float]]] = {}
     precision_key = f"precision_at_{k}"

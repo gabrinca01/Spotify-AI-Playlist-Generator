@@ -134,6 +134,14 @@ python scripts/run_cached_experiments.py
 
 The script evaluates H0–H12 with mean, max, std, and mean+std pooling, L2 on and off, and cosine versus Euclidean retrieval. Every row is five-track source-track identification. Precision@4 divides same-track hits in the top 4 by 4. Recall@4 divides those hits by the four remaining same-track excerpts, so the two scores stay equal on this five-track layout. The cache must contain exactly five tracks and five excerpts per track before the chance Precision@4 baseline `4/24` is used. Track-level bootstrap intervals stay coarse because there are only five tracks; 10,000 iterations do not increase that sample. The append-only registry is `experiments/cached-representation-registry.jsonl`. Negative results stay in that file.
 
+Distance and song-level follow-ups also run from the same cache:
+
+```powershell
+python scripts/run_song_level_cache.py
+```
+
+That script compares Manhattan, angular, and leave-one-track-out regularized Mahalanobis rankings with cosine and Euclidean, then scores five song-level aggregation methods. The registry is `experiments/song-level-cache-registry.jsonl`.
+
 ## Tests
 
 ```powershell
