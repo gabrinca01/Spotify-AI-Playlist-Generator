@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from music_intelligence.experiments.bootstrap import track_bootstrap_interval
 from music_intelligence.experiments.distances import (
@@ -15,7 +16,12 @@ from music_intelligence.experiments.distances import (
 )
 from music_intelligence.experiments.pooling import pool_frames, pool_layer_frames
 from music_intelligence.experiments.registry import append_registry, read_registry
-from music_intelligence.experiments.retrieval import ranking_agreement, source_track_retrieval
+from music_intelligence.experiments.retrieval import (
+    ranking_agreement,
+    source_track_retrieval,
+    validate_five_track_cache,
+)
+from music_intelligence.experiments.run import run_cached_experiments
 
 
 def test_pooling_methods_and_mean_std_width() -> None:
@@ -65,29 +71,129 @@ def test_unnormalized_euclidean_can_change_rankings() -> None:
     assert cosine_rank != euclidean_rank
 
 
+def _clustered_five_excerpt_vectors() -> tuple[np.ndarray, list[str], list[str]]:
+    vectors = []
+    track_ids: list[str] = []
+    segment_ids: list[str] = []
+    for track_idx, track_id in enumerate(["a", "b", "c", "d", "e"]):
+        for excerpt_idx in range(5):
+            vector = np.zeros(5, dtype=np.float64)
+            vector[track_idx] = 1.0
+            vector[(track_idx + 1) % 5] = 0.01 * excerpt_idx
+            vectors.append(vector)
+            track_ids.append(track_id)
+            segment_ids.append(f"{track_id}-{excerpt_idx}")
+    return np.stack(vectors, axis=0), track_ids, segment_ids
+
+
 def test_source_track_retrieval_and_track_bootstrap() -> None:
-    vectors = np.array(
-        [
-            [1.0, 0.0],
-            [0.9, 0.1],
-            [0.0, 1.0],
-            [0.1, 0.9],
-        ],
-        dtype=np.float64,
-    )
+    vectors, track_ids, segment_ids = _clustered_five_excerpt_vectors()
     retrieval = source_track_retrieval(
         vectors,
-        ["a", "a", "b", "b"],
-        ["S1", "S2", "S1", "S2"],
+        track_ids,
+        segment_ids,
+        metric="cosine",
+        k=4,
+    )
+    assert retrieval["task"] == "five_track_source_track_identification"
+    assert retrieval["k"] == 4
+    assert retrieval["precision_at_4"] == 1.0
+    assert retrieval["recall_at_4"] == 1.0
+    interval = track_bootstrap_interval([1.0, 0.5, 0.8, 0.9, 0.7], n_bootstrap=200, seed=0)
+    assert interval["unit"] == "track"
+    assert interval["n_tracks"] == 5
+    assert interval["ci_low"] <= interval["mean"] <= interval["ci_high"]
+    assert "insufficient for strong statistical conclusions" in interval["note"]
+    assert "does not increase the sample size" in interval["note"]
+
+
+def test_precision_and_recall_differ_when_k_differs_from_relevant_count() -> None:
+    vectors, track_ids, segment_ids = _clustered_five_excerpt_vectors()
+    at_one = source_track_retrieval(
+        vectors,
+        track_ids,
+        segment_ids,
         metric="cosine",
         k=1,
     )
-    assert retrieval["task"] == "five_track_source_track_identification"
-    assert retrieval["precision_at_4"] == 1.0
-    interval = track_bootstrap_interval([1.0, 0.5], n_bootstrap=200, seed=0)
-    assert interval["unit"] == "track"
-    assert interval["n_tracks"] == 2
-    assert interval["ci_low"] <= interval["mean"] <= interval["ci_high"]
+    assert at_one["k"] == 1
+    assert "precision_at_4" not in at_one
+    assert at_one["precision_at_1"] == 1.0
+    assert at_one["recall_at_1"] == 0.25
+    assert at_one["per_query"][0]["n_relevant_candidates"] == 4
+
+    at_four = source_track_retrieval(
+        vectors,
+        track_ids,
+        segment_ids,
+        metric="cosine",
+        k=4,
+    )
+    assert at_four["precision_at_4"] == 1.0
+    assert at_four["recall_at_4"] == 1.0
+
+    mixed_vectors = np.array(
+        [
+            [1.0, 0.0],
+            [0.99, 0.01],
+            [0.98, 0.02],
+            [0.0, 1.0],
+            [0.01, 0.99],
+            [0.02, 0.98],
+        ],
+        dtype=np.float64,
+    )
+    mixed = source_track_retrieval(
+        mixed_vectors,
+        ["a", "a", "a", "b", "b", "b"],
+        ["S1", "S2", "S3", "S1", "S2", "S3"],
+        metric="cosine",
+        k=4,
+    )
+    assert mixed["per_query"][0]["n_relevant_candidates"] == 2
+    assert mixed["precision_at_4"] == 0.5
+    assert mixed["recall_at_4"] == 1.0
+
+
+def test_five_track_cache_assumptions() -> None:
+    track_ids = [track for track in ["a", "b", "c", "d", "e"] for _ in range(5)]
+    layout = validate_five_track_cache(track_ids, n_segments=25, n_layers=13)
+    assert layout["n_tracks"] == 5
+    assert layout["excerpts_per_track"] == 5
+    assert layout["n_relevant_candidates"] == 4
+    assert layout["chance_precision_at_4"] == 4 / 24
+
+    four_tracks = [track for track in ["a", "b", "c", "d"] for _ in range(5)] + ["d"] * 5
+    with pytest.raises(ValueError, match="exactly 5 tracks"):
+        validate_five_track_cache(four_tracks, n_segments=25, n_layers=13)
+    uneven = ["a"] * 6 + ["b"] * 4 + ["c"] * 5 + ["d"] * 5 + ["e"] * 5
+    with pytest.raises(ValueError, match="exactly 5 excerpts per track"):
+        validate_five_track_cache(uneven, n_segments=25, n_layers=13)
+    with pytest.raises(ValueError, match="13 layers"):
+        validate_five_track_cache(track_ids, n_segments=25, n_layers=12)
+
+
+def test_run_cached_experiments_rejects_invalid_cache_layout(tmp_path: Path) -> None:
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    frames = np.zeros((20, 13, 2, 3), dtype=np.float32)
+    pooled = np.zeros((20, 13, 3), dtype=np.float32)
+    np.savez_compressed(cache_dir / "frames.npz", frames=frames)
+    np.savez_compressed(cache_dir / "pooled.npz", pooled=pooled)
+    (cache_dir / "metadata.json").write_text("{}", encoding="utf-8")
+    lines = []
+    for idx in range(20):
+        lines.append(
+            json.dumps({"track_id": f"t{idx // 5}", "segment_id": f"s{idx}"})
+        )
+    (cache_dir / "segments.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="exactly 25 excerpts"):
+        run_cached_experiments(
+            cache_dir,
+            registry_path=tmp_path / "registry.jsonl",
+            output_dir=tmp_path / "out",
+            n_bootstrap=10,
+        )
 
 
 def test_registry_appends_and_keeps_negative_rows(tmp_path: Path) -> None:

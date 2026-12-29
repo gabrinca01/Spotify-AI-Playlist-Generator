@@ -42,7 +42,9 @@ def track_bootstrap_interval(
         "ci_low": lower,
         "ci_high": upper,
         "note": (
-            "Track-level bootstrap with five tracks. The interval is coarse "
-            "and is not a musical-similarity confidence statement."
+            "Track-level bootstrap. Five tracks are insufficient for strong "
+            "statistical conclusions. The interval is coarse and is not a "
+            "musical-similarity confidence statement. The bootstrap iteration "
+            "count does not increase the sample size."
         ),
     }

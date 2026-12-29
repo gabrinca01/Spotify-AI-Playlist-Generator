@@ -9,7 +9,10 @@ from music_intelligence.experiments.distances import (
     rank_candidates,
 )
 from music_intelligence.experiments.pooling import POOLING_METHODS, pool_frames, pool_layer_frames
-from music_intelligence.experiments.retrieval import source_track_retrieval
+from music_intelligence.experiments.retrieval import (
+    source_track_retrieval,
+    validate_five_track_cache,
+)
 
 __all__ = [
     "POOLING_METHODS",
@@ -22,4 +25,5 @@ __all__ = [
     "rank_candidates",
     "source_track_retrieval",
     "track_bootstrap_interval",
+    "validate_five_track_cache",
 ]

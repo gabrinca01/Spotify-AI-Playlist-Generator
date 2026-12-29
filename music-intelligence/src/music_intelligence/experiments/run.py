@@ -13,15 +13,18 @@ from music_intelligence.experiments.distances import METRICS, prepare_vectors
 from music_intelligence.experiments.pooling import POOLING_METHODS, pool_layer_frames
 from music_intelligence.experiments.registry import append_registry, utc_now
 from music_intelligence.experiments.retrieval import (
+    FIVE_TRACK_CHANCE_PRECISION_AT_4,
+    FIVE_TRACK_K,
     TASK_LABEL,
     ranking_agreement,
     source_track_retrieval,
+    validate_five_track_cache,
 )
 from music_intelligence.recovery.cache import load_cache
 
 LAYERS = tuple(range(13))
 L2_FLAGS = (False, True)
-CHANCE_PRECISION_AT_4 = 4 / 24
+CHANCE_PRECISION_AT_4 = FIVE_TRACK_CHANCE_PRECISION_AT_4
 BASELINE = {
     "pooling": "mean",
     "l2": True,
@@ -53,10 +56,13 @@ def run_cached_experiments(
     if frames.ndim != 4:
         raise ValueError("Cached frames must have shape (n_segments, n_layers, time, dim)")
     n_segments, n_layers, _, _ = frames.shape
-    if n_layers != 13:
-        raise ValueError(f"Expected 13 layers H0-H12, found {n_layers}")
-    if n_segments != 25:
-        raise ValueError(f"Expected 25 five-track excerpts, found {n_segments}")
+    cache_layout = validate_five_track_cache(
+        cache.track_ids,
+        n_segments=n_segments,
+        n_layers=n_layers,
+    )
+    if cache_layout["chance_precision_at_4"] != CHANCE_PRECISION_AT_4:
+        raise ValueError("Chance Precision@4 baseline does not match the validated cache layout")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     run_id = utc_now()
@@ -77,6 +83,7 @@ def run_cached_experiments(
                         cache.track_ids,
                         cache.segment_ids,
                         metric=metric,
+                        k=FIVE_TRACK_K,
                     )
                     exp_id = experiment_id(
                         layer_idx=layer_idx,
