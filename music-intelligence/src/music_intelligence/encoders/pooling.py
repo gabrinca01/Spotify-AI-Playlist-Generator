@@ -35,8 +35,9 @@ def mean_pool_time(hidden_states: torch.Tensor, valid_frames: int | None = None)
 def mean_pool_windows(vectors: list[np.ndarray]) -> np.ndarray:
     """Average window vectors into one recording vector.
 
-    Each window has equal weight, including a padded final window. Duration
-    weighting is left for a later experiment.
+    Each window has equal weight, including a padded final window. This is the
+    existing baseline. Duration weighting is a separate future experiment and
+    is not applied here.
     """
     if not vectors:
         raise ValueError("Cannot pool an empty list of window embeddings")

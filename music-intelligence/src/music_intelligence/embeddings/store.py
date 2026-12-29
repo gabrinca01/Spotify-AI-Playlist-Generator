@@ -49,6 +49,7 @@ class EmbeddingStore:
         return self.directory / "run_metadata.json"
 
     def exists(self) -> bool:
+        self.recover_interrupted_write()
         return self.metadata_path.is_file()
 
     def read_metadata(self) -> dict[str, Any]:
@@ -95,7 +96,9 @@ class EmbeddingStore:
     ) -> None:
         """Write a complete output set through a temporary directory."""
         self.directory.parent.mkdir(parents=True, exist_ok=True)
-        staging = self.directory.parent / f".{self.directory.name}.tmp"
+        self.recover_interrupted_write()
+        staging = self._staging_path()
+        backup = self._backup_path()
         if staging.exists():
             shutil.rmtree(staging)
         staging.mkdir(parents=True)
@@ -118,18 +121,39 @@ class EmbeddingStore:
                 embeddings=np.asarray(window_vectors, dtype=np.float32),
             )
             if self.directory.exists():
-                backup = self.directory.parent / f".{self.directory.name}.bak"
                 if backup.exists():
                     shutil.rmtree(backup)
                 self.directory.rename(backup)
-                staging.rename(self.directory)
+                try:
+                    staging.rename(self.directory)
+                except Exception:
+                    if not self.directory.exists() and backup.exists():
+                        backup.rename(self.directory)
+                    raise
                 shutil.rmtree(backup)
             else:
                 staging.rename(self.directory)
         except Exception:
             if staging.exists():
                 shutil.rmtree(staging)
+            if not self.directory.exists() and backup.exists():
+                backup.rename(self.directory)
             raise
+
+    def recover_interrupted_write(self) -> None:
+        """Restore the previous cache if a replacement stopped mid-rename."""
+        backup = self._backup_path()
+        if not self.directory.exists() and backup.exists():
+            backup.rename(self.directory)
+        staging = self._staging_path()
+        if staging.exists() and self.directory.exists():
+            shutil.rmtree(staging)
+
+    def _staging_path(self) -> Path:
+        return self.directory.parent / f".{self.directory.name}.tmp"
+
+    def _backup_path(self) -> Path:
+        return self.directory.parent / f".{self.directory.name}.bak"
 
 
 def utc_now() -> str:

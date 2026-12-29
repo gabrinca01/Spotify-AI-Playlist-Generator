@@ -65,7 +65,7 @@ def run_extraction(
             "The pipeline does not download audio or create placeholder tracks."
         )
 
-    fingerprint = _fingerprint(config, encoder)
+    fingerprint = _fingerprint(config, encoder, selected)
     store = EmbeddingStore(config.output.directory)
     previous_tracks: list[TrackEmbeddingRecord] = []
     previous_vectors = np.zeros((0, encoder.embedding_dimension), dtype=np.float32)
@@ -168,6 +168,7 @@ def run_extraction(
             "fingerprint": fingerprint,
             "encoder_name": encoder.name,
             "encoder_revision": encoder.revision,
+            "encoder_requested_revision": getattr(encoder, "requested_revision", encoder.revision),
             "pooling": encoder.pooling,
             "sample_rate": encoder.sample_rate,
             "segment_duration_seconds": config.audio.segment_duration_seconds,
@@ -213,22 +214,53 @@ def _select(records: list[ManifestRecord], limit: int | None) -> list[ManifestRe
     return available[:limit]
 
 
-def _fingerprint(config: ExperimentConfig, encoder: AudioEncoder) -> str:
-    payload = "|".join(
-        [
-            str(config.dataset.manifest_path),
-            sha256_file(config.dataset.manifest_path),
-            str(config.audio.sample_rate),
-            str(config.audio.segment_duration_seconds),
-            str(config.audio.segment_overlap_seconds),
-            config.audio.incomplete_window,
-            encoder.name,
-            encoder.revision,
-            encoder.pooling,
-            str(config.runtime.seed),
-        ]
-    )
-    return sha256_text(payload)
+def _fingerprint(
+    config: ExperimentConfig,
+    encoder: AudioEncoder,
+    selected: list[ManifestRecord],
+) -> str:
+    """Hash every setting and audio file that can change extracted embeddings.
+
+    Log level, output directory, and config path do not affect embeddings and
+    are omitted. Audio bytes are hashed so replacing a file at the same path
+    invalidates the cache.
+    """
+    audio_files = []
+    for record in selected:
+        path = record.resolved_audio_path
+        audio_files.append(
+            {
+                "track_id": record.track_id,
+                "audio_sha256": sha256_file(path) if path.is_file() else "missing",
+            }
+        )
+    payload = {
+        "audio": {
+            "channels": config.audio.channels,
+            "incomplete_window": config.audio.incomplete_window,
+            "max_duration_seconds": config.audio.max_duration_seconds,
+            "min_duration_seconds": config.audio.min_duration_seconds,
+            "sample_rate": config.audio.sample_rate,
+            "segment_duration_seconds": config.audio.segment_duration_seconds,
+            "segment_overlap_seconds": config.audio.segment_overlap_seconds,
+        },
+        "audio_files": audio_files,
+        "encoder": {
+            "name": encoder.name,
+            "pooling": encoder.pooling,
+            "requested_revision": config.encoder.revision,
+            "revision": encoder.revision,
+            "trust_remote_code": config.encoder.trust_remote_code,
+        },
+        "manifest_sha256": sha256_file(config.dataset.manifest_path),
+        "runtime": {
+            "batch_size": config.runtime.batch_size,
+            "device": config.runtime.device,
+            "seed": config.runtime.seed,
+        },
+        "selected_track_ids": [record.track_id for record in selected],
+    }
+    return sha256_text(json.dumps(payload, sort_keys=True, separators=(",", ":")))
 
 
 def _failed(track_id: str, encoder: AudioEncoder, reason: str) -> TrackEmbeddingRecord:

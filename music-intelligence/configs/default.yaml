@@ -17,8 +17,8 @@ audio:
 
 encoder:
   name: m-a-p/MERT-v1-95M
-  # Pin the revision used for a run. "main" follows the published checkpoint.
-  revision: main
+  # Immutable checkpoint SHA verified by the recovery metadata. Do not use a moving branch name.
+  revision: 12af15fef9d0ac838c3f475bfbbf26d2060dd4f5
   trust_remote_code: true
   # Mean-pool the last hidden state over time, then mean-pool windows.
   pooling: mean_last_hidden_state

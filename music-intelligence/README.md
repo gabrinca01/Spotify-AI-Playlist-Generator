@@ -52,7 +52,7 @@ These values were checked against the published model card, `config.json`, and `
 
 MERT is an audio encoder, not a joint text-audio model. The default window is 5 seconds and is configurable. A shorter final window is zero-padded, and pooling uses only the frames that belong to the unpadded samples.
 
-Pooling is `mean_last_hidden_state`: mean over time of the last hidden state, then an equal-weight mean over windows. This is simple and documented. It discards within-window time order, and the last layer is not guaranteed to be the best layer for every later task.
+Pooling is `mean_last_hidden_state`: mean over time of the last hidden state, then an equal-weight mean over windows. This is the existing baseline. It discards within-window time order, and the last layer is not guaranteed to be the best layer for every later task. Duration-weighted window averaging is a separate future experiment and is not part of this baseline.
 
 `transformers` is pinned to 4.47.1 because later 4.x releases broke this custom MERT code until the model repository added `conv_pos_batch_norm`.
 
@@ -101,7 +101,7 @@ Add `--allow-download` only when you intend to download the checkpoint.
 python scripts/extract_embeddings.py --config configs/default.yaml --limit 100
 ```
 
-The command supports CPU, CUDA when the installed PyTorch build can see a GPU, and the configured batch size. A second run with the same manifest and configuration skips tracks that already succeeded. If the output directory belongs to a different fingerprint, the command stops unless `--force` is passed.
+The command supports CPU, CUDA when the installed PyTorch build can see a GPU, and the configured batch size. A second run with the same manifest, audio files, and configuration skips tracks that already succeeded. The fingerprint includes SHA-256 hashes of the selected audio files and every setting that can change embeddings. If the output directory belongs to a different fingerprint, the command stops unless `--force` is passed. Default and CPU smoke configs pin MERT to the immutable revision `12af15fef9d0ac838c3f475bfbbf26d2060dd4f5`. Run metadata records both the requested revision and the revision resolved from the loaded checkpoint.
 
 Outputs are written to `data/processed/embeddings/mert-v1-95m/`:
 

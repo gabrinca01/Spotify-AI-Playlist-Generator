@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pytest
+from tests.conftest import manifest_row, write_manifest, write_tone
 
 from music_intelligence.config.models import (
     AudioConfig,
@@ -14,23 +16,27 @@ from music_intelligence.config.models import (
     RuntimeConfig,
 )
 from music_intelligence.embeddings.pipeline import run_extraction
+from music_intelligence.embeddings.store import EmbeddingStore
 from music_intelligence.encoders.base import AudioEncoder, WindowEmbedding
-from music_intelligence.exceptions import DatasetUnavailableError
-from tests.conftest import manifest_row, write_manifest, write_tone
+from music_intelligence.exceptions import DatasetUnavailableError, MusicIntelligenceError
 
 
 class FakeEncoder(AudioEncoder):
+    def __init__(self, sample_rate: int = 24000, revision: str = "test") -> None:
+        self._sample_rate = sample_rate
+        self._revision = revision
+
     @property
     def name(self) -> str:
         return "fake-encoder"
 
     @property
     def revision(self) -> str:
-        return "test"
+        return self._revision
 
     @property
     def sample_rate(self) -> int:
-        return 24000
+        return self._sample_rate
 
     @property
     def embedding_dimension(self) -> int:
@@ -42,7 +48,10 @@ class FakeEncoder(AudioEncoder):
 
     def encode_windows(self, windows, batch_size, valid_samples=None):
         return [
-            WindowEmbedding(vector=np.full(4, float(index + 1), dtype=np.float32), pooling=self.pooling)
+            WindowEmbedding(
+                vector=np.full(4, float(index + 1), dtype=np.float32),
+                pooling=self.pooling,
+            )
             for index, _window in enumerate(windows)
         ]
 
@@ -109,3 +118,73 @@ def test_rerun_skips_completed_tracks(tmp_path: Path) -> None:
     assert first.succeeded == 1
     assert second.skipped_existing == 1
     assert second.succeeded == 1
+    metadata = EmbeddingStore(config.output.directory).read_metadata()
+    assert metadata["encoder_revision"] == "test"
+    assert metadata["encoder_requested_revision"] == "test"
+
+
+def test_replacing_audio_at_the_same_path_invalidates_the_cache(tmp_path: Path) -> None:
+    audio = write_tone(tmp_path / "ok.wav", seconds=1.5)
+    manifest = write_manifest(tmp_path / "manifest.jsonl", [manifest_row("ok", "ok.wav")])
+    config = _config(tmp_path, manifest)
+    run_extraction(config, FakeEncoder())
+    write_tone(audio, seconds=2.0)
+    with pytest.raises(MusicIntelligenceError, match="different configuration or manifest"):
+        run_extraction(config, FakeEncoder())
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("sample_rate", 22050),
+        ("channels", "stereo"),
+        ("segment_duration_seconds", 4.0),
+        ("segment_overlap_seconds", 1.0),
+        ("incomplete_window", "drop"),
+        ("min_duration_seconds", 0.5),
+        ("max_duration_seconds", 800.0),
+    ],
+)
+def test_changing_an_audio_setting_invalidates_the_cache(
+    tmp_path: Path, field: str, value: object
+) -> None:
+    write_tone(tmp_path / "ok.wav", seconds=1.5)
+    manifest = write_manifest(tmp_path / "manifest.jsonl", [manifest_row("ok", "ok.wav")])
+    config = _config(tmp_path, manifest)
+    run_extraction(config, FakeEncoder())
+    changed = replace(config, audio=replace(config.audio, **{field: value}))
+    encoder = FakeEncoder(sample_rate=changed.audio.sample_rate)
+    with pytest.raises(MusicIntelligenceError, match="different configuration or manifest"):
+        run_extraction(changed, encoder)
+
+
+@pytest.mark.parametrize(
+    ("section", "field", "value"),
+    [
+        ("encoder", "revision", "other-revision"),
+        ("encoder", "trust_remote_code", True),
+        ("runtime", "batch_size", 1),
+        ("runtime", "device", "cuda"),
+        ("runtime", "seed", 7),
+    ],
+)
+def test_changing_an_encoder_or_runtime_setting_invalidates_the_cache(
+    tmp_path: Path, section: str, field: str, value: object
+) -> None:
+    write_tone(tmp_path / "ok.wav", seconds=1.5)
+    manifest = write_manifest(tmp_path / "manifest.jsonl", [manifest_row("ok", "ok.wav")])
+    config = _config(tmp_path, manifest)
+    run_extraction(config, FakeEncoder())
+    changed = replace(config, **{section: replace(getattr(config, section), **{field: value})})
+    with pytest.raises(MusicIntelligenceError, match="different configuration or manifest"):
+        run_extraction(changed, FakeEncoder())
+
+
+def test_changing_log_level_does_not_invalidate_the_cache(tmp_path: Path) -> None:
+    write_tone(tmp_path / "ok.wav", seconds=1.5)
+    manifest = write_manifest(tmp_path / "manifest.jsonl", [manifest_row("ok", "ok.wav")])
+    config = _config(tmp_path, manifest)
+    run_extraction(config, FakeEncoder())
+    changed = replace(config, runtime=replace(config.runtime, log_level="DEBUG"))
+    summary = run_extraction(changed, FakeEncoder())
+    assert summary.skipped_existing == 1

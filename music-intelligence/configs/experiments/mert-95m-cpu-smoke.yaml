@@ -14,7 +14,7 @@ audio:
 
 encoder:
   name: m-a-p/MERT-v1-95M
-  revision: main
+  revision: 12af15fef9d0ac838c3f475bfbbf26d2060dd4f5
   trust_remote_code: true
   pooling: mean_last_hidden_state
   local_files_only: false

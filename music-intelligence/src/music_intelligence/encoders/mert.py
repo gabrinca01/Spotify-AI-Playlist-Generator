@@ -56,6 +56,7 @@ class MertEncoder(AudioEncoder):
         assert self._processor is not None
         self._model.to(self._device)
         self._model.eval()
+        self._resolved_revision = _resolved_revision(self._model, self._config.revision)
         self._validate_loaded_model()
 
     @property
@@ -64,6 +65,10 @@ class MertEncoder(AudioEncoder):
 
     @property
     def revision(self) -> str:
+        return self._resolved_revision
+
+    @property
+    def requested_revision(self) -> str:
         return self._config.revision
 
     @property
@@ -161,6 +166,15 @@ class MertEncoder(AudioEncoder):
             vector = mean_pool_time(hidden[index : index + 1], valid_frames=valid_frames)[0]
             embeddings.append(WindowEmbedding(vector=vector, pooling=self.pooling))
         return embeddings
+
+
+def _resolved_revision(model: torch.nn.Module, requested: str) -> str:
+    """Return the checkpoint SHA recorded by the loaded model when present."""
+    config = getattr(model, "config", None)
+    commit = getattr(config, "_commit_hash", None)
+    if isinstance(commit, str) and commit.strip():
+        return commit.strip()
+    return requested
 
 
 def _valid_frame_count(model: torch.nn.Module, valid_samples: int, frame_count: int) -> int:
