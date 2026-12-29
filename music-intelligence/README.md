@@ -124,6 +124,18 @@ python scripts/recompute_baseline.py --from-frames
 
 `recover_baseline.py` writes frame tensors, pooled vectors, and JSON metadata under `data/processed/baseline-recovery/`. Those arrays stay out of git. `recompute_baseline.py` rebuilds pooling, cosine scores, layer gaps, and retrieval metrics from the cache without loading MERT again.
 
+## FMA-small pilot
+
+A 40-track research pilot can be built from official FMA metadata and `fma_small.zip`. Audio and embeddings stay out of git.
+
+```powershell
+python scripts/build_fma_pilot.py
+python scripts/run_fma_pilot.py --device cpu --save-frames
+python scripts/run_fma_pilot.py --skip-extract
+```
+
+The subset is `experiments/fma-pilot-subset.json`. `--skip-extract` scores the saved cache without loading MERT again. Genre hits are catalog-label probes, not human musical similarity.
+
 ## Tests
 
 ```powershell
