@@ -124,6 +124,16 @@ python scripts/recompute_baseline.py --from-frames
 
 `recover_baseline.py` writes frame tensors, pooled vectors, and JSON metadata under `data/processed/baseline-recovery/`. Those arrays stay out of git. `recompute_baseline.py` rebuilds pooling, cosine scores, layer gaps, and retrieval metrics from the cache without loading MERT again.
 
+## Cached representation experiments
+
+After the recovery cache exists, pooling, normalization, and distance comparisons run from `frames.npz` only:
+
+```powershell
+python scripts/run_cached_experiments.py
+```
+
+The script evaluates H0–H12 with mean, max, std, and mean+std pooling, L2 on and off, and cosine versus Euclidean retrieval. Every row is five-track source-track identification. The append-only registry is `experiments/cached-representation-registry.jsonl`. Negative results stay in that file.
+
 ## Tests
 
 ```powershell
