@@ -22,9 +22,15 @@ from music_intelligence.exceptions import DatasetUnavailableError, MusicIntellig
 
 
 class FakeEncoder(AudioEncoder):
-    def __init__(self, sample_rate: int = 24000, revision: str = "test") -> None:
+    def __init__(
+        self,
+        sample_rate: int = 24000,
+        revision: str = "test",
+        device: str = "cpu",
+    ) -> None:
         self._sample_rate = sample_rate
         self._revision = revision
+        self._device = device
 
     @property
     def name(self) -> str:
@@ -33,6 +39,10 @@ class FakeEncoder(AudioEncoder):
     @property
     def revision(self) -> str:
         return self._revision
+
+    @property
+    def device(self) -> str:
+        return self._device
 
     @property
     def sample_rate(self) -> int:
@@ -121,6 +131,8 @@ def test_rerun_skips_completed_tracks(tmp_path: Path) -> None:
     metadata = EmbeddingStore(config.output.directory).read_metadata()
     assert metadata["encoder_revision"] == "test"
     assert metadata["encoder_requested_revision"] == "test"
+    assert metadata["device"] == "cpu"
+    assert metadata["requested_device"] == "cpu"
 
 
 def test_replacing_audio_at_the_same_path_invalidates_the_cache(tmp_path: Path) -> None:
@@ -164,7 +176,6 @@ def test_changing_an_audio_setting_invalidates_the_cache(
         ("encoder", "revision", "other-revision"),
         ("encoder", "trust_remote_code", True),
         ("runtime", "batch_size", 1),
-        ("runtime", "device", "cuda"),
         ("runtime", "seed", 7),
     ],
 )
@@ -178,6 +189,19 @@ def test_changing_an_encoder_or_runtime_setting_invalidates_the_cache(
     changed = replace(config, **{section: replace(getattr(config, section), **{field: value})})
     with pytest.raises(MusicIntelligenceError, match="different configuration or manifest"):
         run_extraction(changed, FakeEncoder())
+
+
+def test_different_resolved_devices_produce_different_fingerprints(tmp_path: Path) -> None:
+    write_tone(tmp_path / "ok.wav", seconds=1.5)
+    manifest = write_manifest(tmp_path / "manifest.jsonl", [manifest_row("ok", "ok.wav")])
+    base = _config(tmp_path, manifest)
+    config = replace(base, runtime=replace(base.runtime, device="auto"))
+    run_extraction(config, FakeEncoder(device="cpu"))
+    metadata = EmbeddingStore(config.output.directory).read_metadata()
+    assert metadata["device"] == "cpu"
+    assert metadata["requested_device"] == "auto"
+    with pytest.raises(MusicIntelligenceError, match="different configuration or manifest"):
+        run_extraction(config, FakeEncoder(device="cuda"))
 
 
 def test_changing_log_level_does_not_invalidate_the_cache(tmp_path: Path) -> None:

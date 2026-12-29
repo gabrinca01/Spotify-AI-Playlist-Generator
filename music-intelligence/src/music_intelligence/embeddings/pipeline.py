@@ -26,6 +26,7 @@ from music_intelligence.exceptions import (
     MusicIntelligenceError,
 )
 from music_intelligence.ingestion.manifest import ManifestRecord, load_manifest
+from music_intelligence.utils.device import resolve_device
 from music_intelligence.utils.hashing import sha256_file, sha256_text
 
 logger = logging.getLogger(__name__)
@@ -171,6 +172,8 @@ def run_extraction(
             "encoder_requested_revision": getattr(encoder, "requested_revision", encoder.revision),
             "pooling": encoder.pooling,
             "sample_rate": encoder.sample_rate,
+            "device": _resolved_device(encoder, config),
+            "requested_device": config.runtime.device,
             "segment_duration_seconds": config.audio.segment_duration_seconds,
             "segment_overlap_seconds": config.audio.segment_overlap_seconds,
             "incomplete_window": config.audio.incomplete_window,
@@ -223,7 +226,7 @@ def _fingerprint(
 
     Log level, output directory, and config path do not affect embeddings and
     are omitted. Audio bytes are hashed so replacing a file at the same path
-    invalidates the cache.
+    invalidates the cache. Device is the resolved cpu or cuda value, not auto.
     """
     audio_files = []
     for record in selected:
@@ -255,12 +258,20 @@ def _fingerprint(
         "manifest_sha256": sha256_file(config.dataset.manifest_path),
         "runtime": {
             "batch_size": config.runtime.batch_size,
-            "device": config.runtime.device,
+            "device": _resolved_device(encoder, config),
             "seed": config.runtime.seed,
         },
         "selected_track_ids": [record.track_id for record in selected],
     }
     return sha256_text(json.dumps(payload, sort_keys=True, separators=(",", ":")))
+
+
+def _resolved_device(encoder: AudioEncoder, config: ExperimentConfig) -> str:
+    """Return cpu or cuda. Never fingerprint the unresolved value auto."""
+    exposed = getattr(encoder, "device", None)
+    if isinstance(exposed, str) and exposed.strip() and exposed.strip().lower() != "auto":
+        return exposed.strip().lower()
+    return resolve_device(config.runtime.device).type
 
 
 def _failed(track_id: str, encoder: AudioEncoder, reason: str) -> TrackEmbeddingRecord:

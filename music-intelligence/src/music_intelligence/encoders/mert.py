@@ -72,6 +72,10 @@ class MertEncoder(AudioEncoder):
         return self._config.revision
 
     @property
+    def device(self) -> str:
+        return self._device.type
+
+    @property
     def sample_rate(self) -> int:
         assert self._processor is not None
         return int(self._processor.sampling_rate)
