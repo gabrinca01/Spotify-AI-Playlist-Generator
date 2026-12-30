@@ -1,4 +1,4 @@
-"""Select the licensed FMA pilot subset and extract only those audio files."""
+"""Select the FMA pilot subset from classified license strings and extract those audio files."""
 
 from __future__ import annotations
 

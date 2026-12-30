@@ -63,7 +63,7 @@ def select_pilot_subset(
         )
         if len(candidate_artists) < ARTISTS_PER_GENRE:
             raise RuntimeError(
-                f"{genre} has {len(candidate_artists)} research-licensed artists "
+                f"{genre} has {len(candidate_artists)} artists with classified keep-list licenses "
                 f"with at least {MIN_TRACKS_PER_ARTIST} tracks"
             )
         chosen = [
