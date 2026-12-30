@@ -10,9 +10,11 @@ import numpy as np
 import pandas as pd
 
 from music_intelligence.fma_pilot.licenses import (
+    LICENSE_POLICY,
     allows_research_use,
     license_family,
     normalize_license,
+    permission_status,
 )
 
 PILOT_SEED = 0
@@ -107,6 +109,7 @@ def select_pilot_subset(
                         "genre_top": str(row[("track", "genre_top")]),
                         "license": license_text,
                         "license_family": license_family(license_text),
+                        "permission_status": permission_status(license_text),
                         "research_use": True,
                         "fma_split": str(row[("set", "split")]),
                         "pilot_split": artist_split[int(artist_id)],
@@ -131,6 +134,7 @@ def select_pilot_subset(
             "1 test artist. Both tracks of an artist stay in the same split."
         ),
         "split_artists": {key: sorted(values) for key, values in split_artists.items()},
+        "license_policy": dict(LICENSE_POLICY),
         "tracks": selected,
     }
 

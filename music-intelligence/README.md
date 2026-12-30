@@ -134,7 +134,7 @@ python scripts/run_fma_pilot.py --device cpu --save-frames
 python scripts/run_fma_pilot.py --skip-extract
 ```
 
-The subset is `experiments/fma-pilot-subset.json`. `--skip-extract` scores the saved cache without loading MERT again. The current experiment is an all-catalog exploratory retrieval probe: all 40 tracks are in the gallery, and the artist-disjoint split is unused metadata for later experiments. Genre hits are catalog-label probes, not human musical similarity. Artist scores are artist-label retrieval, not musical similarity. License families are classified explicitly; unknown licenses are not treated as research-permitted. That classification is an engineering check, not a legal determination.
+The subset is `experiments/fma-pilot-subset.json`. `--skip-extract` scores the saved cache without loading MERT again. The current experiment is an all-catalog exploratory retrieval probe: all 40 tracks are in the gallery, and the artist-disjoint split is unused metadata for later experiments. Genre hits are catalog-label probes, not human musical similarity. Artist scores are artist-label retrieval, not musical similarity. License families are classified explicitly; unknown licenses are not treated as research-permitted. That classification is an engineering check, not a legal determination. All 40 selected tracks stay in the subset. Permission for CC BY-NC, CC BY-NC-SA, and CC BY-NC-ND is unresolved.
 
 ## Tests
 

@@ -18,6 +18,7 @@ from music_intelligence.fma_pilot.licenses import (
     allows_research_use,
     license_family,
     needs_license_review,
+    permission_status,
 )
 from music_intelligence.fma_pilot.run import confirm_subset_licenses
 from music_intelligence.fma_pilot.subset import select_pilot_subset
@@ -135,6 +136,9 @@ def test_pilot_subset_is_artist_disjoint_and_seeded() -> None:
         artists_by_split[row["pilot_split"]].add(row["artist_id"])
         assert row["license"] != "Sampling Plus"
         assert row["license_family"] == "cc_by"
+        assert row["permission_status"] == "not_determined"
+    assert first["license_policy"]["keep_all_selected_tracks"] is True
+    assert first["license_policy"]["classification_is_legal_determination"] is False
     assert artists_by_split["train"].isdisjoint(artists_by_split["validation"])
     assert artists_by_split["train"].isdisjoint(artists_by_split["test"])
     assert artists_by_split["validation"].isdisjoint(artists_by_split["test"])
@@ -326,3 +330,19 @@ def test_committed_subset_licenses_are_classified() -> None:
     assert "unknown" not in families
     assert all(row["license_family"] == license_family(row["license"]) for row in subset["tracks"])
     assert subset["n_tracks"] == 40
+    assert subset["license_policy"]["keep_all_selected_tracks"] is True
+    assert subset["license_policy"]["classification_is_legal_determination"] is False
+    assert set(subset["license_policy"]["unresolved_permission_families"]) == {
+        "cc_by_nc",
+        "cc_by_nc_sa",
+        "cc_by_nc_nd",
+    }
+    unresolved_families = {"cc_by_nc", "cc_by_nc_sa", "cc_by_nc_nd"}
+    unresolved = [
+        row for row in subset["tracks"] if row["license_family"] in unresolved_families
+    ]
+    assert len(unresolved) == 32
+    assert all(row["permission_status"] == "unresolved" for row in unresolved)
+    assert all(
+        row["permission_status"] == permission_status(row["license"]) for row in subset["tracks"]
+    )

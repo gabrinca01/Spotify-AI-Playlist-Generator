@@ -23,9 +23,31 @@ LICENSE_FAMILIES = (
     "art_libre",
 )
 
-# Local research on this machine keeps the existing 40-track subset,
-# including NC and ND grants. Audio and embeddings are not redistributed.
-# This allow-list is an engineering choice for that local probe.
+# The user chose to keep all 40 selected tracks in this local probe.
+# Permission for CC BY-NC, CC BY-NC-SA, and CC BY-NC-ND is unresolved.
+# Keeping those tracks is not a finding that the licenses allow this use.
+# Audio and embeddings are not redistributed.
+UNRESOLVED_PERMISSION_FAMILIES = frozenset(
+    {
+        "cc_by_nc",
+        "cc_by_nc_sa",
+        "cc_by_nc_nd",
+    }
+)
+LICENSE_POLICY = {
+    "keep_all_selected_tracks": True,
+    "n_tracks_kept": 40,
+    "unresolved_permission_families": sorted(UNRESOLVED_PERMISSION_FAMILIES),
+    "classification_is_legal_determination": False,
+    "note": (
+        "All 40 selected tracks stay in this pilot. Permission for CC BY-NC, "
+        "CC BY-NC-SA, and CC BY-NC-ND is unresolved. License family labels are "
+        "an engineering classification of the metadata string, not a legal "
+        "determination."
+    ),
+}
+
+# Local-probe keep list only. Inclusion here does not resolve permission.
 _LOCAL_RESEARCH_FAMILIES = frozenset(
     {
         "cc0_public_domain",
@@ -104,7 +126,15 @@ def license_family(value: object) -> str:
 
 
 def allows_research_use(value: object) -> bool:
+    """Keep-list for this local probe. Not a legal permission finding."""
     return license_family(value) in _LOCAL_RESEARCH_FAMILIES
+
+
+def permission_status(value: object) -> str:
+    family = license_family(value)
+    if family in UNRESOLVED_PERMISSION_FAMILIES:
+        return "unresolved"
+    return "not_determined"
 
 
 def needs_license_review(value: object) -> bool:

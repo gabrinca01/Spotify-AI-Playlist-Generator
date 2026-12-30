@@ -15,6 +15,9 @@ Rules:
   Artist hits are artist-label retrieval, not human musical similarity.
 - Evaluation fails if the cache is missing tracks, excerpts, layers, or aligned metadata.
 - License families are classified explicitly. Unknown licenses need review.
+- All 40 selected tracks stay in the subset. Permission for CC BY-NC,
+  CC BY-NC-SA, and CC BY-NC-ND is unresolved. Classification is not a legal
+  determination.
 - 10,000 artist bootstrap draws resample 20 artists. They are not 10,000
   independent observations.
 - A lower Precision or MRR than the same-layer baseline stays in the registry.
