@@ -18,6 +18,50 @@ SONG_METHODS = (
 )
 TOPK_SEGMENTS = 2
 
+METHOD_DEFINITIONS = {
+    "mean_song_vector": {
+        "query_representation": "query_excerpt",
+        "candidate_representation": "mean of remaining candidate excerpts",
+        "query_exclusion": "query excerpt removed from its own song before the mean",
+        "aggregation": "unweighted mean of the remaining excerpt vectors",
+        "fewer_than_k": "uses every remaining excerpt",
+    },
+    "segment_centroid": {
+        "query_representation": "query_excerpt",
+        "candidate_representation": "centroid of remaining candidate excerpts",
+        "query_exclusion": "query excerpt removed from its own song before the centroid",
+        "aggregation": "unweighted mean of the remaining excerpt vectors",
+        "fewer_than_k": "uses every remaining excerpt",
+        "note": (
+            "After the self-comparison fix, this is the same scoring rule as "
+            "mean_song_vector: one query excerpt against a candidate centroid. "
+            "The previous query-song centroid used the same members as the "
+            "own-song candidate centroid and scored 1.0 by construction."
+        ),
+    },
+    "max_segment_similarity": {
+        "query_representation": "query_excerpt",
+        "candidate_representation": "candidate excerpts",
+        "query_exclusion": "query excerpt removed from its own song",
+        "aggregation": "maximum cosine between the query excerpt and a candidate excerpt",
+        "fewer_than_k": "uses every remaining excerpt",
+    },
+    "topk_segment_average": {
+        "query_representation": "query_excerpt",
+        "candidate_representation": "candidate excerpts",
+        "query_exclusion": "query excerpt removed from its own song",
+        "aggregation": "mean of the top-k excerpt cosines",
+        "fewer_than_k": "k is reduced to the number of remaining excerpts",
+    },
+    "mean_segment_similarity": {
+        "query_representation": "query_excerpt",
+        "candidate_representation": "candidate excerpts",
+        "query_exclusion": "query excerpt removed from its own song",
+        "aggregation": "mean cosine over the remaining candidate excerpts",
+        "fewer_than_k": "uses every remaining excerpt",
+    },
+}
+
 
 def _track_index(track_ids: list[str]) -> tuple[list[str], dict[str, list[int]]]:
     ordered: list[str] = []
@@ -30,7 +74,7 @@ def _track_index(track_ids: list[str]) -> tuple[list[str], dict[str, list[int]]]
     return ordered, groups
 
 
-def _candidate_segments(
+def candidate_segments(
     groups: dict[str, list[int]],
     track_id: str,
     query_idx: int,
@@ -43,6 +87,18 @@ def _candidate_segments(
 
 def _mean_vector(vectors: np.ndarray, indices: list[int]) -> np.ndarray:
     return np.mean(vectors[np.asarray(indices, dtype=np.int64)], axis=0)
+
+
+def song_candidate_members(
+    track_ids: list[str],
+    query_idx: int,
+) -> dict[str, list[int]]:
+    """Return the excerpts used for each candidate song after self-exclusion."""
+    _songs, groups = _track_index(track_ids)
+    return {
+        track_id: candidate_segments(groups, track_id, query_idx)
+        for track_id in groups
+    }
 
 
 def song_level_retrieval(
@@ -81,13 +137,11 @@ def song_level_retrieval(
         query_track = track_ids[query_idx]
         scores = np.empty(n_songs, dtype=np.float64)
         for song_pos, song_id in enumerate(songs):
-            members = _candidate_segments(groups, song_id, query_idx)
+            members = candidate_segments(groups, song_id, query_idx)
             scores[song_pos] = _song_score(
                 matrix,
                 segment_cosine,
                 query_idx=query_idx,
-                query_track=query_track,
-                groups=groups,
                 members=members,
                 method=method,
                 topk=topk,
@@ -129,6 +183,7 @@ def song_level_retrieval(
         "gallery": "songs",
         "self_exclusion": "query_excerpt_removed_from_own_song",
         "method": method,
+        "method_definition": METHOD_DEFINITIONS[method],
         "topk_segments": topk if method == "topk_segment_average" else None,
         "n_queries": n_segments,
         "n_songs": n_songs,
@@ -139,7 +194,33 @@ def song_level_retrieval(
         "per_track": per_track_rows,
         "rankings": rankings,
         "song_index": song_index,
+        "claim_scope": (
+            "Five-track source-track identification only. "
+            "Not a musical-similarity result."
+        ),
     }
+
+
+def candidate_song_score(
+    vectors: np.ndarray,
+    track_ids: list[str],
+    *,
+    query_idx: int,
+    candidate_track: str,
+    method: str,
+    topk: int = TOPK_SEGMENTS,
+) -> float:
+    """Score one query excerpt against one candidate song after self-exclusion."""
+    matrix = np.asarray(vectors, dtype=np.float64)
+    members = song_candidate_members(track_ids, query_idx)[candidate_track]
+    return _song_score(
+        matrix,
+        cosine_scores(matrix),
+        query_idx=query_idx,
+        members=members,
+        method=method,
+        topk=topk,
+    )
 
 
 def _song_score(
@@ -147,21 +228,14 @@ def _song_score(
     segment_cosine: np.ndarray,
     *,
     query_idx: int,
-    query_track: str,
-    groups: dict[str, list[int]],
     members: list[int],
     method: str,
     topk: int,
 ) -> float:
-    if method == "mean_song_vector":
+    query_vector = vectors[query_idx]
+    if method in {"mean_song_vector", "segment_centroid"}:
         song_vector = _mean_vector(vectors, members)
-        pair = cosine_scores(np.vstack([vectors[query_idx], song_vector]))
-        return float(pair[0, 1])
-    if method == "segment_centroid":
-        query_members = _candidate_segments(groups, query_track, query_idx)
-        query_centroid = _mean_vector(vectors, query_members)
-        song_centroid = _mean_vector(vectors, members)
-        pair = cosine_scores(np.vstack([query_centroid, song_centroid]))
+        pair = cosine_scores(np.vstack([query_vector, song_vector]))
         return float(pair[0, 1])
     similarities = segment_cosine[query_idx, np.asarray(members, dtype=np.int64)]
     if method == "max_segment_similarity":

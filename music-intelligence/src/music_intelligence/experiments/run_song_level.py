@@ -32,6 +32,14 @@ CHANCE_PRECISION_AT_4 = 4 / 24
 CLAIM_SCOPE = (
     "Five-track source-track identification only. Not a musical-similarity result."
 )
+MAHALANOBIS_LIMITATION = (
+    "Exploratory leave-one-track-out Mahalanobis only. Five independent tracks "
+    "and 25 excerpts are not enough for a reliable 768-d covariance estimate. "
+    "Each fit uses 20 excerpt vectors from four tracks. Those excerpts are "
+    "correlated observations, not 20 independent tracks. Ledoit-Wolf shrinkage "
+    "can make the matrix invertible; it does not make the estimate statistically "
+    "reliable. 10,000 bootstrap draws do not increase the five-track sample."
+)
 
 
 def leave_one_track_out_mahalanobis_scores(
@@ -53,13 +61,20 @@ def leave_one_track_out_mahalanobis_scores(
     held_out_tracks = list(dict.fromkeys(track_ids))
     for held_out in held_out_tracks:
         fit_idx = [idx for idx, track_id in enumerate(track_ids) if track_id != held_out]
+        held_out_idx = [idx for idx, track_id in enumerate(track_ids) if track_id == held_out]
+        if any(track_ids[idx] == held_out for idx in fit_idx):
+            raise RuntimeError(f"Held-out track {held_out} leaked into the covariance fit")
         precision, info = fit_regularized_precision(matrix[fit_idx])
         info = {
             **info,
             "held_out_track": held_out,
             "held_out_unit": "track",
+            "held_out_excerpt_indices": held_out_idx,
+            "n_held_out_excerpts": len(held_out_idx),
+            "n_independent_fit_tracks": len({track_ids[idx] for idx in fit_idx}),
             "query_track_vectors_in_fit": False,
             "held_out_query_labels_used_as_independent": False,
+            "limitation": MAHALANOBIS_LIMITATION,
         }
         fits.append(info)
         track_scores = mahalanobis_scores(matrix, precision)
@@ -159,6 +174,12 @@ def run_song_level_cache_experiments(
                             if metric == "mahalanobis"
                             else None
                         ),
+                        "metric_status": (
+                            "exploratory" if metric == "mahalanobis" else "comparison"
+                        ),
+                        "limitation": (
+                            MAHALANOBIS_LIMITATION if metric == "mahalanobis" else None
+                        ),
                         "vector_dim": int(vectors.shape[1]),
                         "precision_at_4": retrieval["precision_at_4"],
                         "recall_at_4": retrieval["recall_at_4"],
@@ -208,6 +229,7 @@ def run_song_level_cache_experiments(
                     "l2": True,
                     "metric": "cosine",
                     "method": method,
+                    "method_definition": retrieval["method_definition"],
                     "topk_segments": retrieval["topk_segments"],
                     "precision_at_1": retrieval["precision_at_1"],
                     "mrr": retrieval["mrr"],
@@ -260,6 +282,7 @@ def run_song_level_cache_experiments(
         "distance_equivalences": equivalences,
         "song_equivalences": song_equivalences,
         "mahalanobis_fits": mahalanobis_fits,
+        "mahalanobis_limitation": MAHALANOBIS_LIMITATION,
         "memory_note": {
             "segment_vectors_float64_bytes": int(25 * dim * 8),
             "song_mean_vectors_float64_bytes": int(5 * dim * 8),
@@ -278,6 +301,30 @@ def run_song_level_cache_experiments(
 def _distance_id(layer_idx: int, l2: bool, metric: str) -> str:
     l2_label = "l2_on" if l2 else "l2_off"
     return f"dist_h{layer_idx}_mean_{l2_label}_{metric}"
+
+
+def _equivalence_interpretation(name: str, l2: bool) -> str:
+    if name == "angular_vs_cosine":
+        return (
+            "Implementation sanity check. arccos is strictly decreasing on "
+            "[-1, 1], so angular rankings must match cosine for non-degenerate "
+            "vectors. This is not evidence that angular distance is a better metric."
+        )
+    if name == "euclidean_vs_cosine" and l2:
+        return (
+            "After L2 normalization, Euclidean and cosine rankings must match "
+            "because ||u-v||^2 = 2 - 2 cos(u, v) for unit vectors."
+        )
+    if name == "euclidean_vs_cosine":
+        return "Without L2, Euclidean rankings are not required to match cosine."
+    if name == "manhattan_vs_cosine":
+        return "Manhattan distance is not generally rank-equivalent to cosine."
+    if name == "mahalanobis_vs_cosine":
+        return (
+            "Mahalanobis distance is not generally rank-equivalent to cosine. "
+            "This comparison is exploratory."
+        )
+    return "Ranking comparison on this five-track cache."
 
 
 def _distance_equivalences(rankings: dict[str, list[list[int]]]) -> list[dict[str, Any]]:
@@ -310,6 +357,7 @@ def _distance_equivalences(rankings: dict[str, list[list[int]]]) -> list[dict[st
                     "l2": left_l2,
                     "left_experiment_id": left_id,
                     "right_experiment_id": right_id,
+                    "interpretation": _equivalence_interpretation(name, left_l2),
                     **agreement,
                 }
             )
@@ -337,6 +385,11 @@ def _song_equivalences(song_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "identical_queries": identical,
                 "identical_query_fraction": identical / n_queries,
                 "rankings_equivalent": identical == n_queries,
+                "interpretation": (
+                    "After the centroid self-comparison fix, both methods score "
+                    "one query excerpt against a candidate centroid of remaining "
+                    "excerpts. Identical rankings are expected, not a new finding."
+                ),
             }
         )
     return rows

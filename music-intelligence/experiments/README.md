@@ -12,6 +12,11 @@ Rules:
   confirmed to contain five tracks and five excerpts per track.
 - Track-level bootstrap intervals use five tracks. 10,000 iterations do not
   make that a large sample.
+- Song-level `segment_centroid` scores the query excerpt against each candidate
+  song centroid. The query excerpt is excluded from its own song centroid.
+- Angular-versus-cosine ranking agreement is an implementation sanity check.
+- Leave-one-track-out Mahalanobis is exploratory. Each fit uses the other four
+  tracks only.
 - A lower Precision@4 or MRR than the same-layer mean / L2 / cosine baseline is
   a negative result. It stays in the registry.
 - Re-running the script appends a new `run_id`. Earlier rows are not deleted.

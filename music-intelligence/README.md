@@ -140,7 +140,15 @@ Distance and song-level follow-ups also run from the same cache:
 python scripts/run_song_level_cache.py
 ```
 
-That script compares Manhattan, angular, and leave-one-track-out regularized Mahalanobis rankings with cosine and Euclidean, then scores five song-level aggregation methods. The registry is `experiments/song-level-cache-registry.jsonl`.
+That script compares Manhattan, angular, and leave-one-track-out regularized Mahalanobis rankings with cosine and Euclidean, then scores five song-level aggregation methods. The registry is `experiments/song-level-cache-registry.jsonl`. Angular-versus-cosine ranking agreement is an implementation sanity check, not evidence that angular distance is a better metric. Mahalanobis stays an exploratory comparison: each fit uses 20 correlated excerpts from four tracks in 768 dimensions.
+
+Song-level methods all use one query excerpt. The query excerpt is removed from its own song before that song is scored. Other songs keep every available excerpt.
+
+- `mean_song_vector`: cosine between the query excerpt and the mean of the candidate song's remaining excerpts.
+- `segment_centroid`: cosine between the query excerpt and the centroid of the candidate song's remaining excerpts. After the self-comparison fix this is the same scoring rule as `mean_song_vector`. The previous query-song centroid used the same members as the own-song candidate centroid and scored 1.0 by construction.
+- `max_segment_similarity`: maximum cosine between the query excerpt and a remaining candidate excerpt.
+- `topk_segment_average`: mean of the top-k excerpt cosines, with `k=2`. If fewer than `k` excerpts remain, `k` is reduced to the remaining count.
+- `mean_segment_similarity`: mean cosine over the remaining candidate excerpts.
 
 ## Tests
 
