@@ -3,8 +3,10 @@
 `fma-pilot-registry.jsonl` is append-only. Each completed retrieval
 configuration is one JSON line.
 
-`fma-pilot-subset.json` records the licensed 40-track pilot.
-It stores track identifiers, licenses, and split labels. It does not store audio.
+`fma-pilot-subset.json` records the 40-track pilot.
+It stores track identifiers, classified license families, and split labels. It does not store audio.
+Classification is not a legal determination. Permission for CC BY-NC, CC BY-NC-SA,
+and CC BY-NC-ND is unresolved.
 The current reported metrics use all 40 tracks as one gallery. The artist-disjoint
 split is reserved for later experiments and is not used to score this probe.
 
