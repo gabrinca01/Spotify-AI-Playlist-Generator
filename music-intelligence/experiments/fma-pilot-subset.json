@@ -62,7 +62,7 @@
       "metadata_duration_seconds": 140.0,
       "permission_status": "not_determined",
       "pilot_split": "test",
-      "research_use": true,
+      "keep_list": true,
       "title": "Searching",
       "track_id": 47073
     },
@@ -78,7 +78,7 @@
       "metadata_duration_seconds": 196.0,
       "permission_status": "not_determined",
       "pilot_split": "test",
-      "research_use": true,
+      "keep_list": true,
       "title": "Arpanauts",
       "track_id": 47077
     },
@@ -94,7 +94,7 @@
       "metadata_duration_seconds": 208.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Enter The Code",
       "track_id": 85837
     },
@@ -110,7 +110,7 @@
       "metadata_duration_seconds": 78.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Always Alone In The Dark",
       "track_id": 97404
     },
@@ -126,7 +126,7 @@
       "metadata_duration_seconds": 231.0,
       "permission_status": "unresolved",
       "pilot_split": "validation",
-      "research_use": true,
+      "keep_list": true,
       "title": "Underwater maze",
       "track_id": 70300
     },
@@ -142,7 +142,7 @@
       "metadata_duration_seconds": 244.0,
       "permission_status": "unresolved",
       "pilot_split": "validation",
-      "research_use": true,
+      "keep_list": true,
       "title": "Expectation",
       "track_id": 70302
     },
@@ -158,7 +158,7 @@
       "metadata_duration_seconds": 159.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Soy La Pocha",
       "track_id": 97547
     },
@@ -174,7 +174,7 @@
       "metadata_duration_seconds": 139.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Fuego",
       "track_id": 97548
     },
@@ -190,7 +190,7 @@
       "metadata_duration_seconds": 189.0,
       "permission_status": "not_determined",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "OST 04 Ship under attack",
       "track_id": 115814
     },
@@ -206,7 +206,7 @@
       "metadata_duration_seconds": 142.0,
       "permission_status": "not_determined",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "OST 13 More Aliens!",
       "track_id": 132138
     },
@@ -222,7 +222,7 @@
       "metadata_duration_seconds": 146.0,
       "permission_status": "unresolved",
       "pilot_split": "test",
-      "research_use": true,
+      "keep_list": true,
       "title": "Motion Passings",
       "track_id": 814
     },
@@ -238,7 +238,7 @@
       "metadata_duration_seconds": 257.0,
       "permission_status": "unresolved",
       "pilot_split": "test",
-      "research_use": true,
+      "keep_list": true,
       "title": "My Sweet Miasma",
       "track_id": 2097
     },
@@ -254,7 +254,7 @@
       "metadata_duration_seconds": 362.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Premonitions: The Fantasy",
       "track_id": 10575
     },
@@ -270,7 +270,7 @@
       "metadata_duration_seconds": 250.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "One Mile From Heaven (short version)",
       "track_id": 10577
     },
@@ -286,7 +286,7 @@
       "metadata_duration_seconds": 159.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Oaks",
       "track_id": 111187
     },
@@ -302,7 +302,7 @@
       "metadata_duration_seconds": 255.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Moved By Joy",
       "track_id": 111188
     },
@@ -318,7 +318,7 @@
       "metadata_duration_seconds": 345.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "L.C.P. (Locomotion Commotion Potion) pre-mastered",
       "track_id": 116448
     },
@@ -334,7 +334,7 @@
       "metadata_duration_seconds": 253.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Tunnels",
       "track_id": 116454
     },
@@ -350,7 +350,7 @@
       "metadata_duration_seconds": 211.0,
       "permission_status": "not_determined",
       "pilot_split": "validation",
-      "research_use": true,
+      "keep_list": true,
       "title": "Every Time",
       "track_id": 127265
     },
@@ -366,7 +366,7 @@
       "metadata_duration_seconds": 185.0,
       "permission_status": "not_determined",
       "pilot_split": "validation",
-      "research_use": true,
+      "keep_list": true,
       "title": "Come Back to Nashville",
       "track_id": 127266
     },
@@ -382,7 +382,7 @@
       "metadata_duration_seconds": 137.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "one last try",
       "track_id": 43867
     },
@@ -398,7 +398,7 @@
       "metadata_duration_seconds": 110.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "as jimmy used to say",
       "track_id": 43869
     },
@@ -414,7 +414,7 @@
       "metadata_duration_seconds": 153.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Beta",
       "track_id": 105825
     },
@@ -430,7 +430,7 @@
       "metadata_duration_seconds": 200.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Watch The Road Bub",
       "track_id": 105827
     },
@@ -446,7 +446,7 @@
       "metadata_duration_seconds": 205.0,
       "permission_status": "unresolved",
       "pilot_split": "validation",
-      "research_use": true,
+      "keep_list": true,
       "title": "Hustle Legit",
       "track_id": 111935
     },
@@ -462,7 +462,7 @@
       "metadata_duration_seconds": 274.0,
       "permission_status": "unresolved",
       "pilot_split": "validation",
-      "research_use": true,
+      "keep_list": true,
       "title": "Remain Resolute",
       "track_id": 111937
     },
@@ -478,7 +478,7 @@
       "metadata_duration_seconds": 143.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Jumanji",
       "track_id": 144179
     },
@@ -494,7 +494,7 @@
       "metadata_duration_seconds": 142.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Positivo % Negativo",
       "track_id": 144182
     },
@@ -510,7 +510,7 @@
       "metadata_duration_seconds": 175.0,
       "permission_status": "unresolved",
       "pilot_split": "test",
-      "research_use": true,
+      "keep_list": true,
       "title": "Boy Bye",
       "track_id": 149623
     },
@@ -526,7 +526,7 @@
       "metadata_duration_seconds": 319.0,
       "permission_status": "unresolved",
       "pilot_split": "test",
-      "research_use": true,
+      "keep_list": true,
       "title": "I, Exist",
       "track_id": 149626
     },
@@ -542,7 +542,7 @@
       "metadata_duration_seconds": 534.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "I Was The Killer",
       "track_id": 63287
     },
@@ -558,7 +558,7 @@
       "metadata_duration_seconds": 112.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Outtake",
       "track_id": 63292
     },
@@ -574,7 +574,7 @@
       "metadata_duration_seconds": 232.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Canzone Della Speranza Sahrawi",
       "track_id": 86483
     },
@@ -590,7 +590,7 @@
       "metadata_duration_seconds": 280.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Cuori Nel Vento",
       "track_id": 86485
     },
@@ -606,7 +606,7 @@
       "metadata_duration_seconds": 95.0,
       "permission_status": "not_determined",
       "pilot_split": "test",
-      "research_use": true,
+      "keep_list": true,
       "title": "The Whisper",
       "track_id": 122671
     },
@@ -622,7 +622,7 @@
       "metadata_duration_seconds": 248.0,
       "permission_status": "not_determined",
       "pilot_split": "test",
-      "research_use": true,
+      "keep_list": true,
       "title": "Snoday",
       "track_id": 122675
     },
@@ -638,7 +638,7 @@
       "metadata_duration_seconds": 302.0,
       "permission_status": "unresolved",
       "pilot_split": "validation",
-      "research_use": true,
+      "keep_list": true,
       "title": "Aurora",
       "track_id": 131787
     },
@@ -654,7 +654,7 @@
       "metadata_duration_seconds": 290.0,
       "permission_status": "unresolved",
       "pilot_split": "validation",
-      "research_use": true,
+      "keep_list": true,
       "title": "Temp\u00eate",
       "track_id": 131796
     },
@@ -670,7 +670,7 @@
       "metadata_duration_seconds": 374.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Nest",
       "track_id": 122627
     },
@@ -686,7 +686,7 @@
       "metadata_duration_seconds": 378.0,
       "permission_status": "unresolved",
       "pilot_split": "train",
-      "research_use": true,
+      "keep_list": true,
       "title": "Miu",
       "track_id": 122631
     }

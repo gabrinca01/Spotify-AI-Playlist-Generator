@@ -110,7 +110,7 @@ def select_pilot_subset(
                         "license": license_text,
                         "license_family": license_family(license_text),
                         "permission_status": permission_status(license_text),
-                        "research_use": True,
+                        "keep_list": True,
                         "fma_split": str(row[("set", "split")]),
                         "pilot_split": artist_split[int(artist_id)],
                         "audio_relpath": fma_audio_relpath(track_id),

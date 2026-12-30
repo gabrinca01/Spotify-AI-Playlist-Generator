@@ -132,7 +132,8 @@ def test_pilot_subset_is_artist_disjoint_and_seeded() -> None:
     assert first["tracks"] == second["tracks"]
     artists_by_split = {"train": set(), "validation": set(), "test": set()}
     for row in first["tracks"]:
-        assert row["research_use"] is True
+        assert row["keep_list"] is True
+        assert "research_use" not in row
         artists_by_split[row["pilot_split"]].add(row["artist_id"])
         assert row["license"] != "Sampling Plus"
         assert row["license_family"] == "cc_by"
@@ -346,3 +347,5 @@ def test_committed_subset_licenses_are_classified() -> None:
     assert all(
         row["permission_status"] == permission_status(row["license"]) for row in subset["tracks"]
     )
+    assert all(row["keep_list"] is True for row in subset["tracks"])
+    assert all("research_use" not in row for row in subset["tracks"])
