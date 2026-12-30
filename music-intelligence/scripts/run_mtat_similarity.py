@@ -69,6 +69,11 @@ def main(argv: list[str] | None = None) -> int:
         default=ROOT / "data" / "processed" / "magnatagatune-similarity" / "results.json",
     )
     parser.add_argument("--device", default="cpu")
+    parser.add_argument(
+        "--replace-frozen-split",
+        action="store_true",
+        help="Overwrite an existing frozen manifest and split after an explicit decision.",
+    )
     args = parser.parse_args(argv)
 
     if args.stage == "validate":
@@ -85,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
             manifest_path=args.manifest,
             split_path=args.split,
             audio_root=args.audio_root,
+            replace_frozen_split=args.replace_frozen_split,
         )
         print(json.dumps(payload["split"], indent=2))
         return 0
@@ -124,6 +130,9 @@ def main(argv: list[str] | None = None) -> int:
         cache_dir=args.cache_dir,
         output_path=args.results,
         manifest_path=args.manifest,
+        comparisons_path=args.comparisons,
+        clip_info_path=args.clip_info,
+        audio_root=args.audio_root,
     )
     print(json.dumps(results, indent=2))
     return 0

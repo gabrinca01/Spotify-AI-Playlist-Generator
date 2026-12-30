@@ -113,11 +113,86 @@ Validation layer accuracies, used only for selection:
 | H11 | 0.468 |
 | H12 | 0.516 |
 
-Artist subgroups: artist names passed the reliability checks, so subgroups were eligible. Every triplet uses three distinct artist names, so the only available subgroup is different-artist. Test different-artist accuracy is the same 35/54 = 0.648. There is no same-artist subgroup to score.
+Artist subgroups: artist names passed the reliability checks, so subgroups were eligible. The original report stated that every triplet uses three distinct artist names, so the only available subgroup is different-artist. Test different-artist accuracy was recorded as the same 35/54 = 0.648. There is no same-artist subgroup to score. A later hardening review found that this artist-name claim was incomplete; see the hardening section below. The original H2 result is unchanged.
 
 Local results file SHA-256: `71accb4b39ec1913ea62b3ab38adcfa4efe7ea04903de01a41f079d8419702fc`.
 
 Code: `scripts/run_mtat_similarity.py` and `src/music_intelligence/mtat_similarity/`.
+
+## Hardening after review
+
+The frozen model revision, split, windowing, pooling, cosine metric, validation-only H2 selection, and the original 35/54 test result were left unchanged. The hardening adds checks so evaluation fails closed on stale or inconsistent artifacts.
+
+### Cache fingerprinting and validation
+
+`validate_similarity_cache()` checks the pooled NPZ and `metadata.json` before scoring:
+
+- Shape must be `(n_clips, 13, 768)`, with `n_clips` taken from the frozen split and manifest.
+- Clip ids must be non-empty, unique, and exactly the expected set. Duplicate ids are rejected instead of being collapsed by a dictionary.
+- Values must be numeric and finite. Zero vectors are rejected because cosine similarity is undefined.
+- Metadata must match model id `m-a-p/MERT-v1-95M`, revision `12af15fef9d0ac838c3f475bfbbf26d2060dd4f5`, the declared windowing and pooling, layer count, embedding dimension, clip ids, and audio SHA-256 values.
+- When the audio root is available, those audio checksums are recomputed from the local files.
+
+Cache writes now go to temporary files in the same directory, are flushed and validated, and only then replace the previous cache. A failed write leaves the previous valid cache in place.
+
+A hardened re-score of the existing local artifacts recorded:
+
+- pooled cache SHA-256 `f2419200d1c142317d78555ebf1c52f0785edd6694474243158bf89c53c00c67`
+- cache metadata SHA-256 `785323702bfe8431c772210da05f2c99bb3889109a07d00b20c17fa21f1de5f7`
+- frozen split SHA-256 `a8d8c047424838b9056f01abb2ced552431116e089c0659464507eff0ee9fd65`
+- manifest SHA-256 `b2eaa8d0b675ad441d7b038f774eaa41c7a7e45080a1ec18dba17cc3d6c3b845`
+
+Those files remain gitignored. Audio and embedding binaries are still not stored in Git.
+
+### Frozen split integrity checks
+
+Evaluation no longer treats `frozen_before_scoring` as sufficient. Before scoring it recomputes the comparisons and clip-info checksums, checks that each triplet appears once, checks that each clip belongs to one split, checks that a triplet's clips share a split, recomputes clip-connected components and compares them with the recorded component assignments, and checks that the manifest and cache cover the same clips. An invalid split stops evaluation. The frozen split is not regenerated automatically.
+
+### Artist metadata semantics
+
+New manifests write `artist_name`. The original frozen manifest stored the same artist-name strings under `artist_id`. Evaluation reads `artist_name`, and reads the legacy field only as an artist name. No artist identifier is inferred.
+
+Triplets are classified as:
+
+1. all three clips have the same artist name
+2. at least two clips share an artist name
+3. all three clips have distinct artist names
+
+The original report said every triplet used three distinct artist names. Exact name comparison finds 338 all-distinct triplets and 8 triplets in which two clips share an artist name:
+
+- train `10913-13184-43602`: Strojovna 07
+- train `13667-238-6185`: Seismic Anamoly
+- test `13741-13747-54178`: Magnatune
+- train `13759-39639-6259`: Jamie Janover and Michael Masley
+- test `15969-33478-43612`: Stargarden, tied human majority
+- train `19207-2086-8688`: Mandrake Root
+- train `24980-27637-5916`: touchingGrace
+- train `33174-35224-47678`: American Bach Soloists
+
+The original subgroup rule counted every triplet that was not all-same as different-artist, so the scored test subgroup remained 35/54. Under the explicit categories, the scored test set has 53 all-distinct triplets and 1 shared-name triplet. The shared-name test triplet was incorrect, so the all-distinct test count is 35/53. The original 35/54 H2 result is preserved as the historical record. A shared artist-name string is not treated as a verified artist identity.
+
+### Bootstrap estimand and component counts
+
+The bootstrap method is unchanged: 2,000 draws, seed `20261230`, percentile 95% interval, resampling test clip-connected components that contain at least one scored triplet. The hardened output now records:
+
+- 62 test components
+- 49 components with scored triplets
+- 13 components that contain only tied-human-majority triplets
+- 54 scored test triplets
+- 14 tied excluded test triplets
+- resampling unit: clip-connected component
+- sampling method: resample scored test components with replacement
+- confidence interval method: percentile 95%
+
+The recomputed interval remains [0.528, 0.759]. Tied-only components are counted and are not resampled. This is a component-bootstrap interval for the scored-triplet estimand. It does not establish generalization to all music or listeners.
+
+### ZIP extraction safety
+
+Extraction still unpacks only the required clip paths. It now rejects absolute archive paths, `..` traversal, duplicate normalized paths, symlink entries, and destinations that resolve outside the audio root. Existing files are left unchanged.
+
+### Scoring review
+
+Pairwise cosine, deterministic odd-one-out prediction, lexicographic pair-tie breaking, tied-majority exclusion, the 1/3 chance baseline, and validation-only layer selection were rechecked. Non-finite vectors, zero vectors, and empty validation results now fail with a clear error. Test metrics are still computed only after H2 is selected on validation.
 
 ## Limits of the result
 
@@ -125,5 +200,6 @@ Code: `scripts/run_mtat_similarity.py` and `src/music_intelligence/mtat_similari
 - Human majority agreement is about 0.61, so the labels themselves are noisy.
 - 53 unique triplets have tied majorities and are excluded from accuracy.
 - Test scored n is 54. The bootstrap interval is wide.
-- All scored triplets are different-artist, so this run does not measure same-artist similarity.
+- Artist labels are names, not identifiers. Eight triplets share an artist-name string. The original report's claim that every triplet used three distinct artist names is incomplete.
 - The City host still does not restate the 2009 CC BY-NC-SA 3.0 announcement. Commercial use is not claimed.
+- Reviewers cannot recompute the scores from Git alone. Audio, the frozen split, the manifest, the cache, and the results files stay local.

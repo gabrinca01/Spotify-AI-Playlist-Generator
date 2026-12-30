@@ -6,7 +6,11 @@ import json
 from pathlib import Path
 from typing import Any
 
-from music_intelligence.mtat_similarity.extract import load_pooled_cache
+from music_intelligence.mtat_similarity.cache import (
+    METADATA_NAME,
+    POOLED_NAME,
+    validate_similarity_cache,
+)
 from music_intelligence.mtat_similarity.metadata import (
     ClipRecord,
     TripletRecord,
@@ -24,7 +28,12 @@ from music_intelligence.mtat_similarity.split import (
     assert_clip_disjoint,
     assign_component_splits,
 )
+from music_intelligence.mtat_similarity.validate import (
+    classify_artist_names,
+    validate_frozen_split,
+)
 from music_intelligence.mtat_similarity.windows import window_declaration
+from music_intelligence.recovery.extract import DEFAULT_REVISION
 from music_intelligence.utils.hashing import sha256_file
 
 AUDIO_LICENSE_NOTE = (
@@ -62,7 +71,13 @@ def build_manifest_and_split(
     manifest_path: Path,
     split_path: Path,
     audio_root: Path | None = None,
+    replace_frozen_split: bool = False,
 ) -> dict[str, Any]:
+    if not replace_frozen_split and (manifest_path.exists() or split_path.exists()):
+        raise RuntimeError(
+            "A frozen manifest or split already exists. Refusing to regenerate it. "
+            "Pass replace_frozen_split only after an explicit decision."
+        )
     report = validate_similarity_tables(comparisons_path, clip_info_path)
     clips: dict[str, ClipRecord] = report["clips"]
     triplets: list[TripletRecord] = report["triplets"]
@@ -83,7 +98,7 @@ def build_manifest_and_split(
                 "source_url": "https://mirg.city.ac.uk/datasets/magnatagatune/",
                 "split": split["clip_split"][clip_id],
                 "audio_available": audio_available,
-                "artist_id": record.artist,
+                "artist_name": record.artist,
                 "annotations": {
                     "title": record.title,
                     "album": record.album,
@@ -127,7 +142,7 @@ def build_manifest_and_split(
 
 def _artist_subgroups(
     *,
-    manifest_path: Path,
+    artist_names: dict[str, str],
     triplets: list[TripletRecord],
     test_rows: list[dict[str, Any]],
     artist_names_reliable: bool,
@@ -137,42 +152,52 @@ def _artist_subgroups(
             "reported": False,
             "reason": "Artist labels failed the reliability checks, so subgroups are omitted.",
         }
-    artists = {}
-    with manifest_path.open(encoding="utf-8") as handle:
-        for line in handle:
-            row = json.loads(line)
-            artists[str(row["track_id"])] = str(row["artist_id"])
-    same_artist = 0
-    different_artist = 0
+    counts = {
+        "all_same_artist_name": 0,
+        "at_least_two_share_artist_name": 0,
+        "all_distinct_artist_names": 0,
+    }
     for triplet in triplets:
-        names = {artists[clip_id] for clip_id in triplet.clip_ids}
-        if len(names) == 1:
-            same_artist += 1
-        else:
-            different_artist += 1
+        category = classify_artist_names([artist_names[clip_id] for clip_id in triplet.clip_ids])
+        counts[category] += 1
     scored = [row for row in test_rows if row["correct"] is not None]
-    different_rows = [
+    distinct_rows = [
         row
         for row in scored
-        if len({artists[clip_id] for clip_id in row["clip_ids"]}) > 1
+        if classify_artist_names([artist_names[clip_id] for clip_id in row["clip_ids"]])
+        == "all_distinct_artist_names"
     ]
     same_rows = [
         row
         for row in scored
-        if len({artists[clip_id] for clip_id in row["clip_ids"]}) == 1
+        if classify_artist_names([artist_names[clip_id] for clip_id in row["clip_ids"]])
+        == "all_same_artist_name"
+    ]
+    shared_rows = [
+        row
+        for row in scored
+        if classify_artist_names([artist_names[clip_id] for clip_id in row["clip_ids"]])
+        == "at_least_two_share_artist_name"
     ]
     return {
         "reported": True,
         "label_source": "clip_info artist name",
-        "same_artist_triplets": same_artist,
-        "different_artist_triplets": different_artist,
+        "artist_id_available": False,
+        "all_same_artist_name_triplets": counts["all_same_artist_name"],
+        "at_least_two_share_artist_name_triplets": counts["at_least_two_share_artist_name"],
+        "all_distinct_artist_name_triplets": counts["all_distinct_artist_names"],
+        "same_artist_triplets": counts["all_same_artist_name"],
+        "different_artist_triplets": counts["all_distinct_artist_names"],
         "test_same_artist": accuracy_from_rows(same_rows) if same_rows else None,
-        "test_different_artist": accuracy_from_rows(different_rows) if different_rows else None,
+        "test_shared_artist_name": accuracy_from_rows(shared_rows) if shared_rows else None,
+        "test_different_artist": accuracy_from_rows(distinct_rows) if distinct_rows else None,
         "note": (
+            "Artist labels are names from clip_info. No artist identifier is available. "
             "Every similarity triplet in this subset uses three distinct artist names, "
             "so there is no same-artist test subgroup to score."
-            if same_artist == 0
-            else "Same-artist and different-artist test triplets are scored separately."
+            if counts["all_same_artist_name"] == 0
+            and counts["at_least_two_share_artist_name"] == 0
+            else "Artist-name subgroups are scored separately. Names are not artist identifiers."
         ),
     }
 
@@ -183,27 +208,31 @@ def evaluate_cached_similarity(
     cache_dir: Path,
     output_path: Path,
     manifest_path: Path,
+    comparisons_path: Path,
+    clip_info_path: Path,
+    audio_root: Path | None = None,
 ) -> dict[str, Any]:
     frozen = json.loads(split_path.read_text(encoding="utf-8"))
-    if not frozen.get("frozen_before_scoring"):
-        raise RuntimeError("Split file is not marked as frozen before scoring")
-    clip_ids, pooled = load_pooled_cache(cache_dir)
-    index = {clip_id: position for position, clip_id in enumerate(clip_ids)}
-    triplets = [
-        TripletRecord(
-            triplet_id=row["triplet_id"],
-            clip_ids=tuple(row["clip_ids"]),  # type: ignore[arg-type]
-            votes=tuple(row["votes"]),  # type: ignore[arg-type]
-            source_rows=int(row["source_rows"]),
-        )
-        for row in frozen["triplets"]
-    ]
-    missing = [
-        clip_id for triplet in triplets for clip_id in triplet.clip_ids if clip_id not in index
-    ]
-    if missing:
-        raise RuntimeError(f"Cache is missing clips: {sorted(set(missing))[:8]}")
-
+    checked = validate_frozen_split(
+        frozen,
+        comparisons_path=comparisons_path,
+        clip_info_path=clip_info_path,
+        manifest_path=manifest_path,
+    )
+    clip_ids, pooled, metadata, index = validate_similarity_cache(
+        cache_dir,
+        checked["clip_ids"],
+        audio_root=audio_root,
+        audio_paths=checked["audio_paths"] if audio_root is not None else None,
+    )
+    validate_frozen_split(
+        frozen,
+        comparisons_path=comparisons_path,
+        clip_info_path=clip_info_path,
+        manifest_path=manifest_path,
+        cache_clip_ids=clip_ids,
+    )
+    triplets: list[TripletRecord] = checked["triplets"]
     vectors_by_layer = {
         layer: {clip_id: pooled[index[clip_id], layer] for clip_id in clip_ids}
         for layer in range(pooled.shape[1])
@@ -219,21 +248,7 @@ def evaluate_cached_similarity(
     selected = int(selection["selected_layer"])
     test_rows = score_triplets(by_split["test"], vectors_by_layer)[selected]
     train_rows = score_triplets(by_split["train"], vectors_by_layer)[selected]
-
-    parent = {clip_id: clip_id for clip_id in frozen["clip_split"]}
-
-    def find(clip_id: str) -> str:
-        while parent[clip_id] != clip_id:
-            parent[clip_id] = parent[parent[clip_id]]
-            clip_id = parent[clip_id]
-        return clip_id
-
-    for triplet in triplets:
-        roots = [find(clip_id) for clip_id in triplet.clip_ids]
-        root = min(roots)
-        for clip_id in triplet.clip_ids:
-            parent[find(clip_id)] = root
-    clip_to_component = {clip_id: find(clip_id) for clip_id in frozen["clip_split"]}
+    clip_to_component = checked["clip_to_component"]
 
     results = {
         "selected_layer": selected,
@@ -247,20 +262,41 @@ def evaluate_cached_similarity(
             "validation_selected_layer": accuracy_from_rows(validation_rows[selected]),
             "test_selected_layer": accuracy_from_rows(test_rows),
         },
-        "test_uncertainty": component_bootstrap_interval(test_rows, clip_to_component),
+        "test_uncertainty": component_bootstrap_interval(
+            test_rows,
+            clip_to_component,
+            test_component_ids=checked["component_ids_by_split"]["test"],
+        ),
         "n_cached_clips": len(clip_ids),
         "pooled_shape": list(pooled.shape),
+        "artifact_fingerprints": {
+            "pooled_cache_sha256": sha256_file(cache_dir / POOLED_NAME),
+            "cache_metadata_sha256": sha256_file(cache_dir / METADATA_NAME),
+            "frozen_split_sha256": sha256_file(split_path),
+            "manifest_sha256": sha256_file(manifest_path),
+            "model_revision": metadata["revision"],
+            "expected_model_revision": DEFAULT_REVISION,
+            "preprocessing": window_declaration(),
+        },
         "artist_subgroup_policy": (
             "Artist subgroups are reported only when artist labels are reliable. "
             "clip_info has artist names and no artist_id field."
         ),
         "artist_subgroups": _artist_subgroups(
-            manifest_path=manifest_path,
+            artist_names=checked["artist_names"],
             triplets=triplets,
             test_rows=test_rows,
             artist_names_reliable=bool(frozen["validation"]["artist_names_reliable"]),
         ),
         "validation_summary": frozen["validation"],
+        "historical_baseline": {
+            "selected_layer": 2,
+            "test_accuracy": "35/54",
+            "note": (
+                "The original frozen experiment selected H2 on validation and scored "
+                "35/54 on the test set. Hardening checks do not replace that record."
+            ),
+        },
     }
     write_json(output_path, results)
     return results

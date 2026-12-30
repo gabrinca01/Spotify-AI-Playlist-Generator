@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import platform
 import time
 from datetime import UTC, datetime
@@ -14,6 +13,10 @@ import numpy as np
 import torch
 import transformers
 
+from music_intelligence.mtat_similarity.cache import (
+    validate_similarity_cache,
+    write_similarity_cache,
+)
 from music_intelligence.mtat_similarity.windows import SAMPLE_RATE, clip_windows, window_declaration
 from music_intelligence.recovery.extract import (
     DEFAULT_MODEL_ID,
@@ -133,10 +136,6 @@ def extract_similarity_clips(
     if skipped:
         raise RuntimeError(f"Extraction skipped {len(skipped)} clips: {skipped[:5]}")
     pooled = np.stack(pooled_rows, axis=0)
-    np.savez_compressed(cache_dir / "pooled.npz", clip_ids=np.array(clip_ids), pooled=pooled)
-    with (cache_dir / "windows.jsonl").open("w", encoding="utf-8") as handle:
-        for row in window_rows:
-            handle.write(json.dumps(row) + "\n")
     metadata = {
         "created_at": datetime.now(UTC).isoformat(),
         "model_id": model_id,
@@ -147,6 +146,8 @@ def extract_similarity_clips(
         "transformers": transformers.__version__,
         "windowing": window_declaration(),
         "n_clips": len(clip_ids),
+        "n_layers": N_LAYERS,
+        "embedding_dim": HIDDEN_SIZE,
         "n_windows": len(window_rows),
         "pooled_shape": list(pooled.shape),
         "load_seconds": load_seconds,
@@ -155,12 +156,28 @@ def extract_similarity_clips(
         "saved_frames": False,
         "audio": audio_rows,
     }
-    (cache_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
-    return metadata
+    expected_clip_ids = [str(clip["clip_id"]) for clip in clips]
+    return write_similarity_cache(
+        cache_dir,
+        clip_ids=clip_ids,
+        pooled=pooled,
+        metadata=metadata,
+        window_rows=window_rows,
+        expected_clip_ids=expected_clip_ids,
+    )
 
 
-def load_pooled_cache(cache_dir: Path) -> tuple[list[str], np.ndarray]:
-    payload = np.load(cache_dir / "pooled.npz", allow_pickle=False)
-    clip_ids = [str(value) for value in payload["clip_ids"].tolist()]
-    pooled = np.asarray(payload["pooled"], dtype=np.float32)
+def load_pooled_cache(
+    cache_dir: Path,
+    expected_clip_ids: list[str],
+    *,
+    audio_root: Path | None = None,
+    audio_paths: dict[str, str] | None = None,
+) -> tuple[list[str], np.ndarray]:
+    clip_ids, pooled, _metadata, _index = validate_similarity_cache(
+        cache_dir,
+        expected_clip_ids,
+        audio_root=audio_root,
+        audio_paths=audio_paths,
+    )
     return clip_ids, pooled
