@@ -27,3 +27,5 @@ Rules:
 - The registry does not store audio, frame tensors, or embeddings.
 
 The FMA rows use `data/processed/fma-pilot/mert-v1-95m`. That directory is gitignored.
+
+`magnatagatune-similarity.md` records the frozen MERT odd-one-out evaluation on the MagnaTagATune similarity subset. Audio, archives, manifests, splits, and embeddings for that run stay gitignored. The recorded use is non-commercial research. Commercial rights are not claimed.
