@@ -60,6 +60,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     summary = write_evaluation(
         args.cache_dir,
+        subset=subset,
         registry_path=args.registry,
         output_path=args.output_path,
     )

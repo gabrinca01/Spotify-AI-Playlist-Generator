@@ -3,13 +3,20 @@
 `fma-pilot-registry.jsonl` is append-only. Each completed retrieval
 configuration is one JSON line.
 
-`fma-pilot-subset.json` records the licensed 40-track artist-disjoint pilot.
+`fma-pilot-subset.json` records the licensed 40-track pilot.
 It stores track identifiers, licenses, and split labels. It does not store audio.
+The current reported metrics use all 40 tracks as one gallery. The artist-disjoint
+split is reserved for later experiments and is not used to score this probe.
 
 Rules:
 
 - FMA pilot rows are labeled separately as source-track, artist, or genre probes.
   Genre hits are catalog-label agreement, not human musical similarity.
+  Artist hits are artist-label retrieval, not human musical similarity.
+- Evaluation fails if the cache is missing tracks, excerpts, layers, or aligned metadata.
+- License families are classified explicitly. Unknown licenses need review.
+- 10,000 artist bootstrap draws resample 20 artists. They are not 10,000
+  independent observations.
 - A lower Precision or MRR than the same-layer baseline stays in the registry.
 - Re-running the script appends a new `run_id`. Earlier rows are not deleted.
 - The registry does not store audio, frame tensors, or embeddings.
